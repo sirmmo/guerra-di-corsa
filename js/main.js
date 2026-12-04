@@ -6,6 +6,8 @@
 // give the same game.
 import { loadGame, CHART_FILES, dateOfDay } from '../src/load.js';
 import * as C from '../src/campaign.js';
+import * as MK from '../src/market.js';
+import { goodIcon, quayCargo } from './goods.js';
 import { newBattle, runBattle, TPS } from '../src/battle.js';
 import { fingerprint } from '../vendor/shared/fingerprint.js';
 import { View } from './view.js';
@@ -39,6 +41,7 @@ let lastFrame = performance.now();
 let ach = null;
 let achText = null;
 let panelTab = 'market';
+const mkt = { g: null, q: 10 };   // the market tab: the good chosen, the quantity
 const keys = new Set();
 const scopeState = { on: false, target: null, since: 0, shown: null };
 
@@ -180,8 +183,15 @@ function bindTitle() {
     if (b) onAct(b.dataset.act, b.dataset);
   });
   $('#panel').addEventListener('click', (e) => {
+    if (e.target.closest('input')) return;
     const b = e.target.closest('[data-act]');
     if (b) onAct(b.dataset.act, b.dataset);
+  });
+  $('#panel').addEventListener('input', (e) => {
+    if (e.target.id !== 'mk-qty' || !game || game.st.me.at === null) return;
+    mkt.q = Math.max(1, Math.floor(Number(e.target.value) || 1));
+    const pv = $('#mk-preview');
+    if (pv && mkt.g) pv.innerHTML = tradePreview(game.st.me.at, mkt.g, mkt.q);
   });
 }
 
@@ -255,6 +265,10 @@ function explain(msg) {
     'they do not trust you enough': 'Non si fidano abbastanza di te.', 'ask in one of its harbours': 'Chiedila in uno dei suoi porti.',
     'this harbour will not buy that prize': 'Qui non comprano questa preda.', 'the owners cannot reach you here': 'Qui i proprietari non possono raggiungerti.',
     'not in these years': 'Non in questi anni.', 'you would have no ship': 'Resteresti senza nave.',
+    'no room in the hold': 'Non c\'è posto nella stiva.', 'not sold here': 'Qui non si vende.', 'nobody buys that here': 'Qui nessuno lo compra.',
+    'none in the hold': 'Non ne hai nella stiva.', 'how many?': 'Quanti?', 'no market here': 'Qui non c\'è mercato.',
+    'the merchants will not deal with you': 'I mercanti non trattano con te.', 'the export of war goods is forbidden here': 'Qui è vietato esportare merci da guerra.',
+    'goods found in a search are sold as they are': 'Le merci trovate in una visita si vendono come sono.', 'sell the cargo first: it would not fit': 'Prima vendi il carico: non ci starebbe.',
     'a decision waits': 'Prima bisogna decidere.', 'a ship is in sight': 'C\'è una vela in vista.', 'already at sea': 'Siamo già in mare.',
   };
   if (lang === 'it') {
@@ -348,13 +362,17 @@ function portPanel() {
     const days = 20;
     const cost = Math.round(Math.max(0, C.men(st) * days - me.food) * G.params.ration);
     body += `<div class="act"><button data-act="provision" data-days="${days}">${esc(t('port.provisions', { n: days, c: cost }))}</button></div>`;
+    body += holdBlock(i);
+    body += marketBlock(i);
     if (me.prizes.length) {
       body += `<h3>${esc(t('ui.prizes'))}</h3><table>`;
       for (const pr of me.prizes) {
         const s = C.prizeSale(G, st, pr);
         const what = pr.goods ? (lang === 'it' ? 'merci' : 'goods') : shipName(pr.type);
-        body += `<tr><td>${flagImg(pr.power)}${esc(what)} <span class="tag ${pr.law}">${esc(t(`ui.${pr.law}`))}</span></td><td class="n">${fmt(s.gross)}</td></tr>
+        const cargo = Object.entries(pr.cargo || {}).filter(([, v]) => v > 0);
+        body += `<tr><td>${flagImg(pr.power)}${esc(what)} <span class="tag ${pr.law}">${esc(t(`ui.${pr.law}`))}</span>${cargo.length ? `<br><span class="muted">${cargo.map(([k, v]) => `${esc(goodName(k))} ${v} t`).join(', ')}</span>` : ''}</td><td class="n">${fmt(s.gross)}</td></tr>
           <tr><td colspan="2"><div class="act">${s.ok ? `<button data-act="sell" data-id="${pr.id}">${esc(t('port.sell'))} (${fmt(s.net)})</button>` : `<span class="muted">${esc(t('port.cannot_sell'))}</span>`}
+          ${cargo.length ? `<button data-act="unload" data-id="${pr.id}">${esc(t('mk.unload'))}</button>` : ''}
           ${pr.goods ? '' : `<button data-act="ransom" data-id="${pr.id}">${esc(t('port.ransom'))}</button><button data-act="keep" data-id="${pr.id}">${esc(t('port.keep'))}</button>`}</div></td></tr>`;
       }
       body += '</table>';
@@ -392,6 +410,104 @@ function portPanel() {
 
 function isFreeHere() { return C.isFree(G, game.st, game.st.me.at); }
 
+// ------------------------------------------------------------------------------ the market
+
+const goodName = (g) => { const x = G.world.goods[g] || G.world.goods[MK.representative(G, g)]; return x ? tx(x, 'name') : g; };
+const goodUnit = (g) => tx(G.world.goods[g], 'unit');
+const money = (x) => { const a = Math.abs(x); const k = a < 10 ? 100 : a < 100 ? 10 : 1; return (Math.round(x * k) / k).toLocaleString(lang === 'it' ? 'it-IT' : 'en-GB'); };
+const pct = (x) => `${x >= 0 ? '+' : '−'}${Math.abs(Math.round(x * 100))}%`;
+
+/** The port you were in before this one whose prices you remember: { id, k (known), age }. */
+function lastSeen(exceptId) {
+  const me = game.st.me;
+  let best = null;
+  for (const [id, k] of Object.entries(me.known || {})) if (id !== exceptId && (!best || k.d > best.k.d)) best = { id, k };
+  if (best) best.age = game.st.days - best.k.d;
+  return best;
+}
+const ageText = (n) => (lang === 'it' ? (n === 0 ? 'oggi' : n === 1 ? 'ieri' : `${n} giorni fa`) : (n === 0 ? 'today' : n === 1 ? 'yesterday' : `${n} days ago`));
+
+function holdBlock(i) {
+  const st = game.st;
+  const me = st.me;
+  const cap = MK.holdCap(G, st);
+  const tons = MK.holdTons(G, st);
+  const last = lastSeen(G.world.ports[i].id);
+  let h = `<h3>${esc(t('mk.hold'))}</h3><p>${esc(t('mk.hold_line', { t: Math.round(tons * 10) / 10, c: cap }))} <span class="meter"><b style="width:${cap ? Math.min(100, (100 * tons) / cap) : 0}%"></b></span></p>`;
+  if (!me.hold.length) return `${h}<p class="muted">${esc(t('mk.hold_empty'))}</p>`;
+  h += '<table class="hold">';
+  let here = 0; let there = 0; let cost = 0;
+  for (const l of me.hold) {
+    const plan = G.market.ports[i].base[l.g] !== undefined ? MK.sellPlan(G, st, l.g, l.q, l.id, i) : null;
+    const v = plan && plan.n ? plan.net : null;
+    const k = last?.k.p[l.g];
+    const vt = k ? k[1] * (1 - (last.k.c || 0) - G.params.market_brokerage) * l.q : null;
+    if (v !== null) here += v;
+    if (vt !== null) there += vt;
+    cost += l.cost || 0;
+    const tag = l.prize ? `<span class="tag ${l.law}">${flagImg(l.power)}${esc(t('mk.prize_goods'))}</span>` : `<span class="muted">${esc(t('mk.cost', { c: fmt(l.cost) }))}</span>`;
+    const margin = v !== null && l.cost ? ` <span class="${v >= l.cost ? 'up' : 'down'}">${pct(v / l.cost - 1)}</span>` : '';
+    h += `<tr><td>${goodIcon(l.g)} ${esc(goodName(l.g))}<br>${fmt(l.q)} ${esc(goodUnit(l.g))} · ${tag}</td>
+      <td class="n">${v !== null ? `${fmt(v)} d.${margin}` : `<span class="muted">${esc(t(plan ? 'mk.not_here_prize' : 'mk.not_here'))}</span>`}</td>
+      <td>${v !== null ? `<button class="small" data-act="mk-sell-lot" data-lot="${l.id}" data-g="${l.g}" data-q="${l.q}">${esc(t('port.sell'))}</button>` : ''}</td></tr>`;
+  }
+  h += '</table>';
+  h += `<p class="muted">${esc(t('mk.hold_here', { v: fmt(here) }))}${cost ? ` · ${esc(t('mk.hold_cost', { v: fmt(cost) }))}` : ''}${last && there ? `<br>${esc(t('mk.hold_there', { port: portName(G.world.portIdx[last.id]), age: ageText(last.age), v: fmt(there) }))}` : ''}</p>`;
+  return h;
+}
+
+function marketBlock(i) {
+  const st = game.st;
+  const M = G.market.ports[i];
+  if (!M.kind) return `<p class="muted">${esc(t('mk.none'))}</p>`;
+  const owner = C.ownerOf(G, st, i);
+  const { ctx, goods } = MK.board(G, st, i);
+  const last = lastSeen(ctx.id);
+  if (!mkt.g || !M.base[mkt.g]) mkt.g = (game.st.me.hold.find((l) => M.base[l.g]) || goods[0]).g;
+  let h = `<h3>${esc(t(M.kind === 'local' ? 'mk.local' : 'mk.board'))}</h3>
+    <p class="muted">${esc(t('mk.customs', { s: Math.round(ctx.customs * 1000) / 10, b: Math.round(ctx.customs * 500) / 10 }))}${ctx.free ? ` · <b>${esc(t('ui.free_port'))}</b>` : ''}${me_patron_owner(owner) && !ctx.free ? ` · ${esc(t('mk.own_rate'))}` : ''}${ctx.war ? ` · ${esc(t('mk.war'))}` : ''}${ctx.plague ? ` · ${esc(t('mk.plague'))}` : ''}${ctx.alarm >= 2 ? ` · ${esc(t('mk.alarm'))}` : ''}</p>
+    <table class="goods-board"><tr class="hd"><td>${esc(t('mk.good'))}</td><td class="n">${esc(t('mk.buy'))}</td><td class="n">${esc(t('mk.sell'))}</td><td class="n" title="${esc(t('mk.trend_t'))}">±</td><td class="n">${esc(t('mk.held'))}</td></tr>`;
+  for (const x of goods) {
+    const held = game.st.me.hold.filter((l) => l.g === x.g).reduce((a, l) => a + l.q, 0);
+    const warn = x.contraband ? ` <span class="tag piracy" title="${esc(t('mk.contraband_t'))}">${esc(t('mk.contraband'))}</span>` : x.banned ? ` <span class="tag" title="${esc(t('mk.banned_t'))}">${esc(t('mk.banned'))}</span>` : '';
+    h += `<tr class="row${mkt.g === x.g ? ' sel' : ''}" data-act="mk-sel" data-g="${x.g}"><td>${goodIcon(x.g)} ${esc(goodName(x.g))}${warn}<br><span class="muted">${esc(goodUnit(x.g))}</span></td>
+      <td class="n">${money(x.buy)}</td><td class="n">${money(x.sell)}</td><td class="n ${x.trend > 0.02 ? 'up' : x.trend < -0.02 ? 'down' : ''}">${x.trend > 0.02 ? `▲${Math.round(x.trend * 100)}` : x.trend < -0.02 ? `▼${Math.round(-x.trend * 100)}` : '·'}</td><td class="n">${held ? fmt(held) : ''}</td></tr>`;
+    if (mkt.g === x.g) h += `<tr class="trade"><td colspan="5">${tradeBar(i, x, last)}</td></tr>`;
+  }
+  h += '</table>';
+  if (last) h += `<p class="muted">${esc(t('mk.vs_last', { port: portName(G.world.portIdx[last.id]), age: ageText(last.age) }))}</p>`;
+  return h;
+}
+const me_patron_owner = (owner) => game.st.me.patron && game.st.me.patron === owner;
+
+function tradeBar(i, x, last) {
+  const st = game.st;
+  const q = Math.max(1, Math.floor(mkt.q) || 1);
+  const max = MK.maxBuy(G, st, x.g, i);
+  const held = st.me.hold.filter((l) => l.g === x.g).reduce((a, l) => a + l.q, 0);
+  const k = last?.k.p[x.g];
+  const margin = k ? ` · ${esc(t('mk.there', { port: portName(G.world.portIdx[last.id]), p: money(k[1]) }))} <span class="${k[1] > x.buy ? 'up' : 'down'}">${pct(k[1] / x.buy - 1)}</span>` : '';
+  return `<div class="tradebar"><div class="muted">${esc(t(`mk.why.${x.why}`))}${margin}</div>
+    <div class="act"><button class="small" data-act="mk-q" data-q="1">1</button><button class="small" data-act="mk-q" data-q="10">10</button><button class="small" data-act="mk-q" data-q="100">100</button>
+    <input id="mk-qty" type="number" min="1" step="1" value="${q}" inputmode="numeric" aria-label="${esc(t('mk.qty'))}">
+    <button class="small" data-act="mk-q" data-q="${max}" ${max ? '' : 'disabled'}>${esc(t('mk.max'))} ${fmt(max)}</button></div>
+    <div id="mk-preview" class="muted">${tradePreview(i, x.g, q)}</div>
+    <div class="act"><button class="primary" data-act="mk-buy" ${x.banned || !max ? 'disabled' : ''}>${esc(t('mk.buy'))}</button><button data-act="mk-sell" ${held ? '' : 'disabled'}>${esc(t('mk.sell'))}</button>${held ? `<button class="small" data-act="mk-q" data-q="${held}">${esc(t('mk.all_held', { n: fmt(held) }))}</button>` : ''}</div></div>`;
+}
+
+function tradePreview(i, g, q) {
+  const st = game.st;
+  const c = MK.buyCost(G, st, g, q, i);
+  const tons = Math.round(MK.tonsOf(G, g, q) * 10) / 10;
+  let s = c ? esc(t('mk.preview_buy', { q: fmt(q), u: goodUnit(g), t: tons, c: fmt(c.total), d: fmt(c.duty + c.fees) })) : '';
+  const held = st.me.hold.filter((l) => l.g === g).reduce((a, l) => a + l.q, 0);
+  if (held) {
+    const p = MK.sellPlan(G, st, g, Math.min(q, held), null, i);
+    if (p.n) s += `<br>${esc(t('mk.preview_sell', { q: fmt(p.n), v: fmt(p.net), d: fmt(p.duty + p.court) }))}`;
+  }
+  return s;
+}
+
 function chartPanel() {
   const st = game.st;
   const sel = chartPanel.sel;
@@ -409,9 +525,47 @@ function chartPanel() {
     body += `<h3>${esc(portName(sel))}</h3><p>${flagImg(owner)}${esc(powerName(owner))}<br><span class="muted">${esc(p.period_note || '')}</span></p>
       ${km !== null ? `<p>${Math.round(km)} km</p>` : ''}
       ${!open ? `<p><b>${esc(t('ui.closed_port'))}</b></p>` : ''}
-      ${from !== null && from !== sel && open ? `<div class="act"><button class="primary" data-act="sail" data-to="${p.id}">${esc(t('ui.begin'))}</button></div>` : ''}`;
+      ${from !== null && from !== sel && open ? `<div class="act"><button class="primary" data-act="sail" data-to="${p.id}">${esc(t('ui.begin'))}</button></div>` : ''}
+      ${knownBlock(sel)}`;
   } else body += `<p class="muted">${lang === 'it' ? 'Tocca un porto sulla carta.' : 'Tap a harbour on the chart.'}</p>`;
   return body;
+}
+
+/** What the hold would fetch at a port, by the prices you remember there (null: none known). */
+function holdAtKnown(j) {
+  const st = game.st;
+  const k = st.me.known?.[G.world.ports[j].id];
+  if (!k || !st.me.hold.length) return null;
+  let v = 0;
+  for (const l of st.me.hold) {
+    const p = k.p[l.g];
+    if (!p) continue;
+    if (l.prize && !MK.lotTerms(G, st, l, j).ok) continue;
+    v += p[1] * (1 - (k.c || 0) - G.params.market_brokerage - (l.prize ? MK.lotTerms(G, st, l, j).cut : 0)) * l.q;
+  }
+  return Math.round(v);
+}
+
+/** The prices you remember at a port, for the chart's panel: what it sells, what your hold would fetch. */
+function knownBlock(j) {
+  const st = game.st;
+  const id = G.world.ports[j].id;
+  const k = st.me.known?.[id];
+  if (!G.market.ports[j].kind) return `<p class="muted">${esc(t('mk.none'))}</p>`;
+  if (!k) return `<p class="muted">${esc(t('mk.unknown'))}</p>`;
+  const age = st.days - k.d;
+  const here = st.me.at !== null && st.me.at !== j ? st.me.known?.[G.world.ports[st.me.at].id] : null;
+  let h = `<h3>${esc(t('mk.known', { age: ageText(age) }))}</h3>`;
+  const hv = holdAtKnown(j);
+  if (hv !== null) h += `<p>${esc(t('mk.hold_would', { v: fmt(hv) }))}</p>`;
+  const rows = Object.entries(k.p).map(([g, [b, sl]]) => {
+    const hb = here?.p[g]?.[0];
+    const m = hb ? sl / hb - 1 : null;
+    return { g, b, sl, m };
+  }).sort((a, b) => (b.m ?? -9) - (a.m ?? -9));
+  h += `<table class="known"><tr class="hd"><td>${esc(t('mk.good'))}</td><td class="n">${esc(t('mk.buy'))}</td><td class="n">${esc(t('mk.sell'))}</td>${here ? `<td class="n" title="${esc(t('mk.from_here_t'))}">${esc(t('mk.from_here'))}</td>` : ''}</tr>`;
+  for (const r of rows) h += `<tr><td>${goodIcon(r.g)} ${esc(goodName(r.g))}</td><td class="n">${money(r.b)}</td><td class="n">${money(r.sl)}</td>${here ? `<td class="n ${r.m > 0.1 ? 'up' : r.m < 0 ? 'down' : ''}">${r.m === null ? '' : pct(r.m)}</td>` : ''}</tr>`;
+  return `${h}</table><p class="muted">${esc(t('mk.customs_known', { c: Math.round((k.c || 0) * 1000) / 10 }))}</p>`;
 }
 
 function pathKm(a, b) {
@@ -445,6 +599,16 @@ function onAct(act, data) {
       break;
     }
     case 'tab': panelTab = data.tab; refresh(); break;
+    case 'mk-sel': mkt.g = data.g; refresh(); break;
+    case 'mk-q': mkt.q = Math.max(1, Number(data.q) || 1); refresh(); break;
+    case 'mk-buy': if (run({ t: 'buy-goods', good: mkt.g, q: Math.max(1, Math.floor(mkt.q)) })) S.play('coins', 0); break;
+    case 'mk-sell': {
+      const held = game.st.me.hold.filter((l) => l.g === mkt.g).reduce((a, l) => a + l.q, 0);
+      if (run({ t: 'sell-goods', good: mkt.g, q: Math.min(held, Math.max(1, Math.floor(mkt.q))) })) S.play('coins', 0);
+      break;
+    }
+    case 'mk-sell-lot': if (run({ t: 'sell-goods', good: data.g, q: Number(data.q), lot: Number(data.lot) })) S.play('coins', 0); break;
+    case 'unload': run({ t: 'unload', id: Number(data.id) }); break;
     case 'provision': run({ t: 'provision', days: Number(data.days) }); break;
     case 'sell': run({ t: 'sell-prize', id: Number(data.id) }); break;
     case 'ransom': run({ t: 'ransom-prize', id: Number(data.id) }); break;
@@ -536,13 +700,14 @@ function encounterDialog() {
     <p>${lang === 'it' ? 'Forza' : 'Strength'}: ${ratio < 0.7 ? (lang === 'it' ? 'più deboli di noi' : 'weaker than us') : ratio < 1.4 ? (lang === 'it' ? 'pari' : 'even') : (lang === 'it' ? 'più forti di noi' : 'stronger than us')}
       · ${esc(t('ui.wind'))} ${windName(e.wind.from)} ${e.wind.force} · ${String(e.hour).padStart(2, '0')}:00</p>
     ${e.hostile ? `<p><b>${esc(t('enc.they_attack'))}</b></p>` : ''}
+    ${e.search ? `<p><b>${esc(t('enc.search'))}</b></p>` : ''}
     <p class="muted">${lang === 'it' ? 'Alza il cannocchiale dal ponte (T) per riconoscerli.' : 'Raise the telescope on deck (T) to make them out.'}</p>
     <div class="opts">
       <button class="primary" data-act="enc" data-o="attack">${esc(t('enc.attack'))}</button>
       <button data-act="enc" data-o="evade">${esc(t('enc.evade'))}</button>
       ${canHail ? `<button data-act="enc" data-o="hail">${esc(t('enc.hail'))}</button>` : ''}
       ${canEscort ? `<button data-act="enc" data-o="escort">${esc(t('enc.escort'))}</button>` : ''}
-      ${!e.hostile ? `<button data-act="enc" data-o="pass">${esc(t('enc.pass'))}</button>` : ''}
+      ${!e.hostile ? `<button data-act="enc" data-o="pass">${esc(t(e.search ? 'enc.heave_to' : 'enc.pass'))}</button>` : ''}
       <button data-act="close">${lang === 'it' ? 'Guarda dal ponte' : 'Look from the deck'}</button>
     </div>`);
   placeEncounter();
@@ -602,6 +767,8 @@ function logDialog() {
       if (args.port) args.port = portName(G.world.portIdx[args.port] ?? 0);
       if (args.to) args.to = portName(G.world.portIdx[args.to] ?? 0);
       if (args.outcome) args.outcome = t(`ui.${args.outcome}`);
+      if (args.g) args.g = goodName(args.g);
+      if (args.power) args.power = powerName(args.power);
       txt = esc(t(`log.${l.k}`, args));
     }
     return `<div><span class="muted">${l.d + 1}/${l.y}</span> ${txt}</div>`;
@@ -727,7 +894,7 @@ function enterPort() {
   seaShips.length = 0;
   const owner = C.ownerOf(G, st, i);
   const flag = flagMesh(flagOf(G, owner), 6);
-  portGroup = buildPort(G.world.ports[i].id, G.portInfo[i].culture || 'christian', { flag });
+  portGroup = buildPort(G.world.ports[i].id, G.portInfo[i].culture || 'christian', { flag, cargo: quayCargo(G.market.ports[i].goods) });
   portGroup.position.set(0, 0, -40);
   view.scene.add(portGroup);
   const m = (st.days * 7) % 24;
@@ -786,15 +953,27 @@ async function enterChart() {
   window.CorsaChart.focus(p.lon, p.lat, 900);
 }
 
+/** The hold's worth at each port you know, against what it fetches where you are. */
+function chartNote(i, ref) {
+  if (!game.st.me.hold.length || i === game.st.me.at) return {};
+  const v = holdAtKnown(i);
+  if (v === null || v <= 0) return {};
+  if (ref === null) return { note: `≈${fmt(v)} d.` };
+  const d = v - ref;
+  return { note: `${d >= 0 ? '+' : '−'}${fmt(Math.abs(d))} d.`, noteUp: d > 0, noteDown: d < 0 };
+}
+
 function drawChart() {
   const st = game.st;
   const me = st.me;
+  const ref = me.at !== null && me.hold.length ? holdAtKnown(me.at) : null;
   const ports = G.world.ports.map((p, i) => {
     const owner = st.owners[p.id];
     return {
       owner, colour: G.world.powers[owner]?.color || '#888', closed: C.portExists(G, st, i) && !C.portOpen(G, st, i), plague: !!st.plague[p.id],
       label: C.portExists(G, st, i) ? (p.period || p[`name_${lang}`]) : '', minor: !G.portInfo[i].market && !G.portInfo[i].arsenal,
       home: me.patron && G.world.powers[me.patron].home.includes(p.id), market: G.portInfo[i].market, selected: chartPanel.sel === i, mine: i === me.at,
+      known: !!me.known?.[p.id], stale: me.known?.[p.id] ? st.days - me.known[p.id].d > 90 : false, ...chartNote(i, ref),
     };
   });
   const convoys = [];

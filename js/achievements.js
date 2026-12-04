@@ -20,6 +20,10 @@ export function earnedBy(G, st, rankIdx) {
   if (has('freed-rowers')) out.push('BANCHI_LIBERI');
   if (has('escort-done')) out.push('SCORTA');
   if (has('visita-found')) out.push('VISITA');
+  // the market: a merchant's profit, a prize's cargo sold elsewhere, Livorno's free port
+  if ((me.stats.trade_profit || 0) >= 2000) out.push('MERCANTE_DI_VENTURA');
+  if (st.log.some((l) => l.k === 'sold-goods' && l.prize && l.elsewhere)) out.push('MERCI_DI_PREDA');
+  if (st.log.some((l) => l.k === 'sold-goods' && l.port === 'livorno' && l.free)) out.push('LIVORNINA');
   if (has('redeemed')) out.push('RISCATTATO');
   if (st.chance) out.push('CASO');
   if (rankIdx >= 2) out.push('GALEA');

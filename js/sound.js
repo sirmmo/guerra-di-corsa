@@ -95,7 +95,7 @@ function tone(a, at, freq, dur, gain, type = 'sine', to = null) {
   o.start(t0); o.stop(t0 + dur + 0.05);
 }
 
-/** A sound of the battle: kind gun | musket | grapple | cheer | whistle | crash | oar; dist in metres. */
+/** A sound of the battle (or the market): kind gun | musket | grapple | cheer | whistle | crash | oar | coins; dist in metres. */
 export function play(kind, dist = 0, n = 1) {
   const a = audio();
   if (!a) return;
@@ -115,6 +115,7 @@ export function play(kind, dist = 0, n = 1) {
       case 'cheer': for (let k = 0; k < 6; k++) tone(a, k * 0.05 + Math.random() * 0.2, 220 + Math.random() * 160, 0.9, 0.04, 'sawtooth', 260 + Math.random() * 200); break;
       case 'whistle': tone(a, 0, 1800, 0.25, 0.08, 'sine', 2600); tone(a, 0.3, 2600, 0.35, 0.07, 'sine', 1900); break;
       case 'oar': burst(a, 0, 0.35, 0.06 * far, 300, 0.8); break;
+      case 'coins': for (let k = 0; k < 4; k++) tone(a, k * 0.06 + Math.random() * 0.03, 2400 + Math.random() * 900, 0.12, 0.05, 'triangle', 2000); break;
       default: break;
     }
   } catch { /* */ }

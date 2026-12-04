@@ -399,11 +399,13 @@ function buildKenneyPort(id, culture, opts) {
     put(st, { s: 4.4, x: 40 + (i % 5) * 9, y: 2.1, z: -64 - Math.floor(i / 5) * 8, ry: Math.PI });
   }
   // cargo on the quay: crates, casks and bales
+  // (opts.cargo: the shares of crates, casks and bales, from the goods the port's market trades)
+  const mix = opts.cargo || { crate: 0.4, cask: 0.4, bale: 0.2 };
   for (let i = 0; i < 46; i++) {
     const x = -150 + r() * 300; const z = -53 - r() * 14;
     const kind = r();
-    if (kind < 0.4) put(wood('pirate/crate', '#8a6a42'), { s: 1.4, x, y: 2.1, z, ry: r() * 3 });
-    else if (kind < 0.8) put(wood('pirate/barrel', '#7a5434'), { s: 0.9, x, y: 2.1, z, ry: r() * 3 });
+    if (kind < mix.crate) put(wood('pirate/crate', '#8a6a42'), { s: 1.4, x, y: 2.1, z, ry: r() * 3 });
+    else if (kind < mix.crate + mix.cask) put(wood('pirate/barrel', '#7a5434'), { s: 0.9, x, y: 2.1, z, ry: r() * 3 });
     else put(wood('survival/box-large', '#b8a27a'), { s: 4, x, y: 2.1, z, ry: r() * 3 });
   }
   // lanterns along the quay

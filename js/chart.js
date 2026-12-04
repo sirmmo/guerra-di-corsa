@@ -372,6 +372,12 @@ window.CorsaChart = (() => {
       const [dx, dy, anchor] = PLACE[def.id] || [7, 4, 'start'];
       const tx = el('text', { x: f1(x + dx), y: f1(y + dy), 'text-anchor': anchor, 'data-port': def.id, class: 'pname' + (p.market || p.home ? ' red' : '') + (p.minor ? ' minor' : '') }, labelsG);
       tx.textContent = p.label;
+      // a price you know there (Guerra di Corsa): a small coin, and what the hold would fetch
+      if (p.known) el('circle', { cx: f1(x + 5), cy: f1(y - 5), r: 2.6, class: 'known' + (p.stale ? ' stale' : '') }, g);
+      if (p.note) {
+        const nt = el('text', { x: f1(x + dx), y: f1(y + dy + 12), 'text-anchor': anchor, 'data-port': def.id, class: 'pnote' + (p.noteUp ? ' up' : p.noteDown ? ' down' : '') }, labelsG);
+        nt.textContent = p.note;
+      }
     });
     routeG.innerHTML = '';
     shipsG.innerHTML = '';

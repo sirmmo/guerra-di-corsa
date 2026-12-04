@@ -43,6 +43,18 @@
   "title": "La visita",
   "description": "Trova merci nemiche a bordo di una nave neutrale."
  },
+ "MERCANTE_DI_VENTURA": {
+  "title": "Mercante di ventura",
+  "description": "Guadagna 2.000 ducati dal commercio in una carriera."
+ },
+ "MERCI_DI_PREDA": {
+  "title": "Merci di preda",
+  "description": "Porta il carico di una preda nella stiva e vendilo al mercato di un altro porto."
+ },
+ "LIVORNINA": {
+  "title": "La Livornina",
+  "description": "Commercia nel porto franco di Livorno, dopo le Livornine."
+ },
  "GALEA": {
   "title": "Una galea tua",
   "description": "Diventa capitano di galea."

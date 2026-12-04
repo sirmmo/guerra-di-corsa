@@ -48,6 +48,19 @@ function lantern(g, cx, cy, s) {
   g.fillStyle = '#c89b3c'; g.fillRect(-14, 12, 28, 6);
   g.restore();
 }
+function bale(g, cx, cy, s) {
+  g.save(); g.translate(cx, cy); g.scale(s, s); g.fillStyle = '#efe6cf'; g.strokeStyle = '#3a2a1a'; g.lineWidth = 3;
+  g.beginPath(); g.rect(-22, -16, 44, 32); g.fill(); g.stroke();
+  g.lineWidth = 2; for (const x of [-8, 8]) { g.beginPath(); g.moveTo(x, -16); g.lineTo(x, 16); g.stroke(); } g.beginPath(); g.moveTo(-22, 0); g.lineTo(22, 0); g.stroke();
+  g.fillStyle = '#9e2a2b'; g.font = 'bold 12px serif'; g.textAlign = 'center'; g.fillText('M', 0, -4);
+  g.restore();
+}
+function cask(g, cx, cy, s) {
+  g.save(); g.translate(cx, cy); g.scale(s, s); g.fillStyle = '#8a5a34'; g.strokeStyle = '#3a2a1a'; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(-14, -20); g.quadraticCurveTo(-22, 0, -14, 20); g.lineTo(14, 20); g.quadraticCurveTo(22, 0, 14, -20); g.closePath(); g.fill(); g.stroke();
+  g.lineWidth = 2.5; for (const y of [-9, 9]) { g.beginPath(); g.moveTo(-18, y); g.lineTo(18, y); g.stroke(); }
+  g.restore();
+}
 function medal(id, size, draw, ring = '#9e2a2b') {
   const c = document.createElement('canvas'); c.width = c.height = size; c.dataset.name = id;
   const g = c.getContext('2d'); const R = size / 2;
@@ -73,6 +86,9 @@ const A = {
   arrembaggio: (g, R, k) => { g.strokeStyle = '#3a2a1a'; g.lineWidth = 7 * k; g.lineCap = 'round'; for (const s of [1, -1]) { g.beginPath(); g.moveTo(R - 30 * k * s, R + 30 * k); g.lineTo(R + 26 * k * s, R - 28 * k); g.stroke(); } g.fillStyle = '#b8892a'; for (const s of [1, -1]) g.fillRect(R - 30 * k * s - 6 * k, R + 22 * k, 12 * k, 6 * k); },
   lanterne: (g, R, k) => { g.fillStyle = '#1a2540'; g.fillRect(0, 0, R * 2, R * 2); lantern(g, R - 24 * k, R, 0.6 * k); lantern(g, R, R - 6 * k, 0.75 * k); lantern(g, R + 24 * k, R, 0.6 * k); },
   scorta: (g, R, k) => { galley(g, R - 10 * k, R - 4 * k, 0.4 * k); g.fillStyle = '#5a3a24'; g.beginPath(); g.moveTo(R - 10 * k, R + 34 * k); g.quadraticCurveTo(R + 10 * k, R + 42 * k, R + 34 * k, R + 34 * k); g.lineTo(R + 30 * k, R + 20 * k); g.lineTo(R - 6 * k, R + 22 * k); g.closePath(); g.fill(); g.fillStyle = '#f1e4c4'; g.fillRect(R + 6 * k, R - 6 * k, 18 * k, 24 * k); },
+  'mercante-di-ventura': (g, R, k) => { bale(g, R - 12 * k, R + 14 * k, 0.9 * k); coins(g, R + 16 * k, R - 10 * k, 0.6 * k); },
+  'merci-di-preda': (g, R, k) => { galley(g, R + 4 * k, R - 8 * k, 0.42 * k); bale(g, R - 14 * k, R + 22 * k, 0.6 * k); cask(g, R + 18 * k, R + 22 * k, 0.6 * k); },
+  livornina: (g, R, k) => { bale(g, R - 18 * k, R + 16 * k, 0.65 * k); cask(g, R + 18 * k, R + 16 * k, 0.65 * k); g.fillStyle = '#9a4a6a'; g.font = `bold ${17 * k}px serif`; g.textAlign = 'center'; g.fillText('LIVORNO', R, R - 16 * k); },
   visita: (g, R, k) => { g.strokeStyle = '#3a2a1a'; g.lineWidth = 6 * k; g.beginPath(); g.arc(R - 6 * k, R - 6 * k, 22 * k, 0, Math.PI * 2); g.stroke(); g.lineWidth = 9 * k; g.beginPath(); g.moveTo(R + 10 * k, R + 10 * k); g.lineTo(R + 32 * k, R + 32 * k); g.stroke(); },
   galea: (g, R, k) => galley(g, R - 6 * k, R + 8 * k, 0.8 * k, '#7a1a14'),
   squadra: (g, R, k) => { galley(g, R - 22 * k, R - 6 * k, 0.38 * k); galley(g, R + 14 * k, R + 2 * k, 0.38 * k); galley(g, R - 6 * k, R + 26 * k, 0.38 * k); },

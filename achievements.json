@@ -101,6 +101,24 @@
       "icon": "icons/achievements/visita.png"
     },
     {
+      "id": "MERCANTE_DI_VENTURA",
+      "title": "Merchant adventurer",
+      "description": "Make 2,000 ducats of profit from trade in one career.",
+      "icon": "icons/achievements/mercante-di-ventura.png"
+    },
+    {
+      "id": "MERCI_DI_PREDA",
+      "title": "A prize's cargo",
+      "description": "Carry a prize's cargo in your hold and sell it in another harbour's market.",
+      "icon": "icons/achievements/merci-di-preda.png"
+    },
+    {
+      "id": "LIVORNINA",
+      "title": "The Livornina",
+      "description": "Trade goods in the free port of Livorno, after the Livornine.",
+      "icon": "icons/achievements/livornina.png"
+    },
+    {
       "id": "GALEA",
       "title": "A galley of your own",
       "description": "Rise to captain of a galley.",
