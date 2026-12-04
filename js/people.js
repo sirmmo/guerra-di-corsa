@@ -236,6 +236,8 @@ function blocks(geo) {
     const s = gr.box.getSize(new THREE.Vector3());
     const c = gr.box.getCenter(new THREE.Vector3());
     if (key === '60' && groups.has('62')) { s.y *= 0.4; c.y = gr.box.max.y - s.y / 2; } // hair: a thin cap on the head
+    if (key === '7') { s.x *= 0.62; s.z *= 0.62; } // a hat's brim would make a slab
+    if (key === '8') { s.x = Math.min(s.x, 0.08); s.z = Math.min(s.z, 0.08); } // a pike is a pole
     const p = gr.parts.indexOf(Math.max(...gr.parts));
     const b = new THREE.BoxGeometry(Math.max(0.05, s.x * 0.9), Math.max(0.05, s.y), Math.max(0.05, s.z * 0.9)).translate(c.x, c.y, c.z);
     b.deleteAttribute('uv');
