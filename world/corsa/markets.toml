@@ -50,7 +50,7 @@ note = "Elba's iron mines (Rio), the Medici's after 1548."
 
 [port.napoli]
 produces = ["silk", "saltpetre", "malmsey"]
-wants = ["wheat", "cloth", "timber"]
+wants = ["wheat", "cloth"]
 note = "A capital of a quarter of a million that ate Apulian and Sicilian grain; Calabrian silk; Apulian saltpetre; the Greco and Lacryma wines (the game's 'malmsey' stands for sweet wine)."
 
 [port.messina]
@@ -60,7 +60,7 @@ note = "Sicily's silk port and a granary (the caricatori of the east coast)."
 
 [port.palermo]
 produces = ["wheat", "sugar"]
-wants = ["cloth", "timber"]
+wants = ["cloth"]
 note = "Sicilian grain and sugar."
 
 [port.trapani]

@@ -901,6 +901,7 @@ function sellPrize(G, st, id) {
   if (!s.ok) throw new Error('this harbour will not buy that prize');
   me.prizes.splice(k, 1);
   const mine = share(G, st, s.net);
+  me.stats.prize_income = (me.stats.prize_income || 0) + mine;
   for (const sh of me.fleet) { sh.sailors += Math.round((prize.crew || 0) / me.fleet.length); }
   note(st, 'sold', { type: prize.type, gross: s.gross, net: s.net, mine, port: G.world.ports[me.at].id });
 }
@@ -918,6 +919,7 @@ function ransomPrize(G, st, id) {
   const s = prizeSale(G, st, prize, me.at);
   const value = Math.round(s.gross * G.params.ransom_share);
   const mine = share(G, st, value);
+  me.stats.prize_income = (me.stats.prize_income || 0) + mine;
   addRep(G, st, prize.power, 2);
   for (const sh of me.fleet) { sh.sailors += Math.round((prize.crew || 0) / me.fleet.length); }
   note(st, 'ransomed', { type: prize.type, value, mine, power: prize.power });

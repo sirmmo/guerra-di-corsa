@@ -2,6 +2,7 @@
 // over many seeds, with every battle auto-resolved; and duels between ship types in every wind,
 // to see what the rules make of oars against sails. Prints the balance numbers (docs/BALANCE.md).
 //   node tools/simulate.mjs [--seeds 12] [--years 6] [--set name=value ...] [--duels-only]
+//     [--trade-only] [--tseeds 6]   the strategies: raider, trader and the mixed trader-privateer
 import { load } from '../tests/load.mjs';
 import { playCareer } from '../src/bot.js';
 import { runBattle } from '../src/battle.js';
@@ -19,7 +20,7 @@ const mean = (a) => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0);
 const pct = (a) => `${Math.round(100 * mean(a))}%`;
 const r0 = (x) => Math.round(x);
 
-if (!args.includes('--duels-only')) {
+if (!args.includes('--duels-only') && !args.includes('--trade-only')) {
   console.log(`## Careers (${seeds} seeds, ${years} years each, the bot)\n`);
   console.log('| start | patron | ducats | prizes | goods found in searches | prize value | renown | rank ≥ galea | battles won | lost flagship | piracy | released | days at sea |');
   console.log('|---|---|---|---|---|---|---|---|---|---|---|---|---|');
@@ -41,6 +42,56 @@ if (!args.includes('--duels-only')) {
   }
   console.log(`\nAll careers: ${all.length}; mean prizes ${mean(all.map((x) => x.prizes)).toFixed(1)}, mean ducats ${r0(mean(all.map((x) => x.ducats)))}, reached galley captain ${pct(all.map((x) => x.galea))}, flagship lost ${mean(all.map((x) => x.captive)).toFixed(2)} times a career. (${((Date.now() - t0) / 1000).toFixed(0)} s)\n`);
 }
+
+// The strategies: the raider (the bot above), the trader (roundships, never a merchant attacked)
+// and the trader-privateer (a raider who lands his prizes' cargoes where they fetch most and
+// carries goods between cruises). Net worth: ducats less arrears, the ships at a used ship's
+// price for their hull, the goods in the hold at cost.
+const worth = (st) => st.me.ducats - st.me.wagesOwed + st.me.fleet.reduce((v, s) => v + G.ships[s.type].price * G.params.used_ship * s.hull / G.ships[s.type].hull, 0)
+  + (st.me.hold || []).reduce((v, l) => v + (l.cost || 0), 0);
+if (!args.includes('--duels-only')) {
+  const tseeds = Number(opt('tseeds', 6));
+  const STYLES = { raider: {}, trader: { trade: 'trader' }, mixed: { trade: 'mixed' } };
+  console.log(`## Strategies (${tseeds} seeds, ${years} years each, the bot)\n`);
+  console.log('| start | patron | strategy | net worth | trade profit | prize income | goods of prizes sold | customs paid | renown | prizes | lost flagship |');
+  console.log('|---|---|---|---|---|---|---|---|---|---|---|');
+  const t0 = Date.now();
+  const by = {};
+  for (const start of G.starts) {
+    for (const patron of start.patrons.slice(0, 3)) {
+      for (const [name, style] of Object.entries(STYLES)) {
+        const rows = [];
+        for (let s = 1; s <= tseeds; s++) {
+          const { st } = playCareer(G, { seed: `sim-${s}`, year: start.year, patron }, years, style);
+          const S = st.me.stats;
+          rows.push({ worth: worth(st), trade: S.trade_profit || 0, prize: S.prize_income || 0, goods: S.prize_goods || 0, customs: S.customs || 0, renown: st.me.renown, prizes: S.prizes, captive: st.me.captive });
+        }
+        (by[name] ||= []).push(...rows);
+        const pk = `${name}|${patron}`;
+        (by[pk] ||= []).push(...rows);
+        const m = (k) => mean(rows.map((x) => x[k]));
+        console.log(`| ${start.year} | ${patron} | ${name} | ${r0(m('worth'))} | ${r0(m('trade'))} | ${r0(m('prize'))} | ${r0(m('goods'))} | ${r0(m('customs'))} | ${r0(m('renown'))} | ${m('prizes').toFixed(1)} | ${m('captive').toFixed(2)} |`);
+      }
+    }
+  }
+  console.log('\n| strategy | careers | net worth | trade profit | prize income | renown | prizes | lost flagship |');
+  console.log('|---|---|---|---|---|---|---|---|');
+  for (const name of Object.keys(STYLES)) {
+    const rows = by[name];
+    const m = (k) => mean(rows.map((x) => x[k]));
+    console.log(`| ${name} | ${rows.length} | ${r0(m('worth'))} | ${r0(m('trade'))} | ${r0(m('prize'))} | ${r0(m('renown'))} | ${m('prizes').toFixed(1)} | ${m('captive').toFixed(2)} |`);
+  }
+  console.log('\n| patron | raider: worth / prize income | trader: worth / trade profit | mixed: worth / trade + prize income |');
+  console.log('|---|---|---|---|');
+  const patrons = [...new Set(Object.keys(by).filter((k) => k.includes('|')).map((k) => k.split('|')[1]))];
+  for (const p of patrons) {
+    const m = (name, k) => mean((by[`${name}|${p}`] || []).map((x) => x[k]));
+    console.log(`| ${p} | ${r0(m('raider', 'worth'))} / ${r0(m('raider', 'prize'))} | ${r0(m('trader', 'worth'))} / ${r0(m('trader', 'trade'))} | ${r0(m('mixed', 'worth'))} / ${r0(m('mixed', 'trade') + m('mixed', 'prize'))} |`);
+  }
+  console.log(`\n(${((Date.now() - t0) / 1000).toFixed(0)} s)\n`);
+}
+
+if (args.includes('--trade-only')) process.exit(0);
 
 // Duels: one ship against another, both captains the AI, in each wind force and sea.
 function duel(a, b, force, sea, n = 16) {

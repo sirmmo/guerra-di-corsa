@@ -66,3 +66,35 @@ test('the rowers are crew with wages: hired, paid, never bought', () => {
   assert.equal(st.me.fleet[0].rowers, 10);
   assert.equal(before - st.me.ducats, 10 * G.params.hire_cost);
 });
+
+test('the market trades no people: its goods are goods, its commands buy and sell goods only', async () => {
+  // every good any market trades is a good of the world, and none names a person
+  for (const P of G.market.ports) for (const g of P.goods) {
+    const x = G.world.goods[g];
+    assert.ok(x, `${P.id}: ${g}`);
+    for (const s of [g, x.name_en, x.name_it, x.unit_en, x.unit_it, x.group]) assert.ok(!PEOPLE.test(s || ''), `${P.id}: ${g}: ${s}`);
+  }
+  for (const g of G.market.war) assert.ok(!PEOPLE.test(g), g);
+  // the market's data names no people as goods (notes may tell the history; ids and names may not)
+  const file = await readFile(join(ROOT, 'world/corsa/markets.toml'), 'utf8');
+  for (const m of file.matchAll(/^(?:produces|wants|staples) = \[([^\]]*)\]/gm)) assert.ok(!PEOPLE.test(m[1]), m[1]);
+  // there is no command to buy or sell anything but a good of the world
+  const st = C.newGame(G, { seed: 3, year: 1600, patron: 'tuscany' });
+  st.me.at = G.world.portIdx.livorno;
+  st.me.ducats = 1e6;
+  for (const who of ['slaves', 'captives', 'prisoners', 'rowers', 'schiavi', 'people']) {
+    assert.throws(() => C.apply(G, st, { t: 'buy-goods', good: who, q: 1 }), who);
+    assert.throws(() => C.apply(G, st, { t: 'sell-goods', good: who, q: 1 }), who);
+  }
+  // prisoners never enter the hold, and a prize's cargo landed in it is goods only
+  st.me.prisoners = { ottoman: 30 };
+  st.me.prizes.push({ id: 77, type: 'polacca', power: 'ottoman', law: 'lawful', hull: 60, cargo: { cotton: 10, wheat: 5 }, value: 0, taken: 0 });
+  C.apply(G, st, { t: 'unload', id: 77 });
+  for (const l of st.me.hold) assert.ok(G.world.goods[l.g] && !PEOPLE.test(l.g), l.g);
+  assert.equal(C.prisonersCount(st), 30);
+  // a prize's goods fetch the same with or without prisoners aboard
+  const a = (await import('../src/market.js')).sellPlan(G, st, 'cotton', 10);
+  st.me.prisoners = {};
+  const b = (await import('../src/market.js')).sellPlan(G, st, 'cotton', 10);
+  assert.equal(a.net, b.net);
+});

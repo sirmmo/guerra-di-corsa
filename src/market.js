@@ -269,7 +269,7 @@ export function midPrice(G, st, i, g, ctx = portCtx(G, st, i)) {
   return n * wander(G, st, i, g) * (1 + impactNow(G, st, i, g));
 }
 
-const depthOf = (G, g, ctx) => goodOf(G, g).depth * ctx.depth;
+const depthOf = (G, g, ctx) => goodOf(G, g).depth * ctx.depth * G.params.market_depth;
 
 /** The price a unit of `q` units bought (side 'buy') or sold ('sell') here, before customs. */
 export function quote(G, st, i, g, q, side, ctx = portCtx(G, st, i)) {
@@ -343,7 +343,8 @@ export function buyCost(G, st, g, q, i = st.me.at) {
   if (u === null) return null;
   const goods = u * q;
   const duty = goods * ctx.customs / 2;
-  return { unit: u, goods: Math.round(goods), duty: Math.round(duty), total: Math.round(goods + duty), tons: tonsOf(G, g, q), ctx };
+  const fees = goods * G.params.market_brokerage;
+  return { unit: u, goods: Math.round(goods), duty: Math.round(duty), fees: Math.round(fees), total: Math.round(goods + duty + fees), tons: tonsOf(G, g, q), ctx };
 }
 
 /** The most units of a good one could buy here, by purse and hold. */
@@ -413,7 +414,7 @@ export function sellPlan(G, st, g, q, lotId = null, i = st.me.at) {
     const du = gr * ctx.customs;
     const co = gr * t.terms.cut;
     gross += gr; duty += du; court += co;
-    const ne = gr - du - co;
+    const ne = gr - du - co - gr * G.params.market_brokerage;
     net += ne;
     if (t.lot.prize) prizeNet += ne;
     else cost += (t.lot.cost * t.q) / t.lot.q;
@@ -444,7 +445,7 @@ export function sellGoods(G, st, g, q, lotId = null) {
   const own = plan.net - plan.prizeNet;
   me.ducats += own;
   let mine = own;
-  if (plan.prizeNet > 0) mine += C.share(G, st, plan.prizeNet);
+  if (plan.prizeNet > 0) { const x = C.share(G, st, plan.prizeNet); mine += x; me.stats.prize_income = (me.stats.prize_income || 0) + x; }
   const profit = own - plan.cost;
   const S = me.stats;
   S.trade_sold = (S.trade_sold || 0) + own;
