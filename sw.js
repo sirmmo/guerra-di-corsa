@@ -12,7 +12,7 @@ const BUILD = '__BUILD__';            // replaced with the commit id when deploy
 const PREFIX = 'guerra-di-corsa-';
 const CACHE = `${PREFIX}${BUILD}`;
 const SRC = ['load.js', 'world.js', 'effects.js', 'script.js', 'campaign.js', 'battle.js', 'dmath.js'].map((f) => `src/${f}`);
-const JS = ['main.js', 'view.js', 'sea.js', 'ships3d.js', 'kit.js', 'flags.js', 'battle3d.js', 'port3d.js', 'chart.js', 'sound.js', 'achievements.js', 'install.js', 'wavedash.js'].map((f) => `js/${f}`);
+const JS = ['main.js', 'view.js', 'sea.js', 'ships3d.js', 'people.js', 'kit.js', 'flags.js', 'battle3d.js', 'port3d.js', 'chart.js', 'sound.js', 'achievements.js', 'install.js', 'wavedash.js'].map((f) => `js/${f}`);
 const VENDOR = ['three/three.module.min.js', 'three/BufferGeometryUtils.js', 'three/GLTFLoader.js', 'shared/glassbox.js', 'shared/toml.js', 'shared/params.js', 'shared/rng.js', 'shared/fingerprint.js',
   'openachievements/openachievements.js', 'openachievements/openachievements.wasm'].map((f) => `vendor/${f}`);
 const GAME = ['game.toml', 'params.toml', 'ships.toml', 'rules.gbx', 'events.cor', 'i18n/it.toml', 'i18n/en.toml'].map((f) => `game/${f}`);

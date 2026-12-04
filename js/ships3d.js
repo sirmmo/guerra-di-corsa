@@ -1,4 +1,4 @@
-// The ships, built in code from game/ships.toml: no model files. A hull lofted from its length,
+// The ships, built from game/ships.toml. A hull lofted in code from its length,
 // beam, draught and freeboard (a galley long, low and narrow; a roundship full and high, with its
 // castles), and on it what each type carries: for galleys the poop with its carrozza and awning,
 // the corsia down the middle, the benches, the outriggers (apostis) and the oars, the rowers at
@@ -7,10 +7,17 @@
 // castles and a bowsprit. Oars and rowers are instanced and animated by the stroke; far away
 // a ship shows only its hull, masts and sails (`setDetail`).
 //
+// Kenney's CC0 models (js/kit.js) dress them when they are loaded: the crews are his Mini Characters
+// made over for the period (js/people.js), the bow guns his cannon in bronze on a sled, the deck's
+// cargo his crates and barrels, and the roundships' hulls his ship hulls, recoloured, stretched to
+// their real proportions and rigged here; without them the ships are drawn in code alone.
+//
 // Frame: the origin at the waterline amidships, the bow towards -z, starboard +x, up +y.
 import * as THREE from 'three';
 import { mergeGeometries } from '../vendor/three/BufferGeometryUtils.js';
 import { flagMesh, flagOf, setFlag } from './flags.js';
+import { kit, bake, recolour, transform, merge, kitMaterial } from './kit.js';
+import { figure, crowd } from './people.js';
 
 const mats = {};
 function mat(key, make) { return mats[key] || (mats[key] = make()); }
@@ -190,6 +197,24 @@ function figures(n, colors) {
   return m;
 }
 
+/** How a power's crews dress: christian, muslim or uskok. */
+function dressOf(G, power) {
+  if (power === 'uskoks') return 'uskok';
+  const f = G?.world?.powers?.[power]?.faith;
+  if (f) return f === 'muslim' ? 'muslim' : 'christian';
+  return /ottoman|algiers|tunis|tripol|morocco|mamluk|hafsid|zayyan/.test(power) ? 'muslim' : 'christian';
+}
+
+/**
+ * n people of one kind, as one instanced crowd: Kenney's figures when loaded (a model near, blocks
+ * further), else the code's simple figures. { hi, lo, setMatrixAt, update, lod(close) }.
+ */
+function people(kind, dress, n, cloths, colours = {}, seed = 1) {
+  if (kit.ready) return crowd(figure(kind, dress, colours), n, cloths, undefined, seed);
+  const m = figures(n, kind === 'rower' ? cloths : [colours.coat || cloths[0], ...cloths]);
+  return { hi: m, lo: null, n, kenney: false, setMatrixAt: (i, x) => m.setMatrixAt(i, x), update() { m.instanceMatrix.needsUpdate = true; }, lod() {} };
+}
+
 function lateenSail(yard, lowY, mastZ, clewZ, billow) {
   // a triangle between the yard's ends and the clew, subdivided and bellied
   const [fx, fy, fz] = yard.fore;
@@ -252,6 +277,131 @@ function stripedTexture(a, b) {
   });
 }
 
+// ------------------------------------------------------------------------------ Kenney's parts
+
+const _hsl = {};
+const _cc = new THREE.Color();
+/** A colour family of Kenney's palettes: 'grey' (metal, dark), 'orange', 'brown', 'tan', 'pale'. */
+function family(hex) {
+  _cc.set(`#${hex}`).getHSL(_hsl);
+  if (_hsl.s < 0.22 || _hsl.h > 0.5) return _hsl.l > 0.7 ? 'pale' : 'grey';
+  if (_hsl.l < 0.42) return 'brown';
+  if (_hsl.l > 0.64 && _hsl.s < 0.75) return 'tan';
+  return 'orange';
+}
+/** hex scaled by the lightness of the source colour against a mid value: keeps Kenney's shading. */
+function shaded(hex, to, mid = 0.55) {
+  _cc.set(`#${hex}`).getHSL(_hsl);
+  const k = Math.max(0.7, Math.min(1.25, _hsl.l / mid));
+  return _cc.set(to).multiplyScalar(k).getHex();
+}
+
+let bronze = null;
+/** Kenney's cannon, its barrel bronze and its carriage a dark sled, the muzzle towards -z. */
+function bronzeGun() {
+  if (bronze) return bronze;
+  const g = recolour(bake('pirate/cannon'), (hex) => (family(hex) === 'grey' ? shaded(hex, '#a07a3a', 0.3) : shaded(hex, '#3e2c1e')));
+  return (bronze = g);
+}
+
+// The roundships' hulls: Kenney's ship hulls without his masts, sails and skull flags, recoloured
+// by where each face is (bottom, sides, the wale in the power's colour, decks, trim), stretched to
+// the type's length, beam and freeboard (docs/SHIPS.md). The game rigs them itself.
+const HULLS = { galeone: 'pirate/ship-large', nave: 'pirate/ship-large', bertone: 'pirate/ship-medium', polacca: 'pirate/ship-medium' };
+const WL = 0.7; // Kenney's waterline, in his units
+const WAIST = 2.0; // his main deck
+const hulls = new Map();
+
+function kenneyHull(d, liv) {
+  const name = HULLS[d.build];
+  if (!name || !kit.ready || !kit.models[name]) return null;
+  const key = `${d.id}|${liv.side}|${liv.band}|${liv.rail}`;
+  if (hulls.has(key)) return hulls.get(key);
+  let g = bake(name, { skip: (n) => /^(flag|sail)/.test(n) });
+  // cut out the masts (thin, on the centreline, above the deck) and the tops
+  {
+    const p = g.attributes.position;
+    const idx = g.index.array;
+    const keep = [];
+    for (let i = 0; i < idx.length; i += 3) {
+      let ax = 0; let lo = 99; let hi = -99;
+      for (let k = 0; k < 3; k++) { const v = idx[i + k]; ax = Math.max(ax, Math.abs(p.getX(v))); lo = Math.min(lo, p.getY(v)); hi = Math.max(hi, p.getY(v)); }
+      if ((ax < 0.36 && (lo > WAIST + 0.12 || hi > WAIST + 0.9)) || lo > 5.3) continue;
+      keep.push(idx[i], idx[i + 1], idx[i + 2]);
+    }
+    g = g.clone();
+    g.setIndex(keep);
+  }
+  // his length (stem to stern post, below the bowsprit) and beam
+  const p = g.attributes.position;
+  let z0 = 99; let z1 = -99; let bx = 0;
+  for (let i = 0; i < p.count; i++) {
+    if (p.getY(i) < 1.6) { z0 = Math.min(z0, p.getZ(i)); z1 = Math.max(z1, p.getZ(i)); }
+    if (p.getY(i) < WAIST + 0.3) bx = Math.max(bx, Math.abs(p.getX(i)));
+  }
+  // colours by place
+  const n = g.attributes.normal;
+  const band = new THREE.Color(liv.band);
+  const side = new THREE.Color(d.build === 'galeone' ? '#4a3220' : '#5a3e28');
+  const upper = new THREE.Color(d.build === 'galeone' ? '#5e3e26' : '#6a4a30');
+  g = recolour(g, (hex, i) => {
+    const y = p.getY(i);
+    const fam = family(hex);
+    if (fam === 'grey') return shaded(hex, '#1a1410', 0.3);
+    if (fam === 'pale') return shaded(hex, '#e4d8bc', 0.85);
+    if (n.getY(i) > 0.7) return shaded(hex, y > WAIST + 1 ? '#a08058' : '#94744c', 0.6);
+    if (y < WL + 0.12) return 0xd9d2bd;
+    if (y > WAIST - 0.62 && y < WAIST - 0.3) return shaded(hex, band.getHex(), 0.55);
+    if (y > WAIST + 0.25 && fam === 'brown') return shaded(hex, liv.rail, 0.4);
+    return shaded(hex, (y > WAIST ? upper : side).getHex(), 0.55);
+  });
+  const L = d.length; const B = d.beam;
+  const sx = B / (2 * bx);
+  const sz = L / (z1 - z0);
+  const sy = d.freeboard / (WAIST - WL);
+  g = transform(g, { y: -WL, z: -(z0 + z1) / 2 });
+  g = transform(g, { sx, sy, sz, ry: Math.PI });
+  g.computeBoundingBox();
+  // the decks and the half-widths along the length (u: 0 the stern, 1 the bow), sampled
+  const mesh = new THREE.Mesh(g);
+  const ray = new THREE.Raycaster();
+  const N = 40;
+  const decks = [];
+  const widths = [];
+  const down = new THREE.Vector3(0, -1, 0);
+  for (let k = 0; k <= N; k++) {
+    const u = 0.02 + (k / N) * 0.96;
+    const z = L / 2 - u * L;
+    ray.set(new THREE.Vector3(B * 0.22, 60, z), down);
+    const hit = ray.intersectObject(mesh)[0];
+    decks.push(hit ? hit.point.y : d.freeboard);
+  }
+  const gp = g.attributes.position;
+  for (let k = 0; k <= N; k++) widths.push(0.2);
+  for (let i = 0; i < gp.count; i++) {
+    const y = gp.getY(i);
+    if (y < -0.5 || y > d.freeboard + 1) continue;
+    const k = Math.round(((L / 2 - gp.getZ(i)) / L - 0.02) / 0.96 * N);
+    if (k >= 0 && k <= N) widths[k] = Math.max(widths[k], Math.abs(gp.getX(i)));
+  }
+  const at = (arr) => (u) => {
+    const f = Math.max(0, Math.min(N, ((u - 0.02) / 0.96) * N));
+    const a = Math.floor(f); const b = Math.min(N, a + 1);
+    return arr[a] + (arr[b] - arr[a]) * (f - a);
+  };
+  const out = { geo: g, deck: at(decks), width: at(widths), waist: Math.min(...decks.slice(Math.round(N * 0.35), Math.round(N * 0.65))) };
+  hulls.set(key, out);
+  return out;
+}
+
+const once = {};
+/** Kenney's cask, crate, chest and ship's boat in the period's wood. */
+const wooden = (name, col) => once[name] || (once[name] = recolour(bake(name), (hex) => (family(hex) === 'grey' || family(hex) === 'pale' ? shaded(hex, '#4a4440', 0.6) : shaded(hex, col))));
+const cask = () => wooden('pirate/barrel', '#7a5634');
+const crate = () => wooden('pirate/crate', '#8a6a44');
+const chest = () => wooden('pirate/chest', '#5a3a22');
+const boat = () => once.boat || (once.boat = recolour(bake('pirate/boat-row-large'), (hex) => (family(hex) === 'pale' ? 0xd9d2bd : shaded(hex, '#5a3e28'))));
+
 // ------------------------------------------------------------------------------ the ship
 
 /**
@@ -265,8 +415,11 @@ export function buildShip(G, d, power, opts = {}) {
   const ud = { d, power, sails: [], furled: [], yards: [], lanterns: [], flags: [], oarSides: [], crew: [], swing: [] };
   grp.userData = ud;
   const { geo, H } = hullGeometry(d, liv);
+  // a roundship takes Kenney's hull when it has one: its decks and sides then give the shape
+  const kh = d.class === 'sail' && opts.kenney !== false ? kenneyHull(d, liv) : null;
+  if (kh) { H.deck = kh.deck; H.width = kh.width; H.kenney = kh; }
   ud.H = H;
-  const hull = new THREE.Mesh(geo, vcol());
+  const hull = new THREE.Mesh(kh ? kh.geo : geo, kh ? kitMaterial() : vcol());
   grp.add(hull);
   const detail = new THREE.Group();
   ud.detail = detail;
@@ -278,7 +431,7 @@ export function buildShip(G, d, power, opts = {}) {
   const zAt = (u) => L / 2 - u * L;
   const flagId = flagOf(G, power);
 
-  if (H.galley) buildGalley(G, d, grp, ud, H, liv, detail, near, zAt);
+  if (H.galley) buildGalley(G, d, grp, ud, H, liv, detail, near, zAt, opts);
   else buildRoundship(G, d, grp, ud, H, liv, detail, near, zAt);
 
   // masts, yards, sails
@@ -382,7 +535,7 @@ export function buildShip(G, d, power, opts = {}) {
   return grp;
 }
 
-function buildGalley(G, d, grp, ud, H, liv, detail, near, zAt) {
+function buildGalley(G, d, grp, ud, H, liv, detail, near, zAt, opts = {}) {
   const L = H.L;
   const deckMid = H.deck(0.5);
   const big = d.lanterns > 1;
@@ -390,13 +543,13 @@ function buildGalley(G, d, grp, ud, H, liv, detail, near, zAt) {
   // the corsia: the gangway down the middle, from poop to rambata
   const cz0 = zAt(0.13);
   const cz1 = zAt(0.86);
-  const corsia = box(0.95, 0.35, cz0 - cz1, '#7a5a3a', 0, deckMid + 0.45, (cz0 + cz1) / 2);
+  const corsia = box(0.95, 0.35, cz0 - cz1, '#a88a62', 0, deckMid + 0.45, (cz0 + cz1) / 2);
   detail.add(corsia);
   // the apostis: the outrigger frames carrying the tholes
   const halfB = d.beam / 2;
   const out = halfB + (d.build === 'barca' ? 0.1 : 0.55 + d.beam * 0.08);
   for (const s of [1, -1]) {
-    const ap = box(0.22, 0.22, (cz0 - cz1) * 0.98, liv.rail, s * out, deckMid + 0.15, (cz0 + cz1) / 2);
+    const ap = box(0.34, 0.26, (cz0 - cz1) * 0.98, liv.band, s * out, deckMid + 0.15, (cz0 + cz1) / 2);
     detail.add(ap);
   }
   // benches
@@ -422,18 +575,25 @@ function buildGalley(G, d, grp, ud, H, liv, detail, near, zAt) {
   const oarGeo = new THREE.CylinderGeometry(0.05, 0.07, oarLen, 5).rotateZ(Math.PI / 2).translate(oarLen / 2 - inboard, 0, 0);
   const blade = new THREE.BoxGeometry(0.9, 0.03, 0.22).translate(oarLen - inboard - 0.45, 0, 0);
   const oarAll = mergeGeometries([oarGeo.toNonIndexed(), blade.toNonIndexed()]);
-  const oars = new THREE.InstancedMesh(oarAll, lambert('#a08058'), nb * 2);
+  const oars = new THREE.InstancedMesh(oarAll, lambert('#7e6040'), nb * 2);
   oars.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   oars.frustumCulled = false;
   detail.add(oars);
   ud.oars = { mesh: oars, z: benchZ, x: out, y: deckMid + 0.32, n: nb };
 
-  // rowers: per_oar men on each oar's loom, inboard of the outrigger
+  // rowers: per_oar men on each oar's loom, inboard of the outrigger: hired men, paid and free
+  // (docs/ETHICS.md), in their own shirts and caps
   const per = Math.max(1, Math.min(5, d.per_oar || 1));
-  const shirts = d.build === 'barca' ? ['#6a4a2a', '#5a3a2a', '#7a5a3a'] : ['#d9cfb8', '#b9a888', '#c8b898', '#a89070', '#e0d8c4'];
-  const rowers = figures(nb * 2 * per, shirts);
-  near.add(rowers);
-  ud.rowers = { mesh: rowers, per, inboard: Math.max(0.8, out - 0.95) };
+  const dress = dressOf(G, ud.power);
+  const shirts = d.build === 'barca' ? ['#6a4a2a', '#5a3a2a', '#7a5a3a', '#8a6a4a'] : ['#e4dccb', '#cfc2a4', '#b9a888', '#d8c8a0', '#a89070', '#e0d8c4', '#8a7a62'];
+  // two crowds: the benches near the poop, and the rest (from your own poop those are far: blocks)
+  const aftN = Math.ceil(nb * (opts.phone ? 0.22 : 0.4));
+  const hat = dress === 'muslim' ? '#e8e0cc' : dress === 'uskok' ? '#a8322a' : '#8a3a2a';
+  const rowers = [aftN, nb - aftN].map((k, i) => people('rower', dress, Math.max(1, k * 2 * per), shirts, { hat }, nb * 7 + per + i));
+  ud.rowers = { mesh: rowers, aftN, per, inboard: Math.max(0.8, out - 0.95), seat: deckMid + 0.2 };
+  ud.people = [];
+  for (const r of rowers) { near.add(r.hi); if (r.lo) near.add(r.lo); ud.people.push(r); }
+  rowers[1].fore = true;
 
   // the poop: raised, with the carrozza (an arched frame) and its awning
   const pz0 = zAt(0.0) - 0.4;
@@ -500,20 +660,37 @@ function buildGalley(G, d, grp, ud, H, liv, detail, near, zAt) {
   const guns = d.guns.filter((g) => g.arc === 0);
   let gi = 0;
   const gunsGrp = new THREE.Group();
+  const gunGeos = [];
   for (const g of guns) {
     for (let n = 0; n < g.n; n++) {
       const big2 = g.id === 'corsia';
       const len = big2 ? 3.4 : g.id === 'sagro' ? 2.6 : 1.6;
       const r = big2 ? 0.22 : 0.13;
-      const gun = cyl(r * 0.8, r, len, '#2a2622', 8);
-      gun.rotation.x = Math.PI / 2;
       const off = big2 ? 0 : ((gi % 2 ? 1 : -1) * (0.7 + Math.floor(gi / 2) * 0.55));
       if (!big2) gi++;
+      if (kit.ready) {
+        // Kenney's cannon in bronze on a sled, the muzzle well out over the beak
+        gunGeos.push(transform(bronzeGun(), { sx: len * 0.24, sy: len * 0.3, sz: len / 1.92, x: off, y: rdeck - 0.62 - len * 0.06, z: rz1 - len * 0.12 }));
+        continue;
+      }
+      const gun = cyl(r * 0.8, r, len, '#2a2622', 8);
+      gun.rotation.x = Math.PI / 2;
       gun.position.set(off, rdeck - 0.45, rz1 - len * 0.3);
       gunsGrp.add(gun);
     }
   }
+  if (gunGeos.length) gunsGrp.add(new THREE.Mesh(merge(gunGeos), kitMaterial()));
   grp.add(gunsGrp);
+  if (kit.ready) {
+    const props = [];
+    for (const sx of [-1, 1]) {
+      props.push(transform(cask(), { s: 0.62, x: sx * halfB * 0.55, y: rdeck + 0.12, z: rz0 - 0.6 }));
+      props.push(transform(cask(), { s: 0.62, x: sx * halfB * 0.55, y: rdeck + 0.12, z: rz0 - 1.5 }));
+      props.push(transform(crate(), { s: 0.7, x: sx * 0.95, y: deckMid + 0.62, z: zAt(0.55) + sx * 0.8, ry: 0.2 * sx }));
+    }
+    props.push(transform(chest(), { s: 0.5, x: halfB * 0.4, y: pdeck, z: pz0 - 0.9, ry: Math.PI / 2 }));
+    detail.add(new THREE.Mesh(merge(props), kitMaterial()));
+  }
   ud.gunZ = rz1 - 1.5;
   ud.gunY = rdeck - 0.45;
   // the sperone: the beak, a boarding bridge above the water
@@ -530,40 +707,50 @@ function buildGalley(G, d, grp, ud, H, liv, detail, near, zAt) {
   }
   // soldiers on the rambata and along the rails, officers on the poop
   const soldiers = Math.min(40, Math.round(d.soldiers / 5) + 2);
-  const sCols = [liv.soldier, liv.soldier, '#5a4a3a', liv.cap];
-  const crew = figures(soldiers + 5, sCols);
+  const coat = dress === 'muslim' ? liv.soldier : dress === 'uskok' ? '#5a3a24' : liv.soldier;
+  const crew = people('soldier', dress, soldiers, [liv.soldier, liv.soldier, '#5a4a3a', liv.band], { coat }, soldiers * 3 + 1);
   const m = new THREE.Matrix4();
+  const base = [];
   for (let i = 0; i < soldiers; i++) {
     const onRambata = i < soldiers * 0.55;
     const x = onRambata ? ((i % 4) - 1.5) * 0.7 : (i % 2 ? 1 : -1) * (halfB * 0.55);
     const z = onRambata ? rz0 - 0.5 - Math.floor(i / 4) * 0.75 : zAt(0.2 + ((i * 0.618) % 0.6));
     const y = onRambata ? rdeck + 0.12 : deckMid + 0.62;
-    m.makeRotationY(Math.PI + (i % 3 - 1) * 0.3).setPosition(x, y, z);
+    // the rambata's men face the bow, the others the side they guard
+    const yaw = crew.kenney === false ? Math.PI + (i % 3 - 1) * 0.3 : onRambata ? (i % 3 - 1) * 0.3 : (x > 0 ? -1 : 1) * (Math.PI / 2) + (i % 3 - 1) * 0.25;
+    m.makeRotationY(yaw).setPosition(x, y, z);
     crew.setMatrixAt(i, m);
+    base.push([x, y, z, yaw]);
   }
-  // officers and the helmsman on the poop
-  const offs = [[halfB * 0.6, 0.4], [-halfB * 0.62, 0.9], [0.35, 2.6], [-0.5, 3.0], [halfB * 0.5, 2.2]];
-  for (let j = 0; j < 5; j++) {
-    const [ox, oz] = offs[j];
-    m.makeRotationY(Math.PI + ox * 0.3).setPosition(ox, pdeck, ud.poop.eyeZ + oz);
-    crew.setMatrixAt(soldiers + j, m);
-    crew.setColorAt(soldiers + j, new THREE.Color(j === 0 ? '#2a2a3a' : j === 4 ? liv.soldier : '#3a2a1a'));
-  }
-  near.add(crew);
-  const base = [];
-  for (let i = 0; i < soldiers; i++) { crew.getMatrixAt(i, m); const p = new THREE.Vector3().setFromMatrixPosition(m); base.push([p.x, p.y, p.z]); }
-  ud.crew = { mesh: crew, n: soldiers, offs: soldiers, base, halfB, rambataZ: (rz0 + rz1) / 2 };
+  crew.update();
+  near.add(crew.hi);
+  if (crew.lo) near.add(crew.lo);
+  // officers and the helmsman on the poop: the captain in the dark coat
+  // (abaft the captain's place, so they do not stand in his way)
+  const offs = [[halfB * 0.62, 1.5], [-halfB * 0.64, 1.9], [0.35, 3.0], [-0.5, 3.3], [halfB * 0.5, 2.6]];
+  const officers = people('officer', dress, offs.length, ['#2a2a3a', '#3a2a1a', '#3a2a1a', '#4a3a2a', liv.soldier], { coat: dress === 'muslim' ? liv.band : '#1e1a20', hat: dress === 'muslim' ? '#f1ece0' : '#1a1616' }, 5);
+  offs.forEach(([ox, oz], j) => {
+    m.makeRotationY((officers.kenney === false ? Math.PI : 0) + ox * 0.3).setPosition(ox, pdeck, ud.poop.eyeZ + oz);
+    officers.setMatrixAt(j, m);
+  });
+  officers.update();
+  near.add(officers.hi);
+  if (officers.lo) near.add(officers.lo);
+  ud.crew = { mesh: crew, n: soldiers, base, halfB, rambataZ: (rz0 + rz1) / 2 };
   // the comito, walking the corsia
-  const comito = figures(1, ['#3a2a20']);
-  near.add(comito);
+  const comito = people('comito', dress, 1, ['#3a2a20'], { coat: dress === 'muslim' ? '#6a4a2a' : '#3a2a20' }, 3);
+  near.add(comito.hi);
+  if (comito.lo) near.add(comito.lo);
   ud.comito = { mesh: comito, z0: cz0 - 1, z1: cz1 + 1, y: deckMid + 0.62 };
+  ud.people.push(crew, officers, comito);
   void big;
 }
 
 function buildRoundship(G, d, grp, ud, H, liv, detail, near, zAt) {
   const L = H.L;
-  const castleA = d.build === 'galeone' ? 3.6 : d.build === 'tartana' ? 0.6 : d.build === 'polacca' ? 1.2 : 2.6;
-  const castleF = d.build === 'tartana' ? 0 : d.build === 'polacca' ? 0.8 : 1.8;
+  const kh = H.kenney;
+  const castleA = kh ? 0 : d.build === 'galeone' ? 3.6 : d.build === 'tartana' ? 0.6 : d.build === 'polacca' ? 1.2 : 2.6;
+  const castleF = kh ? 0 : d.build === 'tartana' ? 0 : d.build === 'polacca' ? 0.8 : 1.8;
   const aw = H.width(0.08) * 1.8;
   const aDeck = H.deck(0.05);
   if (castleA > 0) {
@@ -575,7 +762,10 @@ function buildRoundship(G, d, grp, ud, H, liv, detail, near, zAt) {
     const fw = H.width(0.85) * 1.7;
     grp.add(box(fw, castleF, L * 0.14, '#5a3e28', 0, H.deck(0.86) + castleF / 2, zAt(0.86)));
   }
-  ud.poop = { y: aDeck + castleA + 0.1, z0: zAt(0.02), z1: zAt(0.18), w: aw * 0.4 };
+  // (on Kenney's high castles the captain stands at the taffrail's step, to see over the rails)
+  ud.poop = kh ? { y: H.deck(0.1) + 0.85, z0: zAt(0.03), z1: zAt(0.16), w: H.width(0.1) * 0.45 } : { y: aDeck + castleA + 0.1, z0: zAt(0.02), z1: zAt(0.18), w: aw * 0.4 };
+  // the deck a man stands on, along the length (u from the stern): the castles' or the waist's
+  const deckAt = (u) => (kh ? H.deck(u) : H.deck(u) - 0.1 + (u < 0.2 ? castleA : u > 0.8 ? castleF : 0));
   // gunports along the sides
   const broad = d.guns.filter((g) => g.arc === 90).reduce((n, g) => n + g.n, 0);
   if (broad > 0) {
@@ -585,29 +775,45 @@ function buildRoundship(G, d, grp, ud, H, liv, detail, near, zAt) {
     for (const s of [1, -1]) for (let i = 0; i < broad; i++) {
       const u = 0.18 + (i / Math.max(1, broad - 1)) * 0.6;
       const w = H.width(u);
-      m.makeTranslation(s * (w + 0.02), H.deck(u) - 0.9, zAt(u));
+      m.makeTranslation(s * (w + 0.02), (kh ? kh.waist : H.deck(u)) - 0.9, zAt(u));
       ports.setMatrixAt(k++, m);
     }
     detail.add(ports);
   }
+  // on the waist: the ship's boat, casks and crates
+  if (kit.ready) {
+    const w = kh ? kh.waist : H.deck(0.5);
+    const props = [transform(boat(), { s: Math.min(2.2, d.beam * 0.26), x: 0, y: w, z: zAt(0.5), ry: 0 })];
+    for (let i = 0; i < 4; i++) {
+      const u = 0.36 + i * 0.08;
+      props.push(transform(i % 2 ? crate() : cask(), { s: i % 2 ? 0.9 : 0.7, x: (i % 2 ? 1 : -1) * H.width(u) * 0.55, y: kh ? H.deck(u) : w, z: zAt(u), ry: i }));
+    }
+    detail.add(new THREE.Mesh(merge(props), kitMaterial()));
+  }
   // a stern lantern
   const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.14, 0.55, 6), new THREE.MeshLambertMaterial({ color: '#e8c46a', emissive: '#000000' }));
-  lamp.position.set(0, aDeck + castleA + 1.1, zAt(0) + 0.2);
+  lamp.position.set(0, (kh ? H.deck(0.04) : aDeck + castleA) + 1.1, zAt(0) + (kh ? -0.3 : 0.2));
   grp.add(lamp);
   ud.lanterns.push(lamp);
-  // crew on deck
+  // crew on deck: sailors at their work, and the soldiers
+  const dress = dressOf(G, ud.power);
   const n = Math.min(24, Math.round((d.sailors + d.soldiers) / 5) + 3);
-  const crew = figures(n, [liv.soldier, '#5a4a3a', '#d9cfb8', liv.cap]);
+  const nSold = Math.round(n * d.soldiers / Math.max(1, d.sailors + d.soldiers));
+  const sailors = people('sailor', dress, n - nSold, ['#d9cfb8', '#b9a888', '#8a7a62', '#6a7a8a', liv.cap], { hat: dress === 'muslim' ? '#e8e0cc' : '#7a2a22' }, n);
+  const soldiers = nSold ? people('soldier', dress, nSold, [liv.soldier, '#5a4a3a'], { coat: liv.soldier }, nSold + 2) : null;
   const m = new THREE.Matrix4();
   for (let i = 0; i < n; i++) {
-    const u = 0.15 + ((i * 0.618) % 0.7);
+    const u = 0.24 + ((i * 0.618) % 0.66); // forward of the poop, where the captain stands
     const w = H.width(u) * 0.7;
-    const onCastle = u < 0.2 ? castleA : u > 0.8 ? castleF : 0;
-    m.makeRotationY((i % 5) * 1.3).setPosition((i % 2 ? 1 : -1) * w * ((i % 3) / 3), H.deck(u) - 0.1 + onCastle, zAt(u));
-    crew.setMatrixAt(i, m);
+    const y = deckAt(u);
+    const who = i < n - nSold ? sailors : soldiers;
+    m.makeRotationY((i % 5) * 1.3).setPosition((i % 2 ? 1 : -1) * w * ((i % 3) / 3), y, zAt(u));
+    who.setMatrixAt(i < n - nSold ? i : i - (n - nSold), m);
   }
-  near.add(crew);
-  ud.crew = { mesh: crew, n };
+  ud.people = [sailors];
+  if (soldiers) ud.people.push(soldiers);
+  for (const p of ud.people) { p.update(); near.add(p.hi); if (p.lo) near.add(p.lo); }
+  ud.crew = { mesh: sailors, n };
 }
 
 // ------------------------------------------------------------------------------ animation
@@ -650,21 +856,34 @@ export function animateShip(grp, t, dt, s) {
     mesh.instanceMatrix.needsUpdate = true;
     if (ud.rowers && ud.near.visible) {
       const r = ud.rowers;
-      let j = 0;
-      const lean = cad > 0 && !s.dead ? 0.45 * Math.cos(ph) : 0.05;
+      const rowing = cad > 0 && !s.dead;
+      const lean = rowing ? 0.45 * Math.cos(ph) : 0.05;
+      const kenney = r.mesh[0].kenney !== false;
+      const jj = [0, 0];
       for (const side of [1, -1]) {
         for (let i = 0; i < n; i++) {
+          const c = i < r.aftN ? 0 : 1;
           for (let p = 0; p < r.per; p++) {
             const along = 0.45 + (r.per > 1 ? (p * (r.inboard - 0.45)) / (r.per - 1) : 0);
-            _e.set(lean * 0.6, side > 0 ? -Math.PI / 2 : Math.PI / 2, 0, 'YXZ');
-            _q.setFromEuler(_e);
-            _v.set(side * (x - along) + side * Math.sin(-lean) * 0.25, y - 0.42, z[i] + 0.35 + Math.cos(ph) * 0.12 * (cad > 0 ? 1 : 0));
+            if (kenney) {
+              // seated facing the stern, forward of the loom: they reach with it to the stern and
+              // fall back on the bench as the blade bites (the oar's sweep is its yaw)
+              const sweep = rowing ? 0.38 * Math.cos(ph) : 0;
+              const reach = sweep / 0.38;
+              _e.set(rowing ? -0.5 * reach + 0.12 : 0.08, Math.PI, 0, 'YXZ');
+              _q.setFromEuler(_e);
+              _v.set(side * (x - along), r.seat, z[i] - 0.62 + along * Math.sin(sweep) * 0.55);
+            } else {
+              _e.set(lean * 0.6, side > 0 ? -Math.PI / 2 : Math.PI / 2, 0, 'YXZ');
+              _q.setFromEuler(_e);
+              _v.set(side * (x - along) + side * Math.sin(-lean) * 0.25, y - 0.42, z[i] + 0.35 + Math.cos(ph) * 0.12 * (cad > 0 ? 1 : 0));
+            }
             _m.compose(_v, _q, _s);
-            r.mesh.setMatrixAt(j++, _m);
+            r.mesh[c].setMatrixAt(jj[c]++, _m);
           }
         }
       }
-      r.mesh.instanceMatrix.needsUpdate = true;
+      for (const c of r.mesh) c.update();
     }
   }
   // the boarding party: the soldiers crowd to the side of the enemy, and fall
@@ -674,7 +893,7 @@ export function animateShip(grp, t, dt, s) {
     const side = s.board || 0;
     const q = new THREE.Quaternion();
     for (let i = 0; i < c.n; i++) {
-      const [x0, y0, z0] = c.base[i];
+      const [x0, y0, z0, yaw0] = c.base[i];
       let x = x0; let z = z0; let y = y0;
       if (side) {
         const k = (i * 0.618) % 1;
@@ -682,21 +901,23 @@ export function animateShip(grp, t, dt, s) {
         z = z0 * 0.5 + c.rambataZ * 0.1 + Math.cos(t * 4 + i * 1.3) * 0.15;
         y = Math.max(y0, ud.oars ? ud.oars.y + 0.3 : y0);
       }
-      q.setFromEuler(_e.set(0, side ? (side > 0 ? -Math.PI / 2 : Math.PI / 2) : Math.PI, 0));
+      q.setFromEuler(_e.set(0, side ? (side > 0 ? -Math.PI / 2 : Math.PI / 2) + Math.sin(t * 3 + i) * 0.2 : yaw0, 0));
       _v.set(x, i < alive ? y : -50, z);
       _m.compose(_v, q, _s);
       c.mesh.setMatrixAt(i, _m);
     }
-    c.mesh.instanceMatrix.needsUpdate = true;
+    c.mesh.update();
   }
   if (ud.comito && ud.near.visible) {
     const c = ud.comito;
     const f = 0.5 + 0.5 * Math.sin(t * 0.12);
-    _q.setFromEuler(_e.set(0, Math.cos(t * 0.12) > 0 ? 0 : Math.PI, 0));
-    _v.set(0.15, c.y, c.z0 + (c.z1 - c.z0) * f);
+    // he walks the corsia up and down (and turns at its ends), with a little step
+    const fwd = Math.cos(t * 0.12) > 0;
+    _q.setFromEuler(_e.set(0, c.mesh.kenney === false ? (fwd ? 0 : Math.PI) : (fwd ? Math.PI : 0), 0));
+    _v.set(0.15, c.y + Math.abs(Math.sin(t * 2.4)) * 0.04, c.z0 + (c.z1 - c.z0) * f);
     _m.compose(_v, _q, _s);
     c.mesh.setMatrixAt(0, _m);
-    c.mesh.instanceMatrix.needsUpdate = true;
+    c.mesh.update();
   }
   // sails
   const set = !!s.sails && !s.dead;
@@ -713,11 +934,19 @@ export function animateShip(grp, t, dt, s) {
   for (const l of ud.lanterns) l.material.emissive.set(lit ? '#ffb347' : '#000000');
 }
 
-/** Near: everything; mid: no rowers or crew; far: hull, masts and sails only. */
-export function setDetail(grp, level) {
+/**
+ * Near: everything; mid: no rowers or crew; far: hull, masts and sails only. close: the people are
+ * drawn as models (your own ship, and ships within a few tens of metres), else as blocks.
+ */
+export function setDetail(grp, level, close = true, own = false) {
   const ud = grp.userData;
   ud.near.visible = level === 0;
   ud.detail.visible = level <= 1;
+  const key = `${close}${own}`;
+  if (level === 0 && ud.people && ud.close !== key) {
+    ud.close = key;
+    for (const p of ud.people) p.lod(close && !(own && p.fore));
+  }
 }
 
 export function setShipFlag(grp, G, power) {

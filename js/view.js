@@ -109,7 +109,7 @@ export class View {
 
   addShip(id, type, power) {
     const d = this.G.ships[type];
-    const grp = buildShip(this.G, d, power);
+    const grp = buildShip(this.G, d, power, { phone: this.phone });
     this.scene.add(grp);
     const rec = { id, grp, d, power, x: 0, y: 0, h: 0, px: 0, py: 0, ph: 0, sink: 0, state: {} };
     this.ships.set(id, rec);
@@ -311,7 +311,8 @@ export class View {
       const d = Math.hypot(s.x - cam.x, -s.y - cam.z);
       const near = this.phone ? 140 : 220;
       const mid = this.phone ? 700 : 1300;
-      setDetail(s.grp, s.id === this.follow && this.mode === 'deck' ? 0 : d < near ? 0 : d < mid ? 1 : 2);
+      const own = s.id === this.follow && this.mode === 'deck';
+      setDetail(s.grp, own ? 0 : d < near ? 0 : d < mid ? 1 : 2, own || d < (this.phone ? 30 : 40), own);
       s.grp.visible = d < (this.phone ? 6000 : 9000);
       // through the telescope you look past your own rigging
       if (s.id === this.follow && this.mode === 'deck' && this.zoom > 2.2) s.grp.visible = false;
