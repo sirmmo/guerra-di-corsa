@@ -34,7 +34,7 @@ export function newBattle(G, spec) {
     v: 1, tick: 0, rng: seedFrom(`battle|${spec.seed}`), seed: spec.seed,
     wind: { from: rad(spec.wind?.from ?? 0), force: spec.wind?.force ?? 2 }, sea: spec.sea ?? 1,
     hour: spec.hour ?? 10, fog: spec.fog ?? 0, goal: spec.goal || 'capture', protect: spec.protect ?? -1,
-    target: spec.target || null, limit: spec.limit ?? 15 * 60 * TPS,
+    target: spec.target || null, limit: spec.limit ?? (spec.goal === 'slip' ? 25 : 15) * 60 * TPS,
     sides: spec.sides.map((s) => ({ power: s.power, kind: s.kind || 'warship' })),
     ships: [], pending: [], events: [], over: false, result: null, flag: { freefire: false, auto: !!spec.auto },
     lanterns: true, signals: [], board: [],
@@ -170,6 +170,25 @@ function think(G, B, s) {
   if (!merchant && s.side !== 0 && mine < 0.3 * theirs && s.morale < 45 && s.grapple < 0) order = 'flee';
   if (s.morale < 18 && s.grapple < 0 && s.side !== 0) order = 'flee';
 
+  if (s.side === 0 && s === flagship && B.flag.auto && B.goal === 'slip' && B.target) {
+    // slipping through: straight for the bay, rowing easy, lanterns doused
+    B.lanterns = false;
+    steerTo(s, atan2(B.target[0] - s.x, B.target[1] - s.y));
+    s.cadence = d.class === 'galley' ? 3 : 0;
+    return;
+  }
+  if (s.side === 0 && s.kind !== 'merchant' && B.goal === 'protect' && (s !== flagship || B.flag.auto)) {
+    // a guard: fight what comes near the ship in danger, else keep close to her
+    const p = B.ships.filter((x) => x.side === 0)[B.protect];
+    if (p && p !== s && alive(p)) {
+      let threat = null;
+      for (const f of foes) if (dist(f, p) < 600 && (!threat || dist(f, p) < dist(threat, p))) threat = f;
+      if (!threat && dist(s, p) > 120) { steerTo(s, bearing(s, p)); s.cadence = d.class === 'galley' ? 2 : 0; return; }
+      if (!threat) { s.cadence = 0; s.rudder = 0; return; }
+      s.order = { k: 'attack', target: threat.i };
+      order = 'attack';
+    }
+  }
   if (order === 'hold') { s.cadence = 0; s.rudder = 0; return; }
   if (order === 'flee' || order === 'retreat') {
     const away = bearing(near, s);
@@ -218,6 +237,15 @@ function think(G, B, s) {
     if (td < 450) want = bearing(s, tgt) + (wrap(bearing(s, tgt) - s.h) > 0 ? -1 : 1) * rad(75);
   }
   steerTo(s, want);
+  // galleys feared the high sides of a well-manned roundship: they stand off and use their guns
+  const td0 = td;
+  if (d.class === 'galley' && def(G, tgt).class === 'sail' && tgt.kind !== 'merchant' && fighters(G, tgt) > 0.7 * fighters(G, s) && s.grapple < 0) {
+    steerTo(s, bearing(s, tgt));
+    s.cadence = td0 > 320 ? 2 : td0 < 200 ? 0 : 1;
+    s.sails = false;
+    fireGuns(G, B, s, true);
+    return;
+  }
   if (d.class === 'galley') {
     s.cadence = td > 500 ? 3 : (s.fatigue < 0.75 ? 4 : 3);
     if (s.grapple >= 0) s.cadence = 0;
@@ -417,9 +445,14 @@ export function step(G, B, orders = []) {
       s.v = Math.max(0, s.v - 0.6 * DT);
       if (s.grapple >= 0) {
         const o = ships[s.grapple];
-        // lashed together: they drift as one
-        s.x += (o.x - s.x) * 0.02;
-        s.y += (o.y - s.y) * 0.02;
+        // lashed together, side by side: they drift as one, a beam apart
+        const dx = o.x - s.x;
+        const dy = o.y - s.y;
+        const dd = hypot(dx, dy) || 1;
+        const sep = (d.beam + def(G, o).beam) / 2 + 1.5;
+        const k = ((dd - sep) / dd) * 0.03;
+        s.x += dx * k;
+        s.y += dy * k;
       }
       s.x += sin(s.h) * s.v * DT;
       s.y += cos(s.h) * s.v * DT;
@@ -525,7 +558,8 @@ function checkEnd(G, B) {
   // a ship that struck is not out of the fight until someone takes possession of her
   const out = (s) => s.status !== 'ok' && !(s.status === 'struck' && s.side === 1 && mine.some((m) => m.status === 'ok'));
   let outcome = null;
-  if (out(fs) && fs.status !== 'fled') outcome = 'lose';
+  // defending a ship, what counts is that ship; otherwise the flagship
+  if (B.goal !== 'protect' && out(fs) && fs.status !== 'fled') outcome = 'lose';
   else if (B.goal === 'escape') {
     if (fs.status === 'fled' || theirs.every((s) => out(s) || dist(s, fs) > 3000)) outcome = 'win';
   } else if (B.goal === 'slip') {
@@ -539,7 +573,8 @@ function checkEnd(G, B) {
     outcome = taken ? 'win' : 'draw';
   }
   if (!outcome && fs.status === 'fled') outcome = 'escaped';
-  if (!outcome && B.tick >= B.limit) outcome = B.goal === 'protect' ? 'win' : 'draw';
+  // holding out to the end wins a defence or an escape
+  if (!outcome && B.tick >= B.limit) outcome = B.goal === 'protect' || B.goal === 'escape' ? 'win' : 'draw';
   if (outcome) {
     B.over = true;
     B.result = summary(B, outcome);

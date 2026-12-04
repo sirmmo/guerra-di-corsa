@@ -89,7 +89,15 @@ export class BattleScene {
       const y = p.y + (s.y - p.y) * alpha;
       const h = p.h + dh * alpha;
       const lit = s.side === 0 ? B.lanterns && isNight(B) : isNight(B) && !s.patrol;
+      // grappled: which side the enemy lies on (+1 starboard), for the boarding party
+      let board = 0;
+      if (s.grapple >= 0) {
+        const o = B.ships[s.grapple];
+        board = Math.sin(Math.atan2(o.x - s.x, o.y - s.y) - s.h) >= 0 ? 1 : -1;
+      }
+      const d = this.G.ships[s.type];
       this.view.place(s.i, x, y, h, {
+        board, soldiersFrac: d.soldiers ? s.soldiers / d.soldiers : 1,
         cadence: s.status === 'ok' && s.grapple < 0 ? s.cadence : 0, sails: s.sails, lit,
         dead: s.status === 'sunk' ? 'sunk' : s.status === 'ok' ? null : 'struck',
       });

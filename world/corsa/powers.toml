@@ -128,7 +128,7 @@ patente = true
 patente_from = 1516
 court = 0.125
 home = ["algeri", "cherchell", "bugia", "bona"]
-note = "From Oruç's capture of Algiers (1516) and Hayreddin's homage to the Sultan (about 1519-20), an Ottoman province run by its corsair captains (the taife of the reis): the pasha took a share of every prize (an eighth in many accounts)."
+note = "From Oruç's capture of Algiers (1516) and Hayreddin's homage to the Sultan (about 1519-20), an Ottoman province run by its corsair captains (the taife of the reis): the pasha took a share of every prize: a fifth (Corsairs of Algiers, Wikipedia) or an eighth (other accounts); the game takes an eighth."
 
 [[power]]
 id = "tunis"

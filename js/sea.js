@@ -104,8 +104,8 @@ void main() {
   float glit = pow(max(dot(R, uSunDir), 0.0), 18.0) * 0.12 * uSunPower;
   col += uSunColor * (spec * 2.5 + glit);
   // foam on the crests
-  float foam = smoothstep(0.72, 1.0, up) * clamp(uAmp * 0.9, 0.0, 0.6);
-  col = mix(col, vec3(0.92, 0.95, 0.97) * (0.4 + 0.6 * uSunPower + 0.15), foam * 0.55);
+  float foam = smoothstep(0.82, 1.0, up) * clamp(uAmp * 0.45, 0.0, 0.32) * (1.0 - clamp(dist / 1800.0, 0.0, 1.0));
+  col = mix(col, vec3(0.9, 0.93, 0.95) * (0.35 + 0.55 * uSunPower + 0.1), foam);
   float fog = 1.0 - exp(-uFogDensity * uFogDensity * dist * dist);
   gl_FragColor = vec4(mix(col, uFogColor, fog), 1.0);
   #include <colorspace_fragment>

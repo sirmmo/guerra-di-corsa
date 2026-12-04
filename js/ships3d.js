@@ -550,7 +550,9 @@ function buildGalley(G, d, grp, ud, H, liv, detail, near, zAt) {
     crew.setColorAt(soldiers + j, new THREE.Color(j === 0 ? '#2a2a3a' : j === 4 ? liv.soldier : '#3a2a1a'));
   }
   near.add(crew);
-  ud.crew = { mesh: crew, n: soldiers, offs: soldiers };
+  const base = [];
+  for (let i = 0; i < soldiers; i++) { crew.getMatrixAt(i, m); const p = new THREE.Vector3().setFromMatrixPosition(m); base.push([p.x, p.y, p.z]); }
+  ud.crew = { mesh: crew, n: soldiers, offs: soldiers, base, halfB, rambataZ: (rz0 + rz1) / 2 };
   // the comito, walking the corsia
   const comito = figures(1, ['#3a2a20']);
   near.add(comito);
@@ -664,6 +666,28 @@ export function animateShip(grp, t, dt, s) {
       }
       r.mesh.instanceMatrix.needsUpdate = true;
     }
+  }
+  // the boarding party: the soldiers crowd to the side of the enemy, and fall
+  if (ud.crew?.base && ud.near.visible) {
+    const c = ud.crew;
+    const alive = Math.max(0, Math.min(c.n, Math.round(c.n * (s.soldiersFrac ?? 1))));
+    const side = s.board || 0;
+    const q = new THREE.Quaternion();
+    for (let i = 0; i < c.n; i++) {
+      const [x0, y0, z0] = c.base[i];
+      let x = x0; let z = z0; let y = y0;
+      if (side) {
+        const k = (i * 0.618) % 1;
+        x = side * (c.halfB * (0.55 + 0.5 * k)) + Math.sin(t * 6 + i) * 0.12;
+        z = z0 * 0.5 + c.rambataZ * 0.1 + Math.cos(t * 4 + i * 1.3) * 0.15;
+        y = Math.max(y0, ud.oars ? ud.oars.y + 0.3 : y0);
+      }
+      q.setFromEuler(_e.set(0, side ? (side > 0 ? -Math.PI / 2 : Math.PI / 2) : Math.PI, 0));
+      _v.set(x, i < alive ? y : -50, z);
+      _m.compose(_v, q, _s);
+      c.mesh.setMatrixAt(i, _m);
+    }
+    c.mesh.instanceMatrix.needsUpdate = true;
   }
   if (ud.comito && ud.near.visible) {
     const c = ud.comito;

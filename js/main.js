@@ -250,6 +250,7 @@ function explain(msg) {
     'they do not trust you enough': 'Non si fidano abbastanza di te.', 'ask in one of its harbours': 'Chiedila in uno dei suoi porti.',
     'this harbour will not buy that prize': 'Qui non comprano questa preda.', 'the owners cannot reach you here': 'Qui i proprietari non possono raggiungerti.',
     'not in these years': 'Non in questi anni.', 'you would have no ship': 'Resteresti senza nave.',
+    'a decision waits': 'Prima bisogna decidere.', 'a ship is in sight': 'C\'è una vela in vista.', 'already at sea': 'Siamo già in mare.',
   };
   if (lang === 'it') {
     if (it[msg]) return it[msg];
@@ -819,8 +820,8 @@ function startScenario(id) {
   const spec = {
     seed: `scenario|${id}`, wind: { from: sc.wind[0], force: sc.wind[1] }, sea: sc.sea, hour: sc.hour, goal: sc.goal,
     protect: sc.protect ?? -1, target: sc.target || null,
-    sides: [{ power: sc.power, ships: sc.mine.map((s) => ({ ...s, morale: 70, kind: s.name === 'nave' ? 'merchant' : 'warship' })) },
-      { power: sc.enemy, ships: sc.theirs.map((s) => ({ ...s, morale: 65 })), resolve: 0.85 }],
+    sides: [{ power: sc.power, ships: sc.mine.map((s) => ({ morale: 70, kind: s.name === 'nave' ? 'merchant' : 'warship', ...s })) },
+      { power: sc.enemy, ships: sc.theirs.map((s) => ({ morale: 65, ...s })), resolve: 0.85 }],
   };
   battleCtx = { kind: 'scenario', id };
   game = null;
@@ -879,6 +880,7 @@ function battleReport(r, ctx) {
 }
 
 function finishBattle() {
+  if (battle && !battle.done) return;
   const ctx = battleCtx;
   battle = null;
   battleCtx = null;
@@ -903,7 +905,7 @@ function finishBattle() {
 function addMsg(text, kind) {
   const box = $('#b-msgs');
   const d = document.createElement('div');
-  d.className = kind;
+  d.className = kind ? `m-${kind}` : '';
   d.textContent = text;
   box.appendChild(d);
   while (box.children.length > 6) box.removeChild(box.firstChild);
@@ -1212,7 +1214,7 @@ function hook() {
     scope: (on) => setScope(on), tactical: () => toggleTactical(), chart: () => enterChart(), port: () => enterPort(), sea: () => enterSea(),
     order: (o) => battle?.order(o), signal: (s) => battle?.signal(s), speed: (k) => { if (battle) battle.speed = k; },
     fight: (auto) => startCampaignBattle(auto), close: () => closeDialog(), act: (a, d = {}) => onAct(a, d),
-    finish: () => finishBattle(), fp: (st) => C.fingerprint(st || game.st), newBattle: (spec) => newBattle(G, spec), TPS,
+    finish: () => finishBattle(), show: () => afterCommand(), fp: (st) => C.fingerprint(st || game.st), newBattle: (spec) => newBattle(G, spec), TPS,
   };
 }
 

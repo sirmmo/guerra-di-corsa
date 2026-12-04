@@ -67,6 +67,8 @@ export class View {
     const h = c.clientHeight || window.innerHeight;
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / Math.max(1, h);
+    // a phone held upright sees as wide as a screen held sideways
+    this.baseFov = this.camera.aspect < 1 ? 84 : 68;
     this.camera.updateProjectionMatrix();
   }
 
@@ -249,7 +251,7 @@ export class View {
     this.camera.quaternion.copy(steady).multiply(lookQ);
     // the telescope
     this.zoom += (this.zoomTarget - this.zoom) * Math.min(1, dt * 6);
-    const fov = 68 / this.zoom;
+    const fov = (this.baseFov || 68) / this.zoom;
     if (Math.abs(this.camera.fov - fov) > 0.01) { this.camera.fov = fov; this.camera.updateProjectionMatrix(); }
     // the lamp: the lanterns light the poop at night
     this.lamp.position.copy(new THREE.Vector3(0, P.y + 3, P.z0 + 0.5).applyMatrix4(s.grp.matrixWorld));
@@ -311,6 +313,8 @@ export class View {
       const mid = this.phone ? 700 : 1300;
       setDetail(s.grp, s.id === this.follow && this.mode === 'deck' ? 0 : d < near ? 0 : d < mid ? 1 : 2);
       s.grp.visible = d < (this.phone ? 6000 : 9000);
+      // through the telescope you look past your own rigging
+      if (s.id === this.follow && this.mode === 'deck' && this.zoom > 2.2) s.grp.visible = false;
     }
     if (this.mode === 'deck') this.deckCamera(dt);
     else if (this.mode === 'tactical') this.tacticalCamera(dt);

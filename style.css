@@ -145,7 +145,7 @@ svg .convoy.sel .ship { filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 2px va
 #minimap { position: absolute; right: 10px; top: calc(52px + var(--safe-t)); width: 160px; height: 160px; border-radius: 50%; background: rgba(10,20,30,0.55); border: 1px solid rgba(239,226,194,0.4); }
 .msgs { position: absolute; left: 10px; top: calc(250px + var(--safe-t)); max-width: 46vw; font-size: 15px; text-shadow: 0 1px 2px #000; }
 .msgs div { margin: 2px 0; background: rgba(0,0,0,0.35); padding: 2px 8px; border-radius: 4px; transition: opacity 1s; }
-.msgs .good { color: #b8f0a0; } .msgs .bad { color: #ffb0a0; } .msgs .sig, .msgs .ack { color: #f0dca0; } .msgs .board { color: #ffd0a0; }
+.msgs .m-good { color: #b8f0a0; } .msgs .m-bad { color: #ffb0a0; } .msgs .m-sig, .msgs .m-ack { color: #f0dca0; } .msgs .m-board { color: #ffd0a0; }
 .goal { position: absolute; left: 50%; top: calc(52px + var(--safe-t)); transform: translateX(-50%); background: var(--glass); padding: 4px 12px; border-radius: 12px; font-style: italic; font-size: 15px; }
 .board { position: absolute; left: 50%; bottom: calc(112px + var(--safe-b)); transform: translateX(-50%); background: var(--glass); padding: 8px 12px; border-radius: 6px; text-align: center; pointer-events: auto; }
 .board-title { font-family: 'FellSC', serif; color: #ffcf8a; }
@@ -187,4 +187,10 @@ svg .convoy.sel .ship { filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 2px va
   .b-controls .cad span { min-width: 58px; font-size: 12px; }
   .hint { display: none; }
   #chart { top: 70px; }
+  .board { left: 6px; right: 6px; transform: none; bottom: calc(132px + var(--safe-b)); padding: 6px; }
+  .board .vs i { width: 50vw; }
+  .board .row { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  .board .row button { font-size: 13px; padding: 4px 6px; min-height: 36px; }
+  .b-status .bars { display: none; }
+  .guns { display: none; }
 }

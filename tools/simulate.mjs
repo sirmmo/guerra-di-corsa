@@ -70,3 +70,18 @@ for (const [a, b] of pairs) {
   const cells = [[0, 0], [2, 1], [4, 2], [6, 3]].map(([f, s]) => { const d = duel(a, b, f, s); return `${Math.round(d.wa * 100)} / ${Math.round(d.wb * 100)} / ${Math.round(d.draw * 100)}`; });
   console.log(`| ${a} | ${b} | ${cells.join(' | ')} |`);
 }
+
+// The scenarios, both sides' captains the AI (a human from the deck does differently).
+console.log('\n## Scenarios (12 seeds, AI against AI)\n');
+console.log('| scenario | goal | wins | losses | neither |');
+console.log('|---|---|---|---|---|');
+for (const sc of G.scenarios) {
+  const out = { win: 0, lose: 0, other: 0 };
+  for (let k = 0; k < 12; k++) {
+    const spec = { seed: `scen|${sc.id}|${k}`, wind: { from: sc.wind[0], force: sc.wind[1] }, sea: sc.sea, hour: sc.hour, goal: sc.goal, protect: sc.protect ?? -1, target: sc.target || null, auto: true,
+      sides: [{ power: sc.power, ships: sc.mine.map((s) => ({ morale: 70, kind: s.name === 'nave' ? 'merchant' : 'warship', ...s })) }, { power: sc.enemy, ships: sc.theirs.map((s) => ({ morale: 65, ...s })), resolve: 0.85 }] };
+    const r = runBattle(G, spec, []).result.outcome;
+    out[r === 'win' ? 'win' : r === 'lose' ? 'lose' : 'other']++;
+  }
+  console.log(`| ${sc.id} | ${sc.goal} | ${out.win} | ${out.lose} | ${out.other} |`);
+}
