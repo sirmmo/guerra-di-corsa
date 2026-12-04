@@ -40,9 +40,14 @@ held for ransom, sold, or chained to the oars of galleys.
 * **No good is a person.** The goods are Le Mude's (spices, cotton, silk, grain, wine...), and the
   prizes' value is their ships and cargoes. A prize is worth the same with or without prisoners.
 
+* **The market trades goods only.** Its goods are Le Mude's and the war goods (timber, iron,
+  saltpetre, arms); a prize's cargo landed in the hold is goods; prisoners never enter the hold,
+  and no market buys or sells a person. Contraband (war goods sold to the other side) is shown as
+  the period's crime and risk; no achievement rewards it.
+
 The test `tests/ethics.test.mjs` checks this: no good names people, no command sells, buys or
 ransoms people, releasing prisoners never brings money, a prize's value does not depend on its
-prisoners, rowers are hired and paid.
+prisoners, rowers are hired and paid, and the market's goods, lots and commands are goods only.
 
 ## Why
 

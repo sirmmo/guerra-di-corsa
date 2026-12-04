@@ -18,7 +18,8 @@
 #   guns       { id, n, arc (degrees from the bow: 0 forward, 90 to starboard), half (half-width of
 #              the arc), range (m), reload (s), hit (base chance at short range), hull (damage to
 #              the hull, of 100), kill (men killed by a hit) }
-#   hull       its strength (100 a galley); cargo: tons; price: ducats at an arsenal, new
+#   hull       its strength (100 a galley); cargo: the hold in tons, which the market fills (the
+#              sources in docs/SHIPS.md, Holds); price: ducats at an arsenal, new
 
 [[ship]]
 id = "tartana"

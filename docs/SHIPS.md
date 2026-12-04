@@ -34,6 +34,20 @@ Short names of the sources (full list in [SOURCES.md](SOURCES.md)):
 | **Polacca** | 24 × 7 m, pole masts: lateen, square, lateen | 2–3 one-piece masts, square main [WG]; 60–230 t, 2–12 guns (18th-century Adriatic figures); in corsair use by 1634 [LP]. |
 | **Tartana** | 15 × 4.6 m, one lateen and a jib | One mast, a big lateen, a jib on a bowsprit [WG]; small coasters. |
 
+## Holds
+
+`cargo` in `ships.toml` is a ship's hold in tons, which the market fills (see
+[RULES.md](RULES.md), the market). The light war galley's hold was a small one under the
+deck, for victuals, powder and a little fine merchandise: the game's 25 tons for a *galea*, 10
+for a fusta, 15 for a galliot are estimates (no reliable tonnage was found; a galliot had some 16
+pairs of oars and 50–150 men, Wikipedia). The great merchant galley, which the game does not
+sail, carried 140 to 250 tons and more (Anichenko 2004; the Michiel of Rhodes project gives
+250–350): the galleass's 120 is a fighting conversion of that hull. The roundships carry much:
+the tartane about 70 tons on average, 25–100 (Botcazou, *Archaeonautica* 21, 2021; the game's 40
+is a small one); Venetian convoy naves of 400–800 botti, some 240–480 tons, the largest 600
+(Carotenuto 2025, after the Senate's registers): the game's nave 400; the polacre (150) and the
+bertone (250) are the game's estimates, the galleon's 500 the upper end of its 300–600.
+
 ## The parts of a galley, as the game draws them
 
 * **Poppa and carrozza**: the raised poop, with the *carrozza*, an arched frame over its after part

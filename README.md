@@ -36,6 +36,13 @@ biscuit and water.
   their bow guns his cannon in bronze; the roundships sail on his ship hulls, recoloured, stretched
   to their real proportions and rigged by the game. The harbours are built from his castle, town,
   pirate and nature kits.
+* **A goods market** in every trading harbour, Le Mude's way: Le Mude's twenty goods and the war
+  goods, each port with its own prices (cheap where a good is produced, dear where it is wanted),
+  prices that wander and come back and move with your own buying and selling, customs by power
+  (little at Livorno's free port after 1593), a hold that galleys have little of and roundships
+  much, prizes' cargoes landed and sold where they fetch most, and **contraband**: war goods to the
+  other side are a crime under the bull *In Coena Domini* and the Sultan's law, and patrols search
+  for them. Trade or raid, or both, as the trader-privateers did. See [the rules](docs/RULES.md).
 * **The wind matters**: in a calm the galley takes any roundship; in a breeze the roundship runs
   away; a rough sea robs the oars. Day and night, fog and winter gales.
 * **History**: 56 dated events 1504–1649 with their sources (the Barbarossa brothers, Rhodes,
@@ -53,10 +60,13 @@ biscuit and water.
   router, the powers 1500–1650 and the timeline. See [DATA.md](DATA.md).
 * `game/`: the rules in config, GlassBox-style: `game.toml` (starts, career, the period's
   shipping, the harbours, scenarios), `params.toml` (every number, used as `$name`), `ships.toml`,
-  `rules.gbx` (GlassBox maps of Traffic, Corsairs, Alarm and Plague on the ports' graph),
+  `rules.gbx` (GlassBox maps of Traffic, Corsairs, Alarm and Plague on the ports' graph; they
+  move the markets too),
   `events.cor` (story events), `i18n/`.
+* `world/corsa/goods.toml` (the war goods) and `world/corsa/markets.toml` (what each port produces
+  and wants, each power's customs).
 * `src/`: the rules' code, the same in the browser, the tests and the simulator: the loader, the
-  world, the campaign (deterministic from a seed and a log of commands, with fingerprints), the
+  world, the market, the campaign (deterministic from a seed and a log of commands, with fingerprints), the
   battle (fixed 0.2 s steps, its own seeded generator and deterministic arithmetic, replayed from
   its orders), the bot.
 * `js/`: the page: three.js (vendored, no CDN), the sea and sky, the ship builder, the people,
@@ -85,7 +95,7 @@ biscuit and water.
 
     python3 -m http.server 8000          # then open http://localhost:8000/
     npm test                              # node:test (Node 22): world, timeline, rules, battle, saves, ethics, builds
-    node tools/simulate.mjs --seeds 12 --years 6     # bot careers and duels: docs/BALANCE.md
+    node tools/simulate.mjs --seeds 12 --years 6     # bot careers, strategies (raider, trader, mixed), duels: docs/BALANCE.md
     python3 tools/world.py [/path/to/lilienstern]    # rebuild world/ from Le Mude's world and Wikidata
     node tools/docs.mjs                  # the history table in docs/HISTORY.md
 

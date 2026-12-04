@@ -610,8 +610,8 @@ fiction_en = "The allied fleet meets the empire's fleet at the mouth of a gulf a
 fiction_it = "La flotta alleata incontra quella dell'impero alla bocca di un golfo e la distrugge in un pomeriggio. I rematori delle galere catturate sono liberati, e i vinti ne prendono il posto."
 places = ["lepanto", "patrasso"]
 after = "cyprus-1570"
-date_note = "7 Oct 1571 (Battle of Lepanto, Wikipedia; 15,000 freed, citing Tucker). Scenario lepanto-1571."
-do = ["corsairs ottoman mul 0.7 for 12"]
+date_note = "7 Oct 1571 (Battle of Lepanto, Wikipedia; 15,000 freed, citing Tucker). Scenario lepanto-1571. Within about six months the Porte built some 150 galleys and 8 galleasses (same page): the market's naval stores dear at Constantinople for a year."
+do = ["corsairs ottoman mul 0.7 for 12", "price costantinopoli timber mul 1.5 for 12", "price costantinopoli iron mul 1.4 for 12", "price costantinopoli saltpetre mul 1.4 for 12"]
 sources = [{ title = "Battle of Lepanto (Wikipedia)", url = "https://en.wikipedia.org/wiki/Battle_of_Lepanto" }]
 [[event.option]]
 id = "serve"

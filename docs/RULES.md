@@ -10,7 +10,7 @@ The code that reads them is in `src/`.
 ## Time and the sea
 
 A career begins in spring of a start year (1510, 1530, 1551, 1565, 1571, 1593, 1615, 1645) and
-runs day by day to 1650 or your retirement. In harbour you trade, hire, repair, ask for a licence;
+runs day by day to 1650 or your retirement. In harbour you buy and sell goods, hire, repair, ask for a licence;
 then you choose a harbour on the chart and sail along the lanes (Le Mude's network, and the new
 lanes of the corsairs' ports). A galley makes about 110 km a day (it coasts and stops at night), a
 roundship about 130 with a fair wind. Every day at sea eats rations (`ration`, ducats a man a day,
@@ -107,8 +107,94 @@ half to the crew by parts, of which the captain takes `captain_parts`. The crew'
 their morale.
 
 The **free rowers** (*buonavoglia*) are paid every month (`wage_rower`); sailors and soldiers sail
-for shares. Unpaid wages lower morale; without prizes for a month, the men on shares grow restless.
+for shares (on a merchant voyage the sailors are paid wages: see the market). Unpaid wages lower morale; without prizes for a month, the men on shares grow restless.
 Low morale means **deserters** in harbour, grumbling and in the end **mutiny** at sea.
+
+## The market
+
+Every harbour with a market (`portInfo.market` in `game.toml`) buys and sells **goods**: Le Mude's
+twenty (`world/mude/goods.toml`: spices, sugar, cotton, silk, alum, mastic, wax, wheat, malmsey,
+cloth, wool, silver, copper, glass, dyes, hides, each in its period unit: the *carica*, the
+*cantaro*, the *staio*, the *botte*...) and the corsairs' age's **war goods**
+(`world/corsa/goods.toml`: ship timber, bar iron, saltpetre, arquebuses and blades; copper counts
+as one). The model is Le Mude's (its `crates/mude/src/game.rs`), in `src/market.js`:
+
+* **A normal price for each good in each port** (`world/corsa/markets.toml`): the price of the
+  goods tables where they give one (Le Mude's, about 1450; the war goods' are the game's
+  estimates, said so in their notes); otherwise, where the port **produces** the good, near the
+  bottom of its Mediterranean range (the cheapest table price and 12% of the range), where it
+  **wants** it near the top (88%), and elsewhere the mean of the three nearest ports' table
+  prices, weighted by the inverse of the sea-lane distance. What a port produces and wants is the
+  game's reading of the general histories (Braudel, Lane, Greene, Fusaro), port by port with a
+  note: Sicilian and Apulian grain, Calabrian and Morean silk, Cretan wine, Maltese cotton, Tolfa's
+  alum from Civitavecchia, Elba's and Carniola's iron, Corsican and Dalmatian timber, the
+  Balkan hides and wax of Ragusa, Ancona and Split; Egypt and Barbary short of timber and iron.
+  The Atlantic ports' prices are left out of the ranges. The **price revolution** of the century
+  is not modelled: one scale of money serves every price, wage and ship.
+* **What each port trades**: an emporium everything; a smaller market its table goods, what it
+  produces and wants and the staples (wheat, cloth, hides, wine); a harbour without a market only
+  its local produce; a fortress nothing.
+* **Prices wander** about their normal level (`market_wander`, ±10%: a smooth noise of the seed,
+  the port, the good and the date, drawn from nothing in the game's generator), and **move with
+  your trade**: a purchase raises the price you pay as you buy (the slippage: `market_impact` for
+  a market's depth, `market_depth` of Le Mude's depths, which are a season's trade at the great
+  fairs), a sale lowers it; the market forgets your mark by `market_recover` a day (half in about
+  45 days). A spread (`market_spread`, 4%) lies between buying and selling, and brokers, porters
+  and weighers take `market_brokerage` (4%, Le Mude's commission agent) on each side.
+* **History moves them**: the timeline's `price` effects (the Ottoman fleet rebuilt after Lepanto:
+  timber, iron and saltpetre dear at Constantinople and Gallipoli for a year; the siege of Candia),
+  **war** (a power at war pays `market_war` for war goods in its ports, and half as much more for
+  grain), **plague** (the Plague map: grain dear, fine goods cheap, the market thin), **alarm**
+  (the Alarm map: corsairs about, merchants in harbour, what the port imports dear, the market
+  thinner), the **Traffic** map (busy harbours have deeper markets), and the **free port** of
+  Livorno after 1593 (half as deep again, and its small duty).
+* **Customs** (`[customs]` in `markets.toml`): each power's rate on goods sold in its ports, half
+  of it on goods bought there, less for its own licensed captains, 0.8 of it for a friend's, a
+  point more for every five points of ill will; Livorno after the Livornine charges
+  `free_port_duty` (2%) to all. Below `rep_market` (−10) a power's merchants will not deal with you.
+* **The hold** is the fleet's: the tons of `ships.toml` (a fusta 10, a galley 25, a tartane 40, a
+  polacre 150, a nave 400). Goods go into the roundships first; **a laden galley rows slower**
+  (`galley_laden`: a fifth slower with a full hold). What no longer fits when a ship is lost goes
+  with her. On a merchant voyage (goods of your own aboard) the **sailors sail for wages**
+  (`wage_sailor`), not shares. Profit from trade earns a little renown (`renown_trade`, a quarter
+  of a prize's per ducat): trade alone does not make a captain of galleys.
+* **A prize's cargo** may be landed into the hold (**unload**; a group such as "spice" lands as its
+  most traded good, pepper) and sold later in another market: the prize court's rules go with it
+  (your patron's harbours, a friend's for lawful goods, a free port, a corsair base at a discount,
+  never the victim's own ports), the court takes its share, customs and brokers theirs, and the
+  rest is shared *alla parte* like any prize. A prize kept in the fleet brings her cargo with her.
+* **The prices you have seen** are remembered with their day: the chart marks the ports you know,
+  says what your hold would fetch there, and shows each port's board; the market compares each
+  price with the last port you saw.
+
+### War goods and contraband
+
+Selling **war goods to the other side** was a crime under the seller's own law. The papal bull *In
+Coena Domini*, read every Maundy Thursday from 1363 to 1770, excommunicated those who brought the
+Saracens and the Turks "horses, arms, iron, iron wire, tin, steel and every other kind of metal,
+and war-engines, timber, hemp, ropes" (clause 7 of the version translated in 1848; the 1411 text
+already names horses, arms, iron and timber), absolution reserved to the Pope; the Fourth Lateran
+Council (1215) had done the same for "arms, iron and wood". The Ottomans for their part forbade
+the export of *memnu eşya*, forbidden goods of military use (cotton among them in the sixteenth
+century: Faroqhi), to the Christians; both sides' merchants smuggled them all the same (Türk 2017),
+and the English and Dutch, outside the Pope's reach, sold lead, tin and munitions to the Sultan
+and Morocco (Brotton; Bulut). In the game:
+
+* a captain is judged by his **side**: his patron's faith (a captain without a licence: the faith
+  of the shore he started from);
+* selling a war good in a port of the other faith is **contraband**: the sale goes through (they
+  pay well), but your patron's opinion falls by `rep_contraband` and the guardians of your side's
+  law (the Pope and the Order of St John; for a Muslim captain the Sultan) by half that, and you
+  are a **suspect** for six months;
+* **the Sultan's ports and the regencies let no war goods out**: none can be bought there;
+* at sea, **a patrol** (any power's galleys, or the Knights' corsairs) **of the faith your voyage
+  is not bound for stops a ship carrying war goods** to a port of the other faith: heave to and
+  it searches the hold (`search_find`, 70%, more if you are a suspect), confiscates the war goods
+  and tells your patron; run, and it thinks the worse of you. Without war goods aboard nobody
+  searches you. The Knights' searches of Greek and Venetian ships for Turkish goods, judged by
+  Malta's Tribunale degli Armamenti from 1605 (Greene 2010), are the model.
+
+The game shows contraband as the period's crime and risk; no achievement rewards it.
 
 ## Prisoners
 

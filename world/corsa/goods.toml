@@ -2,14 +2,15 @@
 # war goods, in Le Mude's format (the unit and its weight, the depth of its markets in units a
 # season, its price at the ports where the game sets one, ducats a unit on Le Mude's scale of
 # about 1450). The game keeps one scale of money for every price, wage and ship, so the price
-# revolution of the sixteenth century is not modelled (see docs/RULES.md (the market)).
+# revolution of the sixteenth century is not modelled (see docs/RULES.md, the market).
 #
-# `war = true` marks a war good: selling it to the other side was contraband. The papal bull In
+# [war] lists the war goods: selling one to the other side was contraband. The papal bull In
 # Coena Domini excommunicated Christians who brought the Saracens and the Turks horses, arms,
 # iron, iron wire, tin, steel and every other metal, instruments of war, timber, hemp and ropes;
 # the Ottomans for their part forbade the export of arms, gunpowder, saltpetre, timber and horses
 # to the infidel (the "forbidden goods", memnu eşya). Le Mude's copper falls under "every other
-# metal" (the bronze of cannon): [war] adds it. Sources in docs/RULES.md (the market). No good is a person.
+# metal" (the bronze of cannon): [war] adds it. Sources in docs/RULES.md, the market.
+# No good is a person.
 
 [war]
 goods = ["timber", "iron", "saltpetre", "arms", "copper"]
