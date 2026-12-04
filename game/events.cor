@@ -1,0 +1,156 @@
+# The story events of Guerra di Corsa: what happens to a captain and his crews, beyond the dated
+# history (world/corsa/timeline.toml). The language is described in src/script.js and
+# src/effects.js; the texts are in game/i18n (ev.<name>.title, .text and one line per option).
+# Captives and ransom appear as story only: prisoners are released or exchanged, never sold.
+
+# Men slip ashore when spirits are low (the campaign also counts deserters on arrival).
+event grumbling
+    on sea
+    cooldown 25
+    if morale less $morale_desert
+    if morale atLeast $morale_mutiny
+    chance 0.08
+    option promise
+        do ducats add -40
+        do morale add 8
+        ai 1.0
+    option threaten
+        do morale add -3
+        do crew soldiers mul 0.97
+        ai 0.4
+end
+
+event mutiny
+    on sea
+    cooldown 60
+    if morale less $morale_mutiny
+    chance 0.25
+    option pay
+        do ducats add -150
+        do morale add 18
+        ai 1.0
+    option home
+        do morale add 25
+        do renown add -6
+        do crew all mul 0.85
+        ai 0.6
+end
+
+# Prisoners aboard eat and drink, and the crew resent them. An exchange is proposed.
+event exchange-offer
+    on port
+    cooldown 90
+    if prisoners atLeast 10
+    chance 0.4
+    option exchange
+        do exchange
+        do morale add 3
+        ai 1.0
+    option keep
+        ai 0.2
+end
+
+event prisoners-ashore
+    on sea
+    cooldown 20
+    if prisoners atLeast 25
+    chance 0.12
+    option boats
+        do release
+        ai 1.0
+    option keep
+        do morale add -4
+        ai 0.3
+end
+
+# A renegade pilot offers his knowledge of the other coast.
+event renegade-pilot
+    on port
+    cooldown 200
+    if renown atLeast 20
+    chance 0.06
+    option hire
+        do ducats add -60
+        do var pilot set 1
+        do renown add 2
+        ai 0.8
+    option refuse
+        ai 0.5
+end
+
+# Fever in a hot harbour.
+event fever
+    on port
+    cooldown 120
+    if season summer
+    if map.Plague atLeast 1
+    chance 0.5
+    do crew all mul 0.92
+    do morale add -6
+end
+
+# Your patron's officers come to inspect your prizes' papers.
+event papers
+    on port
+    cooldown 180
+    if rep.patron less 5
+    if renown atLeast 10
+    chance 0.15
+    option bribe
+        do ducats add -80
+        do rep patron add 3
+        ai 0.6
+    option plead
+        do rep patron add -2
+        ai 0.8
+end
+
+# A widow of one of your men killed in a fight asks for his share.
+event widow
+    on port
+    cooldown 150
+    if renown atLeast 15
+    chance 0.08
+    option give
+        do ducats add -30
+        do morale add 6
+        do renown add 1
+        ai 1.0
+    option refuse
+        do morale add -5
+        ai 0.3
+end
+
+# A storm in the good season too, rarely.
+event squall
+    on sea
+    cooldown 40
+    chance 0.01
+    do hull add -8
+    do morale add -2
+end
+
+# A fat prize makes a captain known.
+event fame
+    on prize
+    cooldown 60
+    if renown atLeast 40
+    chance 0.3
+    do rep patron add 2
+    do morale add 4
+end
+
+# The winter: galleys belong in harbour from November to March.
+event winter-lay-up
+    on port
+    cooldown 300
+    if season winter
+    if ships atLeast 1
+    chance 0.5
+    option disarm
+        do morale add 6
+        do ducats add -20
+        ai 1.0
+    option keep
+        ai 0.4
+end

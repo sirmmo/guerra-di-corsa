@@ -1,0 +1,48 @@
+# GlassBox on the ports (every port a place; ports are neighbours along the sea lanes). Each
+# port's units (game.toml, [ports]) emit into four maps that decay and diffuse a day, as
+# game.toml declares:
+#
+#   Traffic   merchant shipping: emporia make much of it, harbours some. Merchants are met at
+#             sea in proportion to the Traffic at the ends of the lane (src/campaign.js).
+#   Corsairs  the corsair bases' raiders, spreading along the lanes from Algiers, Tunis,
+#             Tripoli, Valona, Senj, Malta, Livorno...
+#   Alarm     raised by the prizes taken near a port (the campaign adds to it): merchants stay
+#             in harbour and the galleys come out.
+#   Plague    seeded by the history's plagues; it spreads slowly along the lanes.
+
+unitRule emporium
+    map Traffic out 3
+end
+
+unitRule harbour
+    map Traffic out 0.7
+end
+
+unitRule granary
+    map Traffic out 0.6
+end
+
+unitRule arsenal
+    map Traffic out 0.3
+end
+
+unitRule corsair-base
+    map Corsairs out 2.5
+end
+
+# Alarm keeps the merchants in harbour, and calls the corsairs' attention elsewhere.
+mapRule alarm-keeps-ships-in
+    map Alarm atLeast 2
+    map Traffic in 1.2
+end
+
+mapRule alarm-sends-corsairs-away
+    map Alarm atLeast 5
+    map Corsairs in 0.8
+end
+
+# Plague empties a harbour.
+mapRule plague-empties-harbours
+    map Plague atLeast 1
+    map Traffic in 2
+end

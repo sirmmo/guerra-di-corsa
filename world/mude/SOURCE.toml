@@ -1,0 +1,18 @@
+# Le Mude's world, copied unchanged by tools/world.py: do not edit these files here;
+# change them in Lilienstern (games/mude/world/) and copy them again.
+repository = "https://github.com/sirmmo/lilienstern"
+path = "games/mude/world"
+commit = "cea24ce7424477ee3a0be15ea4a2079bb79e118b"
+uncommitted_changes = false
+copied = "2026-12-04"
+
+[sha256]
+"README.md" = "46ee747117ff5721067420bb92202a930f6f9b5992f49fdefa42a2d73ed3aef5"
+"ports.geojson" = "c1100fbd59b57e046d859923e6498cc66dd5db3fbfe413dabd0bd4fa2a9855f9"
+"coast.geojson" = "b8afae0515108eb18836cd1846f85644495b05d9e23c094e42908c8412b662a8"
+"rivers.geojson" = "86ae48081c709d2e2d705152d3e1554c5ce26e5184a8c5a1b7dd7ed79efc691f"
+"lanes.geojson" = "a78a4868c2daacd9b78bb62fe4be23db5eb34dfac01f9c97da1b4c7692a60c46"
+"powers.toml" = "3b92ccd44ccf745d2b98bd2dc81b74bef45bcce46ed8621788528259761708f7"
+"routes.toml" = "22b1ea1c2833dddce3af2469e5c3e41e4e396470e8f5dba2835932b4a7fcf8e6"
+"goods.toml" = "c6f7947f26ead2023c9fbffb2117b175665884c51493c24bc25f0e9cb3f6e0f1"
+"timeline.toml" = "8c289897c9d12282e281303d7f0641e49eed5252bc7437dfcf4d74a5191057f2"

@@ -1,0 +1,1189 @@
+# The history of Guerra di Corsa, 1504 to 1649: the corsairs' age after Le Mude's (whose
+# timeline, 1400-1509, sets the world this one starts from). Each event is dated and checked
+# against the source given (date_note says what the source says and where sources disagree), told
+# in English and Italian, with its fictional twin for the "history of chance" (the same events
+# shuffled within their quarter-century, told without names), and what it does to the game: `do`
+# (one effect a line, src/effects.js) and, for some, `option`s the player chooses between. Events
+# before a game's start leave only their lasting effects (who holds a port, wars and peaces).
+#
+# Captivity, ransom and galley slavery were at the heart of this war on all sides. The events of
+# the category "captives" acknowledge it; they never make people a cargo or a profit in the game
+# (docs/ETHICS.md).
+
+[[event]]
+id = "elba-1504"
+date = "1504-07"
+category = "barbarossa"
+title_en = "The brothers Oruç and Hayreddin take two papal galleys off Elba"
+title_it = "I fratelli Oruç e Khayr al-Din prendono due galere del papa all'Elba"
+text_en = "In the summer of 1504 the corsair brothers from Lesbos, Oruç and Hayreddin, later called Barbarossa by the Christians, surprised and took two papal galleys off Elba. The prize made their name, and the Hafsid sultan of Tunis gave them the use of La Goletta and Djerba."
+text_it = "Nell'estate del 1504 i fratelli corsari di Lesbo, Oruç e Khayr al-Din, che i cristiani chiameranno Barbarossa, sorpresero e presero due galere pontificie presso l'Elba. La preda fece il loro nome, e il sultano hafside di Tunisi concesse loro La Goletta e Gerba."
+fiction_title_en = "Two galleys taken"
+fiction_title_it = "Due galere prese"
+fiction_en = "Corsair brothers from the islands take two war galleys of a great prince by surprise. Every harbour of Barbary wants their friendship."
+fiction_it = "Due fratelli corsari delle isole sorprendono e prendono due galere da guerra di un gran principe. Ogni porto di Barberia vuole la loro amicizia."
+places = ["tunisi", "djerba", "portoferraio"]
+date_note = "Mid-summer 1504, no day (Action off Elba (1504), Wikipedia infobox); the galleys were Paolo Vettori's."
+do = ["corsairs all mul 1.15 for 12", "map Alarm civitavecchia add 4"]
+sources = [
+  { title = "Action off Elba (1504) (Wikipedia)", url = "https://en.wikipedia.org/wiki/Action_off_Elba_(1504)" },
+  { title = "Oruç Reis (Wikipedia)", url = "https://en.wikipedia.org/wiki/Oru%C3%A7_Reis" },
+]
+
+[[event]]
+id = "oran-1509"
+date = "1509-05-18"
+category = "spain-africa"
+title_en = "Spain takes Oran"
+title_it = "La Spagna prende Orano"
+text_en = "A Spanish army raised by Cardinal Cisneros landed at Mers el-Kébir and stormed Oran on 18 May 1509; the cardinal entered the city two days later. Oran was the first of the Spanish presidios on the Barbary coast."
+text_it = "Un esercito spagnolo armato dal cardinale Cisneros sbarcò a Mers el-Kébir e prese d'assalto Orano il 18 maggio 1509; il cardinale entrò in città due giorni dopo. Fu il primo dei presidi spagnoli sulla costa di Barberia."
+fiction_title_en = "A presidio in Africa"
+fiction_title_it = "Un presidio in Africa"
+fiction_en = "A crusading cardinal's army takes a Barbary port and garrisons it. The corsairs of the coast swear revenge."
+fiction_it = "L'esercito di un cardinale crociato prende un porto di Barberia e vi lascia una guarnigione. I corsari della costa giurano vendetta."
+places = ["orano"]
+date_note = "Assault on 18 May 1509, Cisneros entered on 20 May (Spanish conquest of Oran (1509), Wikipedia)."
+do = ["owner orano spain"]
+sources = [{ title = "Spanish conquest of Oran (1509) (Wikipedia)", url = "https://en.wikipedia.org/wiki/Spanish_conquest_of_Oran_(1509)" }]
+
+[[event]]
+id = "bugia-1510"
+date = "1510-01-05"
+category = "spain-africa"
+title_en = "Pedro Navarro takes Bougie"
+title_it = "Pedro Navarro prende Bugia"
+text_en = "Pedro Navarro's squadron arrived before Bougie (Béjaïa) on 5 January 1510 and took it for Spain. Algiers, frightened, agreed to pay tribute and let the Spaniards build a fort, the Peñón, on an islet before its harbour."
+text_it = "La squadra di Pedro Navarro giunse davanti a Bugia il 5 gennaio 1510 e la prese per la Spagna. Algeri, spaventata, accettò di pagare un tributo e di lasciar costruire agli Spagnoli un forte, il Peñón, su un isolotto davanti al porto."
+fiction_title_en = "Another fortress on the coast"
+fiction_title_it = "Un'altra fortezza sulla costa"
+fiction_en = "The same Christian captain takes a second Barbary port; its neighbour pays tribute and suffers a fort before its mole."
+fiction_it = "Lo stesso capitano cristiano prende un secondo porto di Barberia; la città vicina paga un tributo e subisce un forte davanti al molo."
+places = ["bugia", "algeri"]
+after = "oran-1509"
+date_note = "The squadron arrived 5 Jan 1510 (Capture of Béjaïa (1510), Wikipedia; Sánchez Ramos 2008 the same day). The page's conversion of an Arabic date to 25 May 1510 looks wrong."
+do = ["owner bugia spain"]
+sources = [{ title = "Capture of Béjaïa (1510) (Wikipedia)", url = "https://en.wikipedia.org/wiki/Capture_of_B%C3%A9ja%C3%AFa_(1510)" }]
+
+[[event]]
+id = "tripoli-1510"
+date = "1510-07-25"
+category = "spain-africa"
+title_en = "Spain takes Tripoli"
+title_it = "La Spagna prende Tripoli"
+text_en = "On the morning of St James's Day, 25 July 1510, Pedro Navarro's troops stormed Tripoli. It stayed Spanish until Charles V gave it to the Knights of St John in 1530."
+text_it = "La mattina di San Giacomo, il 25 luglio 1510, le truppe di Pedro Navarro presero d'assalto Tripoli. Restò spagnola finché Carlo V la diede ai Cavalieri di San Giovanni nel 1530."
+fiction_title_en = "The eastern town falls"
+fiction_title_it = "Cade la città d'oriente"
+fiction_en = "The Christian army sails east along the coast and takes the last great port of the region by storm."
+fiction_it = "L'esercito cristiano risale la costa verso oriente e prende d'assalto l'ultimo grande porto della regione."
+places = ["tripoli"]
+after = "bugia-1510"
+date_note = "25 July 1510, St James's Day (Spanish conquest of Tripoli, Wikipedia)."
+do = ["owner tripoli spain"]
+sources = [{ title = "Spanish conquest of Tripoli (Wikipedia)", url = "https://en.wikipedia.org/wiki/Spanish_conquest_of_Tripoli" }]
+
+[[event]]
+id = "algiers-1516"
+date = "1516"
+category = "barbarossa"
+title_en = "Oruç takes Algiers"
+title_it = "Oruç prende Algeri"
+text_en = "Called in by Algiers' ruler, Salim al-Tumi, to drive out the Spaniards of the Peñón, Oruç had him killed and made himself master of the city in 1516. A Spanish expedition sent to take it back failed the same year. Algiers became the corsairs' capital."
+text_it = "Chiamato dal signore di Algeri, Salim al-Tumi, a cacciare gli Spagnoli dal Peñón, Oruç lo fece uccidere e si fece padrone della città nel 1516. Una spedizione spagnola mandata a riprenderla fallì lo stesso anno. Algeri divenne la capitale dei corsari."
+fiction_title_en = "The corsairs take a city"
+fiction_title_it = "I corsari prendono una città"
+fiction_en = "Invited to defend a city, a corsair captain murders its lord and rules it. His galliots now have a harbour of their own."
+fiction_it = "Chiamato a difendere una città, un capitano corsaro ne uccide il signore e la governa. Le sue galeotte ora hanno un porto tutto loro."
+places = ["algeri", "cherchell"]
+date_note = "Year only (Capture of Algiers (1516), Wikipedia)."
+do = ["owner algeri algiers", "owner cherchell algiers", "corsairs algiers mul 1.3 for 24"]
+sources = [{ title = "Capture of Algiers (1516) (Wikipedia)", url = "https://en.wikipedia.org/wiki/Capture_of_Algiers_(1516)" }]
+
+[[event]]
+id = "egypt-1517"
+date = "1517-01-22"
+category = "ottoman"
+title_en = "The Ottomans conquer Mamluk Egypt"
+title_it = "Gli Ottomani conquistano l'Egitto mamelucco"
+text_en = "After Marj Dabiq (24 August 1516) gave him Syria, Selim I crushed the Mamluks at Ridaniya, outside Cairo, on 22 January 1517. Alexandria and Beirut, the spice ports of Le Mude's galleys, were now Ottoman, and the sea between Constantinople and Egypt became the Sultan's lifeline."
+text_it = "Dopo che Marj Dabiq (24 agosto 1516) gli aveva dato la Siria, Selim I schiacciò i Mamelucchi a Ridaniya, alle porte del Cairo, il 22 gennaio 1517. Alessandria e Beirut, i porti delle spezie delle galere delle mude, erano ora ottomani, e il mare tra Costantinopoli e l'Egitto diventò la via vitale del Sultano."
+fiction_title_en = "The empire swallows the south"
+fiction_title_it = "L'impero inghiotte il sud"
+fiction_en = "The great eastern empire defeats the old sultanate of the south. Its spice ports change masters, and its grain ships sail for the capital."
+fiction_it = "Il grande impero d'oriente sconfigge il vecchio sultanato del sud. I porti delle spezie cambiano padrone, e le navi del grano salpano per la capitale."
+places = ["alessandria", "beirut"]
+date_note = "Ridaniya on 22 Jan 1517 (Battle of Ridaniya, Wikipedia; the war's page says 24 Jan). Syria after Marj Dabiq, 24 Aug 1516."
+do = ["owner alessandria ottoman", "owner beirut ottoman", "traffic ottoman mul 1.15"]
+sources = [
+  { title = "Battle of Ridaniya (Wikipedia)", url = "https://en.wikipedia.org/wiki/Battle_of_Ridaniya" },
+  { title = "Ottoman–Mamluk War (1516–1517) (Wikipedia)", url = "https://en.wikipedia.org/wiki/Ottoman%E2%80%93Mamluk_War_(1516%E2%80%931517)" },
+]
+
+[[event]]
+id = "algiers-sultan-1519"
+date = "1519-10"
+category = "barbarossa"
+title_en = "Algiers under the Sultan"
+title_it = "Algeri sotto il Sultano"
+text_en = "Oruç was killed by the Spaniards after the fall of Tlemcen in 1518. His brother Hayreddin, hard pressed, offered his allegiance to Selim I: in October 1519 the notables of Algiers went to the Sultan, who made Hayreddin his governor (beylerbey) and sent him janissaries. The corsairs of Algiers were now an Ottoman province."
+text_it = "Oruç fu ucciso dagli Spagnoli dopo la caduta di Tlemcen nel 1518. Il fratello Khayr al-Din, alle strette, offrì la sua obbedienza a Selim I: nell'ottobre 1519 i notabili di Algeri si recarono dal Sultano, che fece Khayr al-Din suo governatore (beylerbey) e gli mandò dei giannizzeri. I corsari di Algeri erano ora una provincia ottomana."
+fiction_title_en = "A corsair becomes a governor"
+fiction_title_it = "Un corsaro diventa governatore"
+fiction_en = "His brother dead, the corsair lord gives his city to the emperor of the east, and receives soldiers and a governor's title in return."
+fiction_it = "Morto il fratello, il signore corsaro dona la sua città all'imperatore d'oriente, e ne riceve soldati e il titolo di governatore."
+places = ["algeri"]
+after = "algiers-1516"
+date_note = "Oruç killed 1518 (Fall of Tlemcen (1518)); allegiance 1519, the notables at Selim's court in October 1519 (Regency of Algiers, Wikipedia). Not 1520."
+do = ["corsairs algiers mul 1.2 for 36", "peace algiers ottoman"]
+sources = [
+  { title = "Regency of Algiers (Wikipedia)", url = "https://en.wikipedia.org/wiki/Regency_of_Algiers" },
+  { title = "Fall of Tlemcen (1518) (Wikipedia)", url = "https://en.wikipedia.org/wiki/Fall_of_Tlemcen_(1518)" },
+]
+
+[[event]]
+id = "rhodes-1522"
+date = "1522-12-22"
+category = "orders"
+title_en = "Rhodes falls: the Knights leave"
+title_it = "Cade Rodi: i Cavalieri partono"
+text_en = "Suleiman's fleet reached Rhodes on 26 June 1522 and the siege lasted six months. On 22 December the Grand Master accepted terms; on 1 January 1523 the Knights of St John sailed away with their archives and relics, homeless until 1530."
+text_it = "La flotta di Solimano giunse a Rodi il 26 giugno 1522 e l'assedio durò sei mesi. Il 22 dicembre il Gran Maestro accettò la resa a patti; il 1º gennaio 1523 i Cavalieri di San Giovanni salparono con archivi e reliquie, senza patria fino al 1530."
+fiction_title_en = "The Knights lose their island"
+fiction_title_it = "I Cavalieri perdono la loro isola"
+fiction_en = "After a siege of half a year the fighting order surrenders its island fortress and sails west, looking for a new home."
+fiction_it = "Dopo un assedio di mezzo anno l'ordine combattente rende la sua isola fortezza e salpa verso ponente, in cerca di una nuova casa."
+places = ["rodi"]
+date_note = "Fleet arrived 26 June 1522; terms accepted 22 Dec; departure 1 Jan 1523 (Siege of Rhodes (1522), Wikipedia)."
+do = ["owner rodi ottoman", "corsairs hospitallers mul 0.5 for 90"]
+sources = [{ title = "Siege of Rhodes (1522) (Wikipedia)", url = "https://en.wikipedia.org/wiki/Siege_of_Rhodes_(1522)" }]
+[[event.option]]
+id = "carry"
+label_en = "Offer your ship to carry the Order's people west"
+label_it = "Offrire la nave per portare a ponente la gente dell'Ordine"
+do = ["rep hospitallers add 8", "renown add 4", "ducats add -80"]
+ai = 0.8
+[[event.option]]
+id = "keep"
+label_en = "Keep to your own affairs"
+label_it = "Badare ai propri affari"
+do = []
+ai = 1.0
+
+[[event]]
+id = "penon-1529"
+date = "1529-05-29"
+category = "barbarossa"
+title_en = "Hayreddin takes the Peñón of Algiers"
+title_it = "Khayr al-Din prende il Peñón di Algeri"
+text_en = "After twenty-two days of bombardment, Martín de Vargas surrendered the Spanish fort on the islet before Algiers on 29 May 1529. Hayreddin had it pulled down and its stones used to join the islet to the town: the mole of Algiers, the corsairs' safe harbour."
+text_it = "Dopo ventidue giorni di bombardamento, Martín de Vargas arrese il 29 maggio 1529 il forte spagnolo sull'isolotto davanti ad Algeri. Khayr al-Din lo fece abbattere e con le sue pietre unì l'isolotto alla città: il molo di Algeri, il porto sicuro dei corsari."
+fiction_title_en = "The fort before the harbour falls"
+fiction_title_it = "Cade il forte davanti al porto"
+fiction_en = "The corsairs batter down the Christian fort that watched their harbour, and build a mole with its stones."
+fiction_it = "I corsari abbattono il forte cristiano che sorvegliava il loro porto, e con le sue pietre costruiscono un molo."
+places = ["algeri"]
+after = "algiers-1516"
+date_note = "Surrender on 29 May 1529 after 22 days (Capture of Peñón of Algiers (1529), Wikipedia)."
+do = ["corsairs algiers mul 1.2 for 36"]
+sources = [{ title = "Capture of Peñón of Algiers (1529) (Wikipedia)", url = "https://en.wikipedia.org/wiki/Capture_of_Pe%C3%B1%C3%B3n_of_Algiers_(1529)" }]
+
+[[event]]
+id = "malta-1530"
+date = "1530-10-26"
+category = "orders"
+title_en = "The Knights come to Malta"
+title_it = "I Cavalieri arrivano a Malta"
+text_en = "By a deed signed at Castelfranco on 23 March 1530, Charles V gave Malta, Gozo and Tripoli to the Order of St John, for the yearly tribute of a falcon. The Knights arrived on 26 October 1530 and settled at the Borgo on the Grand Harbour, from where their galleys and licensed corsairs went out against Muslim shipping."
+text_it = "Con un atto firmato a Castelfranco il 23 marzo 1530, Carlo V diede Malta, Gozo e Tripoli all'Ordine di San Giovanni, per il tributo annuo di un falcone. I Cavalieri arrivarono il 26 ottobre 1530 e si stabilirono al Borgo sul Porto Grande, da dove le loro galere e i corsari con la loro licenza uscivano contro le navi musulmane."
+fiction_title_en = "A rock for a falcon"
+fiction_title_it = "Uno scoglio per un falcone"
+fiction_en = "The homeless order receives a bare island and a distant fortress from the emperor, for a falcon a year. Its galleys go out again."
+fiction_it = "L'ordine senza patria riceve dall'imperatore un'isola spoglia e una fortezza lontana, per un falcone all'anno. Le sue galere tornano a uscire."
+places = ["birgu", "tripoli"]
+after = "rhodes-1522"
+date_note = "Deed of 23 March 1530 (Tribute of the Maltese Falcon; the Hospitaller Malta infobox says 24 March); arrival 26 Oct 1530."
+do = ["owner birgu hospitallers", "owner tripoli hospitallers", "corsairs hospitallers mul 2"]
+sources = [
+  { title = "Tribute of the Maltese Falcon (Wikipedia)", url = "https://en.wikipedia.org/wiki/Tribute_of_the_Maltese_Falcon" },
+  { title = "Hospitaller Malta (Wikipedia)", url = "https://en.wikipedia.org/wiki/Hospitaller_Malta" },
+]
+
+[[event]]
+id = "tunis-1534"
+date = "1534-08-16"
+category = "barbarossa"
+title_en = "Barbarossa takes Tunis"
+title_it = "Barbarossa prende Tunisi"
+text_en = "Now Kapudan Pasha of the Ottoman fleet, Hayreddin landed at Tunis on 16 August 1534 and drove out the Hafsid sultan Muley Hasan. Tunis and La Goletta, across the narrows from Sicily, were in the corsairs' hands."
+text_it = "Ormai Kapudan Pascià della flotta ottomana, Khayr al-Din sbarcò a Tunisi il 16 agosto 1534 e ne cacciò il sultano hafside Muley Hasan. Tunisi e La Goletta, di fronte alla Sicilia, erano in mano ai corsari."
+fiction_title_en = "The admiral takes the old capital"
+fiction_title_it = "L'ammiraglio prende l'antica capitale"
+fiction_en = "The corsair, now the empire's admiral, takes the old kingdom's capital facing the Christian islands."
+fiction_it = "Il corsaro, ora ammiraglio dell'impero, prende la capitale dell'antico regno di fronte alle isole cristiane."
+places = ["tunisi", "biserta"]
+date_note = "16 August 1534 (Conquest of Tunis (1534), Wikipedia)."
+do = ["owner tunisi algiers", "owner biserta algiers", "map Alarm palermo add 6", "map Alarm trapani add 6"]
+sources = [{ title = "Conquest of Tunis (1534) (Wikipedia)", url = "https://en.wikipedia.org/wiki/Conquest_of_Tunis_(1534)" }]
+
+[[event]]
+id = "tunis-1535"
+date = "1535-07-21"
+category = "spain-africa"
+title_en = "Charles V takes Tunis"
+title_it = "Carlo V prende Tunisi"
+text_en = "The Emperor's fleet sailed from Sardinia on 14 June 1535, stormed La Goletta in July and entered Tunis on 21 July. Muley Hasan was restored as Spain's vassal, and a Spanish garrison held La Goletta. Thousands of Christian captives in Tunis were freed (the infobox of the campaign says 20,000); the city was sacked."
+text_it = "La flotta dell'Imperatore salpò dalla Sardegna il 14 giugno 1535, prese d'assalto La Goletta in luglio ed entrò a Tunisi il 21 luglio. Muley Hasan fu rimesso sul trono come vassallo della Spagna, e una guarnigione spagnola tenne La Goletta. Migliaia di prigionieri cristiani furono liberati a Tunisi (la scheda della campagna dice 20.000); la città fu saccheggiata."
+fiction_title_en = "The emperor's crusade"
+fiction_title_it = "La crociata dell'imperatore"
+fiction_en = "The emperor himself leads a great fleet against the corsairs' new capital, frees its captives, sacks it and puts back the old king as his vassal."
+fiction_it = "L'imperatore in persona guida una grande flotta contro la nuova capitale dei corsari, ne libera i prigionieri, la saccheggia e rimette sul trono il vecchio re come suo vassallo."
+places = ["tunisi"]
+after = "tunis-1534"
+date_note = "Sailed 14 June; Charles entered Tunis 21 July 1535 (Conquest of Tunis (1535), Wikipedia; infobox June-August 1535)."
+do = ["owner tunisi hafsid", "owner biserta hafsid"]
+sources = [{ title = "Conquest of Tunis (1535) (Wikipedia)", url = "https://en.wikipedia.org/wiki/Conquest_of_Tunis_(1535)" }]
+[[event.option]]
+id = "join"
+label_en = "Join the Emperor's fleet"
+label_it = "Unirsi alla flotta dell'Imperatore"
+do = ["rep spain add 6", "rep algiers add -6", "renown add 8", "crew soldiers mul 0.9"]
+ai = 0.7
+[[event.option]]
+id = "stay"
+label_en = "Keep to your cruise"
+label_it = "Restare in crociera"
+do = []
+ai = 1.0
+
+[[event]]
+id = "corfu-1537"
+date = "1537-08-26"
+category = "venice-ottoman"
+title_en = "The Ottomans besiege Corfu: war with Venice"
+title_it = "Gli Ottomani assediano Corfù: guerra con Venezia"
+text_en = "After incidents at sea between Venetian and Ottoman ships, Suleiman's army and Barbarossa's fleet landed on Corfu and bombarded its fortress from 26 August 1537. It held, and the fleet left by mid-September, ravaging the Venetian islands of the Archipelago instead. Venice joined the Holy League: the war lasted until 1540."
+text_it = "Dopo incidenti in mare tra navi veneziane e ottomane, l'esercito di Solimano e la flotta di Barbarossa sbarcarono a Corfù e ne bombardarono la fortezza dal 26 agosto 1537. Resistette, e la flotta ripartì verso metà settembre, devastando invece le isole veneziane dell'Arcipelago. Venezia entrò nella Lega Santa: la guerra durò fino al 1540."
+fiction_title_en = "The island fortress holds"
+fiction_title_it = "La fortezza dell'isola resiste"
+fiction_en = "The empire's army lands on the republic's key island; the fortress holds, but the islands of the archipelago burn. War between them."
+fiction_it = "L'esercito dell'impero sbarca sull'isola chiave della repubblica; la fortezza resiste, ma le isole dell'arcipelago bruciano. È guerra."
+places = ["corfu"]
+date_note = "Bombardment from 26 Aug 1537; the fleet gone by 15 Sept (Siege of Corfu (1537), Wikipedia)."
+do = ["war venezia ottoman", "map Alarm corfu add 10", "traffic venezia mul 0.75 for 36"]
+sources = [{ title = "Siege of Corfu (1537) (Wikipedia)", url = "https://en.wikipedia.org/wiki/Siege_of_Corfu_(1537)" }]
+
+[[event]]
+id = "preveza-1538"
+date = "1538-09-28"
+category = "venice-ottoman"
+title_en = "Preveza"
+title_it = "La Prevesa"
+text_en = "Off Preveza, on 28 September 1538, Barbarossa's galleys faced the Holy League's fleet under Andrea Doria and withdrew it with losses; the League's sailing galleon under Alessandro Condulmer, becalmed, fought off the galleys all day. Preveza gave the Ottomans the mastery of the eastern Mediterranean for a generation."
+text_it = "Alla Prevesa, il 28 settembre 1538, le galere di Barbarossa affrontarono la flotta della Lega Santa di Andrea Doria e la costrinsero a ritirarsi con perdite; il galeone della Lega di Alessandro Condulmer, in bonaccia, respinse le galere per tutto il giorno. La Prevesa diede agli Ottomani il dominio del Mediterraneo orientale per una generazione."
+fiction_title_en = "The league's fleet withdraws"
+fiction_title_it = "La flotta della lega si ritira"
+fiction_en = "The allied fleet meets the empire's galleys at the mouth of a gulf and pulls back without a real fight; a lone great ship, becalmed, beats them off."
+fiction_it = "La flotta alleata incontra le galere dell'impero alla bocca di un golfo e si ritira senza un vero combattimento; una sola grande nave, in bonaccia, le respinge."
+places = ["prevesa"]
+after = "corfu-1537"
+date_note = "28 September 1538 (Battle of Preveza, Wikipedia). Scenario preveza-1538 is the galleon's fight."
+do = ["corsairs ottoman mul 1.2 for 36", "corsairs algiers mul 1.15 for 36"]
+sources = [{ title = "Battle of Preveza (Wikipedia)", url = "https://en.wikipedia.org/wiki/Battle_of_Preveza" }]
+
+[[event]]
+id = "girolata-1540"
+date = "1540-06-15"
+category = "captives"
+title_en = "Dragut taken at Girolata, and chained to an oar"
+title_it = "Dragut preso a Girolata, e messo al remo"
+text_en = "On 15 June 1540 Giannettino Doria surprised the corsair Dragut with his eleven galleys at Girolata in Corsica and took them all. Dragut spent years at the oar of a Genoese galley until Barbarossa ransomed him; Dragut's own crews' Christian captives were freed, and his men went to the benches in their turn. The war at sea turned men into rowers on both sides."
+text_it = "Il 15 giugno 1540 Giannettino Doria sorprese il corsaro Dragut con le sue undici galere a Girolata, in Corsica, e le prese tutte. Dragut passò anni al remo di una galera genovese finché Barbarossa lo riscattò; i prigionieri cristiani delle sue galere furono liberati, e i suoi uomini andarono a loro volta ai banchi. La guerra sul mare faceva dei vinti dei rematori, da entrambe le parti."
+fiction_title_en = "A famous corsair at the oar"
+fiction_title_it = "Un corsaro famoso al remo"
+fiction_en = "A feared corsair is surprised at anchor and taken with all his galleys. He rows in chains until his master ransoms him."
+fiction_it = "Un corsaro temuto viene sorpreso all'ancora e preso con tutte le sue galere. Rema in catene finché il suo signore non lo riscatta."
+places = ["genova", "ajaccio"]
+date_note = "Taken 15 June 1540 (Battle of Girolata). Release disputed: 'beginning of 1541' for 3,500 ducats (Battle of Girolata) or 1544, when Barbarossa's fleet came before Genoa (Dragut). History only."
+do = ["history"]
+sources = [
+  { title = "Battle of Girolata (Wikipedia)", url = "https://en.wikipedia.org/wiki/Battle_of_Girolata" },
+  { title = "Dragut (Wikipedia)", url = "https://en.wikipedia.org/wiki/Dragut" },
+]
+
+[[event]]
+id = "peace-1540"
+date = "1540-10-02"
+category = "venice-ottoman"
+title_en = "Venice makes peace and gives up Nauplia and Monemvasia"
+title_it = "Venezia fa la pace e cede Napoli di Romania e Malvasia"
+text_en = "Venice signed a peace with the Sultan on 2 October 1540, surrendering Nauplia and Monemvasia, its last strongholds in the Morea, and paying an indemnity. Its merchants went back to the Ottoman ports."
+text_it = "Venezia firmò la pace con il Sultano il 2 ottobre 1540, cedendo Napoli di Romania e Malvasia, le ultime piazzeforti nella Morea, e pagando un'indennità. I suoi mercanti tornarono nei porti ottomani."
+fiction_title_en = "A costly peace"
+fiction_title_it = "Una pace cara"
+fiction_en = "The republic buys peace with two fortresses and gold. Its ships trade again in the empire's harbours."
+fiction_it = "La repubblica compra la pace con due fortezze e oro. Le sue navi tornano a commerciare nei porti dell'impero."
+places = ["venezia", "costantinopoli"]
+after = "preveza-1538"
+date_note = "Signed 2 Oct 1540 (Monemvasia, Wikipedia); Venice ratified 20 Nov. The indemnity's amount (300,000 ducats) only in search snippets."
+do = ["peace venezia ottoman", "traffic venezia mul 1.2 for 24"]
+sources = [
+  { title = "Ottoman–Venetian War (1537–1540) (Wikipedia)", url = "https://en.wikipedia.org/wiki/Ottoman%E2%80%93Venetian_War_(1537%E2%80%931540)" },
+  { title = "Monemvasia (Wikipedia)", url = "https://en.wikipedia.org/wiki/Monemvasia" },
+]
+
+[[event]]
+id = "algiers-1541"
+date = "1541-10-23"
+category = "spain-africa"
+title_en = "The Emperor's disaster before Algiers"
+title_it = "Il disastro dell'Imperatore davanti ad Algeri"
+text_en = "Charles V landed before Algiers on 23 October 1541, late in the season against his admirals' advice. A storm on the 24th and 25th wrecked dozens of ships and galleys and soaked the army's powder; it re-embarked on 1-2 November. Algiers was never seriously attacked again in the corsairs' age."
+text_it = "Carlo V sbarcò davanti ad Algeri il 23 ottobre 1541, a stagione inoltrata e contro il parere dei suoi ammiragli. Una tempesta il 24 e il 25 distrusse decine di navi e galere e bagnò le polveri dell'esercito, che si reimbarcò l'1 e il 2 novembre. Algeri non fu più attaccata sul serio nell'età dei corsari."
+fiction_title_en = "A storm saves the corsairs"
+fiction_title_it = "Una tempesta salva i corsari"
+fiction_en = "A great Christian army lands before the corsairs' city in autumn; a storm wrecks its fleet and it sails home beaten."
+fiction_it = "Un grande esercito cristiano sbarca d'autunno davanti alla città dei corsari; una tempesta ne distrugge la flotta e torna a casa sconfitto."
+places = ["algeri"]
+date_note = "Landing 23 Oct, storm 24-25 Oct, re-embarkation 1-2 Nov 1541 (Algiers expedition (1541), Wikipedia)."
+do = ["corsairs algiers mul 1.25 for 24", "risk barbary mul 1.2 for 3"]
+sources = [{ title = "Algiers expedition (1541) (Wikipedia)", url = "https://en.wikipedia.org/wiki/Algiers_expedition_(1541)" }]
+
+[[event]]
+id = "nice-toulon-1543"
+date = "1543-08-06"
+category = "barbarossa"
+title_en = "French and Ottomans besiege Nice; Barbarossa winters at Toulon"
+title_it = "Francesi e Ottomani assediano Nizza; Barbarossa sverna a Tolone"
+text_en = "Allied to Francis I, Barbarossa's fleet joined the French in the siege of Savoyard Nice from 6 August 1543; the town surrendered on 22 August but the castle held. The Ottoman fleet then wintered at Toulon, emptied of its inhabitants for the purpose, for six months."
+text_it = "Alleata di Francesco I, la flotta di Barbarossa si unì ai Francesi nell'assedio della Nizza sabauda dal 6 agosto 1543; la città si arrese il 22 agosto, ma il castello resistette. La flotta ottomana svernò poi a Tolone, svuotata dei suoi abitanti per l'occasione, per sei mesi."
+fiction_title_en = "An unholy alliance"
+fiction_title_it = "Un'alleanza scandalosa"
+fiction_en = "A Christian king and the empire of the east besiege a city together, and the empire's galleys winter in the king's harbour."
+fiction_it = "Un re cristiano e l'impero d'oriente assediano insieme una città, e le galere dell'impero svernano nel porto del re."
+places = ["nizza", "toulon"]
+date_note = "Siege from 6 Aug; the town surrendered 22 Aug, the castle held (Siege of Nice, Wikipedia; Hayreddin's page gives 5 Aug). Wintering 'for the next six months', no exact dates."
+do = ["map Alarm nizza add 10", "map Alarm genova add 6", "corsairs ottoman mul 1.2 for 8"]
+sources = [{ title = "Siege of Nice (Wikipedia)", url = "https://en.wikipedia.org/wiki/Siege_of_Nice" }]
+
+[[event]]
+id = "hayreddin-1546"
+date = "1546-07-04"
+category = "barbarossa"
+title_en = "Hayreddin Barbarossa dies at Constantinople"
+title_it = "Khayr al-Din Barbarossa muore a Costantinopoli"
+text_en = "The corsair who had become the Sultan's grand admiral died at Constantinople on 4 July 1546 and was buried at Beşiktaş, on the Bosporus, where Ottoman fleets saluted his tomb when they sailed."
+text_it = "Il corsaro diventato grande ammiraglio del Sultano morì a Costantinopoli il 4 luglio 1546 e fu sepolto a Beşiktaş, sul Bosforo, dove le flotte ottomane salutavano la sua tomba salpando."
+fiction_title_en = "The old admiral dies"
+fiction_title_it = "Muore il vecchio ammiraglio"
+fiction_en = "The corsair who became the empire's admiral dies in his bed, in the capital. His captains divide his legacy."
+fiction_it = "Il corsaro diventato ammiraglio dell'impero muore nel suo letto, nella capitale. I suoi capitani se ne dividono l'eredità."
+places = ["costantinopoli"]
+date_note = "4 July 1546 (Hayreddin Barbarossa, Wikipedia; Italian Wikipedia gives the year only)."
+do = ["history"]
+sources = [{ title = "Hayreddin Barbarossa (Wikipedia)", url = "https://en.wikipedia.org/wiki/Hayreddin_Barbarossa" }]
+
+[[event]]
+id = "tripoli-1551"
+date = "1551-08-14"
+category = "orders"
+title_en = "Gozo carried off, Tripoli lost"
+title_it = "Gozo deportata, Tripoli perduta"
+text_en = "Sinan Pasha's and Dragut's fleet, repulsed at Malta, landed on Gozo on 22 July 1551; the citadel surrendered on the 26th and between five and seven thousand of its people were carried off into slavery. The fleet then took Tripoli from the Knights, who surrendered it on 14 August."
+text_it = "La flotta di Sinan Pascià e di Dragut, respinta a Malta, sbarcò a Gozo il 22 luglio 1551; la cittadella si arrese il 26 e tra i cinque e i settemila abitanti furono portati via in schiavitù. La flotta prese poi Tripoli ai Cavalieri, che la resero il 14 agosto."
+fiction_title_en = "An island emptied"
+fiction_title_it = "Un'isola svuotata"
+fiction_en = "Beaten off one island, the empire's fleet falls on its smaller neighbour and carries off nearly all its people, then takes the order's African fortress."
+fiction_it = "Respinta da un'isola, la flotta dell'impero si getta sulla vicina più piccola e ne porta via quasi tutti gli abitanti, poi prende la fortezza africana dell'ordine."
+places = ["tripoli", "birgu"]
+after = "malta-1530"
+date_note = "Gozo: landing 22 July, surrender 26 July, 5,000-7,000 captives (Invasion of Gozo (1551)); Tripoli capitulated 14 Aug (Siege of Tripoli (1551))."
+do = ["owner tripoli tripolitania", "map Alarm birgu add 10", "corsairs tripolitania mul 1.5 for 24"]
+sources = [
+  { title = "Invasion of Gozo (1551) (Wikipedia)", url = "https://en.wikipedia.org/wiki/Invasion_of_Gozo_(1551)" },
+  { title = "Siege of Tripoli (1551) (Wikipedia)", url = "https://en.wikipedia.org/wiki/Siege_of_Tripoli_(1551)" },
+]
+
+[[event]]
+id = "bugia-1555"
+date = "1555-09-27"
+category = "spain-africa"
+title_en = "Salah Rais takes Bougie"
+title_it = "Salah Rais prende Bugia"
+text_en = "After a siege of twenty-five days the Spanish governor of Bougie, Alonso de Peralta, surrendered to the beylerbey of Algiers, Salah Rais, on 27 September 1555. Of Spain's conquests of 1509-10 only Oran and Mers el-Kébir remained."
+text_it = "Dopo un assedio di venticinque giorni il governatore spagnolo di Bugia, Alonso de Peralta, si arrese al beylerbey di Algeri, Salah Rais, il 27 settembre 1555. Delle conquiste spagnole del 1509-10 restavano solo Orano e Mers el-Kébir."
+fiction_title_en = "A presidio falls"
+fiction_title_it = "Cade un presidio"
+fiction_en = "The corsairs' governor besieges a Christian presidio for a month and takes it."
+fiction_it = "Il governatore dei corsari assedia per un mese un presidio cristiano e lo prende."
+places = ["bugia"]
+after = "bugia-1510"
+date_note = "Surrender 27 Sept 1555 after 25 days (Capture of Bougie (1555), Wikipedia)."
+do = ["owner bugia algiers"]
+sources = [{ title = "Capture of Bougie (1555) (Wikipedia)", url = "https://en.wikipedia.org/wiki/Capture_of_Bougie_(1555)" }]
+
+[[event]]
+id = "djerba-1560"
+date = "1560-05-11"
+category = "spain-africa"
+title_en = "Disaster at Djerba"
+title_it = "Il disastro delle Gerbe"
+text_en = "A Christian fleet sent to retake Tripoli had occupied the island of Djerba when Piyale Pasha's fleet arrived on 11 May 1560 and destroyed it in a few hours. The garrison of the fort held out until 31 July; thousands were taken to Constantinople as captives."
+text_it = "Una flotta cristiana mandata a riprendere Tripoli aveva occupato l'isola di Gerba quando la flotta di Piyale Pascià arrivò l'11 maggio 1560 e la distrusse in poche ore. La guarnigione del forte resistette fino al 31 luglio; migliaia di uomini furono portati prigionieri a Costantinopoli."
+fiction_title_en = "A fleet destroyed at anchor"
+fiction_title_it = "Una flotta distrutta all'ancora"
+fiction_en = "The allied fleet is caught at an island by the empire's galleys and destroyed in a morning; its garrison holds out for months, then surrenders."
+fiction_it = "La flotta alleata viene sorpresa presso un'isola dalle galere dell'impero e distrutta in una mattina; la guarnigione resiste per mesi, poi si arrende."
+places = ["djerba", "tripoli"]
+date_note = "The Ottoman fleet arrived 11 May 1560 (Piali Pasha); the battle was over in hours; the fort surrendered 31 July (Battle of Djerba). Italian Wikipedia: 9-14 May. Scenario djerba-1560 is a galley's escape."
+do = ["corsairs ottoman mul 1.25 for 24", "corsairs tripolitania mul 1.2 for 24", "traffic spain mul 0.85 for 12"]
+sources = [
+  { title = "Battle of Djerba (Wikipedia)", url = "https://en.wikipedia.org/wiki/Battle_of_Djerba" },
+  { title = "Battaglia di Gerba (Wikipedia, it)", url = "https://it.wikipedia.org/wiki/Battaglia_di_Gerba" },
+]
+
+[[event]]
+id = "santo-stefano-1562"
+date = "1562-03-15"
+category = "orders"
+title_en = "The Order of Santo Stefano"
+title_it = "L'Ordine di Santo Stefano"
+text_en = "Pius IV's bull of 1 October 1561 allowed Cosimo I de' Medici to found a military order of his own; its statutes were approved on 1 February 1562 and the Order of Santo Stefano was instituted on 15 March, with its seat at Pisa and its galleys at Livorno, for the war at sea against the Ottomans and the Barbary corsairs."
+text_it = "La bolla di Pio IV del 1º ottobre 1561 permise a Cosimo I de' Medici di fondare un ordine militare suo; gli statuti furono approvati il 1º febbraio 1562 e l'Ordine di Santo Stefano fu istituito il 15 marzo, con sede a Pisa e le galere a Livorno, per la guerra sul mare contro gli Ottomani e i corsari barbareschi."
+fiction_title_en = "A duke's own order"
+fiction_title_it = "L'ordine di un duca"
+fiction_en = "A duke founds an order of knights of his own, with galleys, to fight the infidel at sea and to bind his nobles to him."
+fiction_it = "Un duca fonda un suo ordine di cavalieri, con le galere, per combattere gli infedeli sul mare e legare a sé i suoi nobili."
+places = ["pisa", "livorno"]
+date_note = "Bull 1 Oct 1561; statutes approved 1 Feb 1562; instituted 15 Mar 1562 (Ordine di Santo Stefano, Italian Wikipedia)."
+do = ["corsairs tuscany mul 1.5"]
+sources = [
+  { title = "Ordine di Santo Stefano papa e martire (Wikipedia, it)", url = "https://it.wikipedia.org/wiki/Ordine_di_Santo_Stefano_papa_e_martire" },
+  { title = "Order of Saint Stephen (Wikipedia)", url = "https://en.wikipedia.org/wiki/Order_of_Saint_Stephen" },
+]
+
+[[event]]
+id = "malta-1565"
+date = "1565-05-18"
+end = "1565-09-08"
+category = "orders"
+title_en = "The Great Siege of Malta"
+title_it = "Il grande assedio di Malta"
+text_en = "The Ottoman fleet arrived off Malta on 18 May 1565. Fort St Elmo fell on 23 June after a month, but the Borgo and Senglea held through the summer. García de Toledo's relief, the Gran Soccorso, landed at St Paul's Bay on 7 September, and the siege was lifted on 8 September."
+text_it = "La flotta ottomana giunse davanti a Malta il 18 maggio 1565. Il forte Sant'Elmo cadde il 23 giugno dopo un mese, ma il Borgo e Senglea resistettero per tutta l'estate. Il soccorso di García de Toledo, il Gran Soccorso, sbarcò alla baia di San Paolo il 7 settembre, e l'assedio fu tolto l'8 settembre."
+fiction_title_en = "The island besieged"
+fiction_title_it = "L'isola assediata"
+fiction_en = "The empire throws its whole fleet at the order's island. One fort falls after a month; the others hold all summer, until relief comes."
+fiction_it = "L'impero lancia tutta la sua flotta contro l'isola dell'ordine. Un forte cade dopo un mese; gli altri resistono tutta l'estate, finché arriva il soccorso."
+places = ["birgu"]
+after = "malta-1530"
+date_note = "18 May to 8 Sept 1565; the relief landed 7 Sept (Great Siege of Malta, Wikipedia). Scenario soccorso-1565."
+do = ["close birgu for 4", "map Alarm birgu add 15", "corsairs ottoman mul 1.2 for 4"]
+sources = [{ title = "Great Siege of Malta (Wikipedia)", url = "https://en.wikipedia.org/wiki/Great_Siege_of_Malta" }]
+[[event.option]]
+id = "soccorso"
+label_en = "Sail with the relief from Sicily"
+label_it = "Partire col soccorso dalla Sicilia"
+do = ["rep hospitallers add 10", "rep spain add 4", "rep ottoman add -6", "renown add 15", "crew soldiers mul 0.8", "morale add 6"]
+ai = 0.6
+[[event.option]]
+id = "stay"
+label_en = "Stay out of it"
+label_it = "Restarne fuori"
+do = []
+ai = 1.0
+
+[[event]]
+id = "valletta-1566"
+date = "1566-03-28"
+category = "orders"
+title_en = "Valletta founded"
+title_it = "Fondata La Valletta"
+text_en = "Grand Master Jean de Valette laid the first stone of the new city on Mount Sceberras, across the Grand Harbour from the Borgo, on 28 March 1566. The Order moved its seat there in 1571."
+text_it = "Il Gran Maestro Jean de Valette pose la prima pietra della nuova città sul monte Sceberras, di fronte al Borgo sul Porto Grande, il 28 marzo 1566. L'Ordine vi trasferì la sua sede nel 1571."
+fiction_title_en = "A new city on the rock"
+fiction_title_it = "Una nuova città sullo scoglio"
+fiction_en = "The order builds a fortified city where the besiegers' guns stood."
+fiction_it = "L'ordine costruisce una città fortificata dove stavano i cannoni degli assedianti."
+places = ["valletta"]
+after = "malta-1565"
+date_note = "First stone 28 March 1566; seat moved 18 March 1571 (Valletta, Wikipedia)."
+do = ["owner valletta hospitallers"]
+sources = [{ title = "Valletta (Wikipedia)", url = "https://en.wikipedia.org/wiki/Valletta" }]
+
+[[event]]
+id = "chios-1566"
+date = "1566-04"
+category = "ottoman"
+title_en = "Chios falls to the Ottomans"
+title_it = "Chio cade in mano ottomana"
+text_en = "In April 1566 Piyale Pasha's fleet took Chios, held by the Genoese Maona since 1346; the Giustiniani surrendered without a fight. Genoa's last outpost in the Levant, a station of Le Mude's world, was gone."
+text_it = "Nell'aprile 1566 la flotta di Piyale Pascià prese Chio, tenuta dalla Maona genovese dal 1346; i Giustiniani si arresero senza combattere. L'ultimo avamposto genovese nel Levante, uno scalo del mondo delle mude, era perduto."
+fiction_title_en = "The last trading island"
+fiction_title_it = "L'ultima isola dei mercanti"
+fiction_en = "The empire takes the island that a company of merchants had held for two centuries, without a shot."
+fiction_it = "L'impero prende senza un colpo l'isola che una compagnia di mercanti teneva da due secoli."
+places = ["scio"]
+date_note = "April 1566, no day (Chios; Maona of Chios and Phocaea, Wikipedia)."
+do = ["owner scio ottoman"]
+sources = [
+  { title = "Chios (Wikipedia)", url = "https://en.wikipedia.org/wiki/Chios" },
+  { title = "Maona of Chios and Phocaea (Wikipedia)", url = "https://en.wikipedia.org/wiki/Maona_of_Chios_and_Phocaea" },
+]
+
+[[event]]
+id = "tunis-1569"
+date = "1569-12"
+category = "barbarossa"
+title_en = "Uluç Ali takes Tunis"
+title_it = "Uluç Alì prende Tunisi"
+text_en = "Uluç Ali, beylerbey of Algiers (a Calabrian, once a captive himself), entered Tunis without firing a shot in December 1569 and drove out the Hafsid sultan; the Spaniards still held La Goletta."
+text_it = "Uluç Alì, beylerbey di Algeri (un calabrese, un tempo prigioniero lui stesso), entrò a Tunisi senza sparare un colpo nel dicembre 1569 e ne cacciò il sultano hafside; gli Spagnoli tenevano ancora La Goletta."
+fiction_title_en = "A renegade takes the city"
+fiction_title_it = "Un rinnegato prende la città"
+fiction_en = "A governor of the corsairs, born a Christian and once a captive, takes the old capital without a fight."
+fiction_it = "Un governatore dei corsari, nato cristiano e un tempo prigioniero, prende l'antica capitale senza combattere."
+places = ["tunisi"]
+after = "tunis-1535"
+date_note = "December 1569 (Abu al-Abbas Ahmad III; Capture of Tunis (1569), Wikipedia), not January 1570."
+do = ["owner tunisi algiers", "owner biserta algiers"]
+sources = [{ title = "Capture of Tunis (1569) (Wikipedia)", url = "https://en.wikipedia.org/wiki/Capture_of_Tunis_(1569)" }]
+
+[[event]]
+id = "cyprus-1570"
+date = "1570-07-03"
+category = "venice-ottoman"
+title_en = "The Ottomans invade Cyprus"
+title_it = "Gli Ottomani invadono Cipro"
+text_en = "Selim II demanded Cyprus of Venice; his army landed unopposed near Larnaca on 3 July 1570 and took Nicosia by storm on 9 September after a siege of seven weeks. Famagusta held out. Venice, the Pope and Spain began to form a Holy League."
+text_it = "Selim II chiese Cipro a Venezia; il suo esercito sbarcò senza opposizione presso Larnaca il 3 luglio 1570 e prese d'assalto Nicosia il 9 settembre dopo sette settimane d'assedio. Famagosta resistette. Venezia, il Papa e la Spagna cominciarono a formare una Lega Santa."
+fiction_title_en = "The big island invaded"
+fiction_title_it = "La grande isola invasa"
+fiction_en = "The empire demands the republic's richest island, lands on it and storms its capital. One port still holds."
+fiction_it = "L'impero pretende l'isola più ricca della repubblica, vi sbarca e ne espugna la capitale. Un porto resiste ancora."
+places = ["famagosta"]
+date_note = "Landing 3 July 1570; Nicosia besieged 22 July to 9 Sept (Ottoman conquest of Cyprus, Wikipedia)."
+do = ["war venezia ottoman", "traffic venezia mul 0.7 for 30", "map Alarm famagosta add 15"]
+sources = [{ title = "Ottoman conquest of Cyprus (Wikipedia)", url = "https://en.wikipedia.org/wiki/Ottoman_conquest_of_Cyprus" }]
+[[event.option]]
+id = "arm"
+label_en = "Arm your ships for the Republic's war (Venice pays the soldiers)"
+label_it = "Armare per la guerra della Repubblica (Venezia paga i soldati)"
+do = ["rep venezia add 6", "rep ottoman add -6", "ducats add 200", "var lega set 1"]
+ai = 0.7
+[[event.option]]
+id = "watch"
+label_en = "Watch, and keep your licence's war"
+label_it = "Stare a guardare, e badare alla propria guerra"
+do = []
+ai = 1.0
+
+[[event]]
+id = "famagusta-1571"
+date = "1571-08-01"
+category = "venice-ottoman"
+title_en = "Famagusta surrenders"
+title_it = "Famagosta si arrende"
+text_en = "Besieged since September 1570, Famagusta's garrison under Marcantonio Bragadin surrendered on terms on 1 August 1571; the terms were broken, Bragadin was tortured and killed and many of the defenders were enslaved. Cyprus was Ottoman."
+text_it = "Assediata dal settembre 1570, la guarnigione di Famagosta di Marcantonio Bragadin si arrese a patti il 1º agosto 1571; i patti furono violati, Bragadin torturato e ucciso, e molti difensori ridotti in schiavitù. Cipro era ottomana."
+fiction_title_en = "The last port falls"
+fiction_title_it = "Cade l'ultimo porto"
+fiction_en = "After a year's siege the island's last port surrenders on terms; the terms are broken and its commander dies horribly."
+fiction_it = "Dopo un anno d'assedio l'ultimo porto dell'isola si arrende a patti; i patti sono violati e il suo comandante muore orribilmente."
+places = ["famagosta"]
+after = "cyprus-1570"
+date_note = "Surrender 1 Aug 1571 (Ottoman conquest of Cyprus); the Siege of Famagusta page gives the handover ceremony on 5 Aug."
+do = ["owner famagosta ottoman"]
+sources = [{ title = "Siege of Famagusta (Wikipedia)", url = "https://en.wikipedia.org/wiki/Siege_of_Famagusta" }]
+
+[[event]]
+id = "lepanto-1571"
+date = "1571-10-07"
+category = "venice-ottoman"
+title_en = "Lepanto"
+title_it = "Lepanto"
+text_en = "On 7 October 1571, off the Curzolari islands at the mouth of the Gulf of Patras, the Holy League's fleet under Don John of Austria destroyed the Ottoman fleet in the greatest galley battle of the age; the six Venetian galleasses broke the Ottoman line with their guns. About 15,000 Christian galley slaves were freed from the captured Ottoman galleys, and thousands of Ottoman sailors and soldiers were sent to the Christian benches."
+text_it = "Il 7 ottobre 1571, presso le isole Curzolari alla bocca del golfo di Patrasso, la flotta della Lega Santa di don Giovanni d'Austria distrusse la flotta ottomana nella più grande battaglia di galere dell'epoca; le sei galeazze veneziane spezzarono la linea ottomana col fuoco dei loro cannoni. Circa 15.000 schiavi cristiani furono liberati dai banchi delle galere ottomane catturate, e migliaia di marinai e soldati ottomani finirono a loro volta ai banchi cristiani."
+fiction_title_en = "The great galley battle"
+fiction_title_it = "La grande battaglia di galere"
+fiction_en = "The allied fleet meets the empire's fleet at the mouth of a gulf and destroys it in an afternoon. The rowers of the captured galleys are freed, and the vanquished take their places."
+fiction_it = "La flotta alleata incontra quella dell'impero alla bocca di un golfo e la distrugge in un pomeriggio. I rematori delle galere catturate sono liberati, e i vinti ne prendono il posto."
+places = ["lepanto", "patrasso"]
+after = "cyprus-1570"
+date_note = "7 Oct 1571 (Battle of Lepanto, Wikipedia; 15,000 freed, citing Tucker). Scenario lepanto-1571."
+do = ["corsairs ottoman mul 0.7 for 12"]
+sources = [{ title = "Battle of Lepanto (Wikipedia)", url = "https://en.wikipedia.org/wiki/Battle_of_Lepanto" }]
+[[event.option]]
+id = "serve"
+label_en = "Serve with your ships in the League's fleet"
+label_it = "Servire con le tue navi nella flotta della Lega"
+do = ["rep venezia add 6", "rep spain add 6", "rep papacy add 6", "rep ottoman add -10", "renown add 20", "crew soldiers mul 0.85", "hull add -20", "morale add 10"]
+ai = 0.6
+[[event.option]]
+id = "away"
+label_en = "Keep your ships away from the great fleets"
+label_it = "Tenere le navi lontane dalle grandi flotte"
+do = []
+ai = 1.0
+
+[[event]]
+id = "venice-peace-1573"
+date = "1573-03-07"
+category = "venice-ottoman"
+title_en = "Venice's separate peace"
+title_it = "La pace separata di Venezia"
+text_en = "Despite Lepanto, Venice could not take back Cyprus, and on 7 March 1573 it signed a separate peace with the Sultan, ceding the island and paying an indemnity, to the fury of its allies."
+text_it = "Nonostante Lepanto, Venezia non poteva riprendersi Cipro, e il 7 marzo 1573 firmò una pace separata col Sultano, cedendo l'isola e pagando un'indennità, tra lo sdegno degli alleati."
+fiction_title_en = "Peace without the allies"
+fiction_title_it = "Pace senza gli alleati"
+fiction_en = "The merchant republic makes its own peace with the empire and gives up the lost island, leaving its allies to their war."
+fiction_it = "La repubblica dei mercanti fa la sua pace con l'impero e rinuncia all'isola perduta, lasciando gli alleati alla loro guerra."
+places = ["venezia"]
+after = "lepanto-1571"
+date_note = "Signed 7 March 1573 (Ottoman conquest of Cyprus, Wikipedia)."
+do = ["peace venezia ottoman", "traffic venezia mul 1.3 for 24", "rep spain add -3"]
+sources = [{ title = "Ottoman conquest of Cyprus (Wikipedia)", url = "https://en.wikipedia.org/wiki/Ottoman_conquest_of_Cyprus" }]
+
+[[event]]
+id = "tunis-1573"
+date = "1573-10"
+category = "spain-africa"
+title_en = "Don John retakes Tunis"
+title_it = "Don Giovanni riprende Tunisi"
+text_en = "In October 1573 Don John of Austria landed at La Goletta and retook Tunis without resistance, restoring a Hafsid prince under Spanish protection and beginning a new fort."
+text_it = "Nell'ottobre 1573 don Giovanni d'Austria sbarcò alla Goletta e riprese Tunisi senza resistenza, rimettendovi un principe hafside sotto protezione spagnola e cominciando un nuovo forte."
+fiction_title_en = "The city changes hands again"
+fiction_title_it = "La città cambia di nuovo padrone"
+fiction_en = "The victorious prince lands and retakes the old capital for its old kings, under his protection."
+fiction_it = "Il principe vittorioso sbarca e riprende l'antica capitale per i suoi vecchi re, sotto la sua protezione."
+places = ["tunisi"]
+after = "tunis-1569"
+date_note = "October 1573 (Conquest of Tunis (1574), Wikipedia, background)."
+do = ["owner tunisi hafsid", "owner biserta hafsid"]
+sources = [{ title = "Conquest of Tunis (1574) (Wikipedia)", url = "https://en.wikipedia.org/wiki/Conquest_of_Tunis_(1574)" }]
+
+[[event]]
+id = "tunis-1574"
+date = "1574-09-13"
+category = "barbarossa"
+title_en = "The Ottomans take Tunis and La Goletta for good"
+title_it = "Gli Ottomani prendono Tunisi e La Goletta per sempre"
+text_en = "An Ottoman fleet and army under Sinan Pasha and Uluç Ali took La Goletta on 24 August 1574 and the last Spanish fort on 13 September. Tunis became an Ottoman regency, and its corsairs a power of their own."
+text_it = "Una flotta e un esercito ottomani di Sinan Pascià e Uluç Alì presero La Goletta il 24 agosto 1574 e l'ultimo forte spagnolo il 13 settembre. Tunisi diventò una reggenza ottomana, e i suoi corsari una potenza."
+fiction_title_en = "The fortress of the narrows falls"
+fiction_title_it = "Cade la fortezza dello stretto"
+fiction_en = "The empire retakes the city and the Christian fortress that guarded it. A new corsair regency is born."
+fiction_it = "L'impero riprende la città e la fortezza cristiana che la custodiva. Nasce una nuova reggenza corsara."
+places = ["tunisi", "biserta"]
+after = "tunis-1573"
+date_note = "La Goletta 24 Aug; the last fort 13 Sept 1574; campaign 12 July-13 Sept (Conquest of Tunis (1574), Wikipedia)."
+do = ["owner tunisi tunis", "owner biserta tunis", "owner djerba tunis", "corsairs tunis mul 1.3 for 36"]
+sources = [{ title = "Conquest of Tunis (1574) (Wikipedia)", url = "https://en.wikipedia.org/wiki/Conquest_of_Tunis_(1574)" }]
+
+[[event]]
+id = "cervantes-1575"
+date = "1575-09-26"
+end = "1580-09-19"
+category = "captives"
+title_en = "Cervantes taken by the corsairs"
+title_it = "Cervantes preso dai corsari"
+text_en = "Sailing home from Naples, the soldier Miguel de Cervantes, wounded at Lepanto, was taken off the Catalan coast on 26 September 1575 by Arnaut Mami's corsairs and carried to Algiers. He tried to escape four times. The Trinitarian friar Juan Gil ransomed him on 19 September 1580 for 500 gold escudos, raised by his family and the order. His captivity runs through his writings."
+text_it = "Tornando da Napoli, il soldato Miguel de Cervantes, ferito a Lepanto, fu preso al largo della costa catalana il 26 settembre 1575 dai corsari di Arnaut Mamì e portato ad Algeri. Tentò quattro volte la fuga. Il frate trinitario Juan Gil lo riscattò il 19 settembre 1580 per 500 scudi d'oro, raccolti dalla famiglia e dall'ordine. La sua prigionia attraversa le sue opere."
+fiction_title_en = "A soldier carried off"
+fiction_title_it = "Un soldato portato via"
+fiction_en = "A wounded veteran sailing home is taken by corsairs within sight of his own coast. Five years later friars of a redemption order buy his freedom with his family's savings."
+fiction_it = "Un veterano ferito che torna a casa è preso dai corsari in vista della sua costa. Cinque anni dopo i frati di un ordine di redenzione ne comprano la libertà coi risparmi della famiglia."
+places = ["algeri", "barcellona"]
+date_note = "Taken 26 Sept 1575; freed 19 Sept 1580 through fray Juan Gil, 500 escudos asked (Miguel de Cervantes, Spanish Wikipedia; the English page gives 1580 only)."
+do = ["history"]
+sources = [
+  { title = "Miguel de Cervantes (Wikipedia, es)", url = "https://es.wikipedia.org/wiki/Miguel_de_Cervantes" },
+  { title = "Miguel de Cervantes (Wikipedia)", url = "https://en.wikipedia.org/wiki/Miguel_de_Cervantes" },
+]
+[[event.option]]
+id = "alms"
+label_en = "Give to the redemption of captives"
+label_it = "Dare un'elemosina per la redenzione dei prigionieri"
+do = ["ducats add -60", "morale add 4", "rep patron add 2"]
+ai = 0.6
+[[event.option]]
+id = "nothing"
+label_en = "Give nothing"
+label_it = "Non dare nulla"
+do = []
+ai = 1.0
+
+[[event]]
+id = "plague-1575"
+date = "1575-08"
+end = "1577-07"
+category = "plague"
+title_en = "Plague in Venice and Sicily"
+title_it = "Peste a Venezia e in Sicilia"
+text_en = "Plague struck Messina and Palermo in 1575 and Venice in 1575-76, where about 46,000 people died; in September 1576 the Doge vowed the church of the Redentore. Harbours closed to ships from infected ports."
+text_it = "La peste colpì Messina e Palermo nel 1575 e Venezia nel 1575-76, dove morirono circa 46.000 persone; nel settembre 1576 il Doge fece voto della chiesa del Redentore. I porti si chiusero alle navi dei luoghi infetti."
+fiction_title_en = "The great plague"
+fiction_title_it = "La grande peste"
+fiction_en = "Plague runs from the islands to the great lagoon city, killing a third of its people. Harbours close."
+fiction_it = "La peste corre dalle isole alla grande città della laguna, e ne uccide un terzo degli abitanti. I porti si chiudono."
+places = ["venezia", "messina", "palermo"]
+date_note = "Venice 1575-77, about 46,000 dead (Il Redentore, Venice); vow 8 Sept 1576 (University of Münster page); Messina and Palermo 1575 (Emerging Infectious Diseases 19(9)). Month of the outbreak approximate."
+do = ["plague venezia for 18", "plague messina for 10", "plague palermo for 8", "traffic venezia mul 0.7 for 18"]
+sources = [
+  { title = "Il Redentore, Venice (Wikipedia)", url = "https://en.wikipedia.org/wiki/Il_Redentore,_Venice" },
+  { title = "Emerging Infectious Diseases 19(9): plague in Sicily, 1575-76", url = "https://wwwnc.cdc.gov/eid/article/19/9/12-0311" },
+]
+
+[[event]]
+id = "truce-1578"
+date = "1578-02-07"
+category = "spain-ottoman"
+title_en = "Spain and the Sultan agree a truce"
+title_it = "Tregua tra la Spagna e il Sultano"
+text_en = "Spain's envoy Giovanni Margliani signed a one-year truce at Constantinople on 7 February 1578; renewed in 1581 and 1584, it ended the great fleet wars between the two empires. The Barbary regencies, the orders and Spain's own galleys went on with the small war of corsairs."
+text_it = "L'inviato spagnolo Giovanni Margliani firmò a Costantinopoli una tregua di un anno il 7 febbraio 1578; rinnovata nel 1581 e nel 1584, mise fine alle guerre delle grandi flotte tra i due imperi. Le reggenze di Barberia, gli ordini e le stesse galere spagnole continuarono la piccola guerra dei corsari."
+fiction_title_en = "The empires stop"
+fiction_title_it = "Gli imperi si fermano"
+fiction_en = "The two great empires, at war elsewhere, agree a truce at sea. The corsairs' war goes on."
+fiction_it = "I due grandi imperi, impegnati altrove, si accordano per una tregua sul mare. La guerra dei corsari continua."
+places = ["costantinopoli"]
+date_note = "One-year truce 7 Feb 1578; extended for three years in 1581 and 1584 (Naki; Yemişçi, PDFs). A separate 1580 truce not confirmed."
+do = ["peace spain ottoman"]
+sources = [
+  { title = "Spanish–Ottoman wars (Wikipedia)", url = "https://en.wikipedia.org/wiki/Spanish%E2%80%93Ottoman_wars" },
+  { title = "Naki, on the Spanish-Ottoman truce (PDF)", url = "https://dergipark.org.tr/tr/download/article-file/113971" },
+]
+
+[[event]]
+id = "bagnios-algiers"
+date = "1580"
+end = "1640"
+category = "captives"
+title_en = "The bagnios of Algiers"
+title_it = "I bagni di Algeri"
+text_en = "Around 1580 Diego de Haedo counted some 25,000 captives in Algiers; later observers gave 15,000 to 40,000. Captives rowed in the galleys, worked in the city and slept in the bagnios, the prisons of the state and of rich owners; they waited for ransom by their families, their towns and the redemption orders, or converted, or died. Robert Davis estimated about a million Europeans enslaved by the Barbary corsairs between 1530 and 1780; others find his method too uncertain."
+text_it = "Verso il 1580 Diego de Haedo contava circa 25.000 prigionieri ad Algeri; altri osservatori ne diedero poi da 15.000 a 40.000. Remavano nelle galere, lavoravano in città e dormivano nei bagni, le prigioni dello Stato e dei proprietari ricchi; aspettavano il riscatto delle famiglie, delle città e degli ordini di redenzione, o si convertivano, o morivano. Robert Davis ha stimato circa un milione di europei ridotti in schiavitù dai corsari barbareschi tra il 1530 e il 1780; altri ne giudicano il metodo troppo incerto."
+fiction_title_en = "The prisons of the corsairs' city"
+fiction_title_it = "Le prigioni della città dei corsari"
+fiction_en = "In the corsairs' city tens of thousands of captives row, work and wait for a ransom that may never come."
+fiction_it = "Nella città dei corsari decine di migliaia di prigionieri remano, lavorano e aspettano un riscatto che forse non verrà."
+places = ["algeri"]
+date_note = "Captive counts: Haedo 1580 25,000; Magini 1598 15,000; Gramaye 1620 35,000; Dan 1634 25,000; Aranda 1640 30,000-40,000 (Corsairs of Algiers, Wikipedia). Davis's estimate and its critics (Barbary slave trade, Wikipedia). History only."
+do = ["history"]
+sources = [
+  { title = "Corsairs of Algiers (Wikipedia)", url = "https://en.wikipedia.org/wiki/Corsairs_of_Algiers" },
+  { title = "Barbary slave trade (Wikipedia)", url = "https://en.wikipedia.org/wiki/Barbary_slave_trade" },
+  { title = "Ohio State University: Robert Davis's research", url = "https://news.osu.edu/when-europeans-were-slaves--research-suggests-white-slavery-was-much-more-common-than-previously-believed/" },
+]
+
+[[event]]
+id = "livornina-1591"
+date = "1591-07-30"
+category = "livorno"
+title_en = "The first Livornina"
+title_it = "La prima Livornina"
+text_en = "Grand Duke Ferdinando I invited merchants of every nation to settle at Livorno, with privileges and freedom from many duties: the first of the laws called the Livornine."
+text_it = "Il granduca Ferdinando I invitò i mercanti di ogni nazione a stabilirsi a Livorno, con privilegi ed esenzioni da molti dazi: la prima delle leggi dette Livornine."
+fiction_title_en = "A harbour open to all"
+fiction_title_it = "Un porto aperto a tutti"
+fiction_en = "A grand duke invites merchants of every nation and faith to his new harbour."
+fiction_it = "Un granduca invita nel suo nuovo porto mercanti di ogni nazione e fede."
+places = ["livorno"]
+date_note = "30 July 1591 (Paolini, PDF); Italian Wikipedia dates the first Livornina 19 Feb 1591. Disputed day."
+do = ["traffic tuscany mul 1.2"]
+sources = [
+  { title = "Leggi livornine (Wikipedia, it)", url = "https://it.wikipedia.org/wiki/Leggi_livornine" },
+  { title = "Paolini, on the Livornine (Studi Urbinati, PDF)", url = "https://journals.uniurb.it/index.php/studi-A/article/download/897/838/3494" },
+]
+
+[[event]]
+id = "livornine-1593"
+date = "1593-06-10"
+category = "livorno"
+title_en = "The Livornine: Livorno a free port"
+title_it = "Le Livornine: Livorno porto franco"
+text_en = "The law of 10 June 1593 confirmed and widened the privileges of 1591: freedom of trade and of religion for Jews, Greeks, Armenians, Moriscos and others, and a free port where goods, and the prizes of the Order of Santo Stefano and of every licensed corsair, were sold with few questions. Livorno grew into the corsairs' great market."
+text_it = "La legge del 10 giugno 1593 confermò e allargò i privilegi del 1591: libertà di commercio e di culto per ebrei, greci, armeni, moriscos e altri, e un porto franco dove le merci, e le prede dell'Ordine di Santo Stefano e di ogni corsaro patentato, si vendevano senza troppe domande. Livorno diventò il grande mercato dei corsari."
+fiction_title_en = "The free port"
+fiction_title_it = "Il porto franco"
+fiction_en = "The grand duke's harbour becomes free: anyone may trade there, and any prize be sold."
+fiction_it = "Il porto del granduca diventa franco: chiunque vi può commerciare, e ogni preda vi si vende."
+places = ["livorno"]
+after = "livornina-1591"
+date_note = "10 June 1593 (Paolini; Leggi livornine, Italian Wikipedia: certain)."
+do = ["free livorno", "traffic tuscany mul 1.2"]
+sources = [{ title = "Leggi livornine (Wikipedia, it)", url = "https://it.wikipedia.org/wiki/Leggi_livornine" }]
+
+[[event]]
+id = "redemption-1597"
+date = "1597"
+category = "captives"
+title_en = "Genoa's magistracy for the ransom of slaves"
+title_it = "Il Magistrato genovese per il riscatto degli schiavi"
+text_en = "In 1597 Genoa set up its Magistrato per il riscatto degli schiavi, the first fully state-run office to ransom its subjects from Barbary, beside the older confraternities (Naples' Santa Casa, 1548; Rome's Gonfalone, 1581; Palermo, 1595) and Venice's magistracy over hospitals and pious places, which ransomed Venetian captives. Malta's Monte della Redenzione followed in 1607; on the other side, Muslim captives were ransomed by their families and communities, or exchanged."
+text_it = "Nel 1597 Genova istituì il Magistrato per il riscatto degli schiavi, il primo ufficio interamente pubblico per riscattare i suoi sudditi dalla Barberia, accanto alle più antiche confraternite (la Santa Casa di Napoli, 1548; il Gonfalone di Roma, 1581; Palermo, 1595) e al magistrato veneziano sopra ospedali e luoghi pii, che riscattava i prigionieri veneziani. Il Monte della Redenzione di Malta seguì nel 1607; dall'altra parte, i prigionieri musulmani erano riscattati dalle famiglie e dalle comunità, o scambiati."
+fiction_title_en = "An office for ransoms"
+fiction_title_it = "Un ufficio per i riscatti"
+fiction_en = "The republic sets up a magistracy to buy back its people from the corsairs' prisons."
+fiction_it = "La repubblica istituisce una magistratura per ricomprare i suoi dalle prigioni dei corsari."
+places = ["genova", "venezia"]
+date_note = "Genoa 1597 (Zappia 2015, PDF); Venice's magistracy dated 1561, 1565 or 1586 by different sources; Malta's Monte 1607 (Wikipedia). History, with a decision."
+do = ["history"]
+sources = [
+  { title = "Zappia 2015, on the Genoese magistracy (PDF)", url = "https://memoriedigitaliliguri.it/Docs/Biblioteca_Digitale/SB/5e8c2948172f5c5e0abcd9e8f49f6f79/Estratti/077aa2ff172373bdb3cb8768e764d2c7.pdf" },
+  { title = "Monte della Redenzione degli Schiavi (Wikipedia)", url = "https://en.wikipedia.org/wiki/Monte_della_Redenzione_degli_Schiavi" },
+]
+[[event.option]]
+id = "exchange"
+label_en = "Hand your prisoners over for an exchange of captives"
+label_it = "Consegnare i tuoi prigionieri per uno scambio di prigionieri"
+do = ["exchange"]
+ai = 0.9
+[[event.option]]
+id = "no"
+label_en = "Not now"
+label_it = "Non ora"
+do = []
+ai = 0.5
+
+[[event]]
+id = "bagno-livorno"
+date = "1598"
+end = "1604"
+category = "captives"
+title_en = "The Bagno of Livorno"
+title_it = "Il Bagno di Livorno"
+text_en = "Between 1598 and 1604 the grand dukes built the Bagno at Livorno, a prison for the thousands of Muslim slaves who rowed the galleys of Santo Stefano and worked in the port. Christian Italy had its own galley slaves: Salvatore Bono estimated some 20,000 Muslim slaves in Naples around 1600, and hundreds of thousands in Italy between 1500 and 1800."
+text_it = "Tra il 1598 e il 1604 i granduchi costruirono il Bagno di Livorno, prigione delle migliaia di schiavi musulmani che remavano nelle galere di Santo Stefano e lavoravano nel porto. L'Italia cristiana aveva i suoi schiavi di galera: Salvatore Bono ne ha stimati circa 20.000 musulmani a Napoli verso il 1600, e centinaia di migliaia in Italia tra il 1500 e il 1800."
+fiction_title_en = "A prison by the harbour"
+fiction_title_it = "Una prigione sul porto"
+fiction_en = "The free port builds a great prison for the captives who row its galleys."
+fiction_it = "Il porto franco costruisce una grande prigione per i prigionieri che remano nelle sue galere."
+places = ["livorno"]
+date_note = "Built 1598-1604 (Scuola Normale Superiore, Piazza dei Cavalieri: 'The Order and slavery'). Bono's estimates as reported by the Leiden Islam Blog. History only."
+do = ["history"]
+sources = [
+  { title = "Scuola Normale Superiore: the Order and slavery", url = "https://piazzadeicavalieri.sns.it/en/buildings-and-monuments/santo-stefano-dei-cavalieri/interior/galley-fragments/the-order-and-slavery/" },
+  { title = "Leiden Islam Blog: Muslim slaves in early modern Europe", url = "https://leidenislamblog.nl/articles/muslim-slaves-in-early-modern-europe-a-forgotten-history-of-slavery" },
+]
+
+[[event]]
+id = "redemptors-1604"
+date = "1604"
+end = "1646"
+category = "captives"
+title_en = "The friars of the redemption at Algiers"
+title_it = "I frati della redenzione ad Algeri"
+text_en = "The Trinitarian and Mercedarian orders, founded in the twelfth and thirteenth centuries to ransom captives, sent missions with alms to Algiers, Tunis and Tetuan: a Mercedarian mission of 1604 freed 104 people for 5,000 gold escudos, others 110 in 1641 and 293 in 1646. Between 1600 and 1635 the Mercedarians ransomed nearly 2,500."
+text_it = "Gli ordini dei Trinitari e dei Mercedari, fondati nel XII e XIII secolo per riscattare i prigionieri, mandavano missioni con le elemosine ad Algeri, Tunisi e Tetuan: una missione mercedaria del 1604 liberò 104 persone per 5.000 scudi d'oro, altre 110 nel 1641 e 293 nel 1646. Tra il 1600 e il 1635 i Mercedari ne riscattarono quasi 2.500."
+fiction_title_en = "Friars with a purse"
+fiction_title_it = "Frati con una borsa"
+fiction_en = "Friars cross to the corsairs' city with the alms of a whole country and come back with a hundred freed captives."
+fiction_it = "Dei frati passano nella città dei corsari con le elemosine di un intero paese e tornano con cento prigionieri liberati."
+places = ["algeri", "tunisi"]
+date_note = "Mercedarian missions 1600-1646 after Gari y Siumell (1873), via the Corsairs and Captives blog; the orders' founding (Trinitarians, Mercedarians, Wikipedia). Figures from a secondary blog: indicative."
+do = ["history"]
+sources = [
+  { title = "Corsairs and Captives: the redemptive orders", url = "https://corsairsandcaptivesblog.com/the-redemptive-orders-part-2/" },
+  { title = "Trinitarians (Wikipedia)", url = "https://en.wikipedia.org/wiki/Trinitarians" },
+  { title = "Mercedarians (Wikipedia)", url = "https://en.wikipedia.org/wiki/Mercedarians" },
+]
+[[event.option]]
+id = "passage"
+label_en = "Give the friars passage, and release your prisoners to be exchanged"
+label_it = "Dare passaggio ai frati, e consegnare i tuoi prigionieri per uno scambio"
+do = ["exchange", "morale add 3"]
+ai = 0.9
+[[event.option]]
+id = "decline"
+label_en = "Decline"
+label_it = "Rifiutare"
+do = []
+ai = 0.4
+
+[[event]]
+id = "tribunale-1605"
+date = "1605-06-17"
+category = "orders"
+title_en = "Malta's tribunal for the corsairs"
+title_it = "Il tribunale maltese dei corsari"
+text_en = "Grand Master Alof de Wignacourt founded on 17 June 1605 the tribunal (later called the Tribunale degli Armamenti) that licensed and judged the corsairs sailing under the Order's flag: four knights and a judge heard their prize cases, with appeal to Rome. Venetian and Greek owners of ships taken by Maltese corsairs went there to claim them back."
+text_it = "Il Gran Maestro Alof de Wignacourt fondò il 17 giugno 1605 il tribunale (poi detto degli Armamenti) che concedeva le licenze e giudicava i corsari sotto la bandiera dell'Ordine: quattro cavalieri e un giudice ne esaminavano le prede, con appello a Roma. I proprietari veneziani e greci delle navi prese dai corsari maltesi vi ricorrevano per riaverle."
+fiction_title_en = "A court for prizes"
+fiction_title_it = "Un tribunale delle prede"
+fiction_en = "The order sets up a court to license its corsairs and judge their prizes; the merchants they rob come to plead."
+fiction_it = "L'ordine istituisce un tribunale per dare le licenze ai suoi corsari e giudicarne le prede; i mercanti derubati vengono a reclamare."
+places = ["birgu", "valletta"]
+date_note = "Founded 17 June 1605 (HMML, Tribunal Armamentorum fonds). The name 'Tribunale degli Armamenti' is later."
+do = ["corsairs hospitallers mul 1.15"]
+sources = [{ title = "HMML: the Tribunal Armamentorum fonds at the National Archives of Malta", url = "https://hmml.org/collections/news/72-archival-volumes-of-the-tribunal-armamentorum-fonds-at-the-national-archives-of-malta-are-now-available-in-reading-room/" }]
+
+[[event]]
+id = "roundships-1606"
+date = "1606-08"
+category = "barbarossa"
+title_en = "Northern renegades bring the roundship to Barbary"
+title_it = "I rinnegati del nord portano in Barberia le navi tonde"
+text_en = "The English corsair John Ward made a deal with Uthman Dey of Tunis in August 1606; the Dutchman Simon de Danser brought a ship to Algiers in 1607. With them came the tall, gunned sailing ships, bertoni, that took the Barbary corsairs out of the galley's season and beyond the Strait into the Atlantic."
+text_it = "Il corsaro inglese John Ward si accordò con Uthman Dey di Tunisi nell'agosto 1606; l'olandese Simon de Danser portò una nave ad Algeri nel 1607. Con loro arrivarono le alte navi a vela armate di cannoni, i bertoni, che portarono i corsari barbareschi fuori dalla stagione delle galere e oltre lo Stretto, nell'Oceano."
+fiction_title_en = "Tall ships for the corsairs"
+fiction_title_it = "Navi alte per i corsari"
+fiction_en = "Renegade captains from the northern seas bring their gunned ships to the corsairs, who learn to sail all year and into the ocean."
+fiction_it = "Capitani rinnegati dei mari del nord portano ai corsari le loro navi cannoniere, e i corsari imparano a navigare tutto l'anno e nell'oceano."
+places = ["tunisi", "algeri"]
+date_note = "Ward and Uthman Dey, August 1606 (John Ward (pirate)); Danser to Algiers 1607 (Simon de Danser), Wikipedia."
+do = ["corsairs algiers mul 1.3 for 60", "corsairs tunis mul 1.3 for 60"]
+sources = [
+  { title = "John Ward (pirate) (Wikipedia)", url = "https://en.wikipedia.org/wiki/John_Ward_(pirate)" },
+  { title = "Simon de Danser (Wikipedia)", url = "https://en.wikipedia.org/wiki/Simon_de_Danser" },
+]
+
+[[event]]
+id = "bona-1607"
+date = "1607-09-15"
+category = "orders"
+title_en = "The galleys of Santo Stefano sack Bona"
+title_it = "Le galere di Santo Stefano saccheggiano Bona"
+text_en = "On the night of 15-16 September 1607 the galleys of the Order of Santo Stefano under Jacopo Inghirami stormed Bona (Annaba): about 470 defenders were killed and some 1,500 people carried off as slaves to Livorno. The raid was celebrated in Florence and Pisa."
+text_it = "Nella notte tra il 15 e il 16 settembre 1607 le galere dell'Ordine di Santo Stefano di Jacopo Inghirami presero d'assalto Bona: circa 470 difensori furono uccisi e circa 1.500 persone portate schiave a Livorno. L'impresa fu celebrata a Firenze e a Pisa."
+fiction_title_en = "A night raid"
+fiction_title_it = "Un'incursione notturna"
+fiction_en = "The duke's knights storm a Barbary town by night and carry off its people to row their galleys."
+fiction_it = "I cavalieri del duca prendono d'assalto di notte una città di Barberia e ne portano via gli abitanti a remare nelle loro galere."
+places = ["bona", "livorno"]
+date_note = "15-16 Sept 1607 (ICCD catalogue card); 470 killed and 1,500 captives (Order of Saint Stephen, Wikipedia)."
+do = ["map Alarm bona add 12", "map Alarm biserta add 6"]
+sources = [
+  { title = "Order of Saint Stephen (Wikipedia)", url = "https://en.wikipedia.org/wiki/Order_of_Saint_Stephen" },
+  { title = "ICCD catalogue card: the taking of Bona", url = "https://sigecweb.beniculturali.it/sigec/item/print/ICCD2754722" },
+]
+
+[[event]]
+id = "moriscos-1609"
+date = "1609-09-22"
+end = "1614"
+category = "spain-africa"
+title_en = "The expulsion of the Moriscos"
+title_it = "La cacciata dei moriscos"
+text_en = "Philip III's decree against the Moriscos, published in Valencia on 22 September 1609, drove some 300,000 descendants of Spain's Muslims out of the kingdom by 1614. Many settled in Tunis, Algiers, Tetuan and Salé, where some armed corsairs against the country that had expelled them."
+text_it = "Il decreto di Filippo III contro i moriscos, pubblicato a Valencia il 22 settembre 1609, cacciò dal regno entro il 1614 circa 300.000 discendenti dei musulmani di Spagna. Molti si stabilirono a Tunisi, Algeri, Tetuan e Salé, dove alcuni armarono corsari contro il paese che li aveva cacciati."
+fiction_title_en = "A people expelled"
+fiction_title_it = "Un popolo cacciato"
+fiction_en = "A kingdom expels a whole people of converts; the exiles settle on the corsair coast and some take to the sea against it."
+fiction_it = "Un regno caccia un intero popolo di convertiti; gli esuli si stabiliscono sulla costa dei corsari e alcuni prendono il mare contro di esso."
+places = ["valenza", "tunisi", "sale", "tetuan"]
+date_note = "Published in Valencia 22 Sept 1609; Castile 1611-14 (Expulsion of the Moriscos, Wikipedia). The figure of about 300,000 is the page's."
+do = ["corsairs morocco mul 1.3 for 120", "corsairs algiers mul 1.1 for 60"]
+sources = [{ title = "Expulsion of the Moriscos (Wikipedia)", url = "https://en.wikipedia.org/wiki/Expulsion_of_the_Moriscos" }]
+
+[[event]]
+id = "uskok-war-1615"
+date = "1615-12"
+category = "uskoks"
+title_en = "The Uskok War"
+title_it = "La guerra degli Uscocchi"
+text_en = "Venice, its Adriatic shipping plundered for decades by the Uskoks of Senj and their Habsburg protectors' indifference, went to war with Archduke Ferdinand in December 1615 (the War of Gradisca), blockading the Habsburg coast."
+text_it = "Venezia, i cui traffici adriatici erano da decenni saccheggiati dagli Uscocchi di Segna nell'indifferenza dei loro protettori asburgici, entrò in guerra con l'arciduca Ferdinando nel dicembre 1615 (la guerra di Gradisca), bloccando la costa asburgica."
+fiction_title_en = "War over the raiders"
+fiction_title_it = "Guerra per i predoni"
+fiction_en = "The republic, tired of the frontier raiders who prey on its ships, goes to war with the prince who shelters them."
+fiction_it = "La repubblica, stanca dei predoni di frontiera che assaltano le sue navi, fa guerra al principe che li protegge."
+places = ["senj", "fiume", "trieste"]
+date_note = "Infobox: Dec 1615 to 26 Sept 1617; fighting from Jan 1616 (Uskok War, Wikipedia)."
+do = ["war venezia austria", "war venezia uskoks", "map Alarm senj add 10", "traffic austria mul 0.5 for 22"]
+sources = [{ title = "Uskok War (Wikipedia)", url = "https://en.wikipedia.org/wiki/Uskok_War" }]
+[[event.option]]
+id = "patrol"
+label_en = "Offer your ships to the Gulf's patrol"
+label_it = "Offrire le tue navi alla guardia del Golfo"
+do = ["rep venezia add 6", "rep uskoks add -8", "ducats add 150"]
+ai = 0.7
+[[event.option]]
+id = "senj"
+label_en = "Run Venice's blockade with powder for Senj"
+label_it = "Forzare il blocco veneziano con polvere per Segna"
+do = ["rep uskoks add 8", "rep venezia add -10", "ducats add 300"]
+ai = 0.3
+[[event.option]]
+id = "none"
+label_en = "Keep out of the Gulf"
+label_it = "Restare fuori dal Golfo"
+do = []
+ai = 1.0
+
+[[event]]
+id = "madrid-1617"
+date = "1617-09-26"
+category = "uskoks"
+title_en = "The peace of Madrid: the Uskoks to leave Senj"
+title_it = "La pace di Madrid: gli Uscocchi lascino Segna"
+text_en = "The treaty co-signed at Madrid on 26 September 1617 ended the war; the Habsburgs promised to remove the Uskoks from Senj, which they did under an agreement of 1618, and to station a German garrison there."
+text_it = "Il trattato firmato a Madrid il 26 settembre 1617 pose fine alla guerra; gli Asburgo promisero di allontanare gli Uscocchi da Segna, cosa che fecero con un accordo del 1618, e di mettervi una guarnigione tedesca."
+fiction_title_en = "The raiders' nest emptied"
+fiction_title_it = "Il nido dei predoni svuotato"
+fiction_en = "Peace is made on one condition: the raiders are moved inland, and their harbour garrisoned."
+fiction_it = "Si fa la pace a una condizione: i predoni sono spostati nell'interno, e il loro porto presidiato."
+places = ["senj"]
+after = "uskok-war-1615"
+date_note = "Signed 26 Sept 1617 (Treaty of Madrid (1617)); the Uskoks removed by June 1618 (Uskoks, Wikipedia)."
+do = ["peace venezia austria", "peace venezia uskoks"]
+sources = [{ title = "Treaty of Madrid (1617) (Wikipedia)", url = "https://en.wikipedia.org/wiki/Treaty_of_Madrid_(1617)" }]
+
+[[event]]
+id = "senj-1618"
+date = "1618-06"
+category = "uskoks"
+title_en = "The Uskoks leave Senj"
+title_it = "Gli Uscocchi lasciano Segna"
+text_en = "Under the agreement of 1618 the Uskok families were moved inland from Senj and their boats burnt; Senj received a Habsburg garrison. Their raids on the Adriatic came to an end."
+text_it = "Con l'accordo del 1618 le famiglie uscocche furono trasferite nell'interno da Segna e le loro barche bruciate; Segna ebbe una guarnigione asburgica. Le loro incursioni nell'Adriatico finirono."
+fiction_title_en = "The boats burnt"
+fiction_title_it = "Le barche bruciate"
+fiction_en = "The raiders' families are moved inland and their boats burnt. The gulf is quiet."
+fiction_it = "Le famiglie dei predoni sono spostate nell'interno e le loro barche bruciate. Il golfo è tranquillo."
+places = ["senj"]
+after = "madrid-1617"
+date_note = "By June 1618 (Treaty of Madrid (1617)); '1618 agreement' (Uskoks, Wikipedia). Month approximate."
+do = ["owner senj austria", "revoke uskoks"]
+sources = [{ title = "Uskoks (Wikipedia)", url = "https://en.wikipedia.org/wiki/Uskoks" }]
+
+[[event]]
+id = "sale-1627"
+date = "1627-04"
+category = "barbarossa"
+title_en = "The corsair republic of Salé"
+title_it = "La repubblica corsara di Salé"
+text_en = "In April 1627 the Hornacheros, Morisco exiles at Salé and Rabat on the Bou Regreg, expelled the Sultan's governor and ruled the town as a corsair republic, raiding as far as the English Channel."
+text_it = "Nell'aprile 1627 gli Hornacheros, esuli moriscos a Salé e Rabat sul Bou Regreg, cacciarono il governatore del Sultano e governarono la città come una repubblica corsara, spingendosi fino alla Manica."
+fiction_title_en = "A republic of corsairs"
+fiction_title_it = "Una repubblica di corsari"
+fiction_en = "Exiles on the ocean coast throw out their prince's governor and rule themselves, by the sea and from it."
+fiction_it = "Gli esuli sulla costa dell'oceano cacciano il governatore del principe e si governano da soli, sul mare e del mare."
+places = ["sale"]
+after = "moriscos-1609"
+date_note = "April 1627; ended June 1668 (Republic of Salé, Wikipedia)."
+do = ["corsairs morocco mul 1.4 for 120"]
+sources = [{ title = "Republic of Salé (Wikipedia)", url = "https://en.wikipedia.org/wiki/Republic_of_Sal%C3%A9" }]
+
+[[event]]
+id = "plague-1630"
+date = "1630-10-22"
+category = "plague"
+title_en = "The plague of 1630 and the vow of the Salute"
+title_it = "La peste del 1630 e il voto della Salute"
+text_en = "The plague that had come down into northern Italy with the armies of the war of Mantua killed about 46,000 of Venice's 140,000 people in 1630-31. On 22 October 1630 the Senate decreed a new church to the Virgin, Santa Maria della Salute."
+text_it = "La peste scesa nell'Italia del nord con gli eserciti della guerra di Mantova uccise a Venezia circa 46.000 dei 140.000 abitanti nel 1630-31. Il 22 ottobre 1630 il Senato decretò una nuova chiesa alla Vergine, Santa Maria della Salute."
+fiction_title_en = "Plague again"
+fiction_title_it = "Di nuovo la peste"
+fiction_en = "The armies bring plague down from the north; a third of the lagoon city dies, and its senate vows a church."
+fiction_it = "Gli eserciti portano la peste dal nord; muore un terzo della città della laguna, e il suo senato fa voto di una chiesa."
+places = ["venezia"]
+date_note = "Venice 1630-31, 46,000 of 140,000 dead (Italian plague of 1629-1631); the Senate's decree 22 Oct 1630 (Santa Maria della Salute, Wikipedia). The event is dated by the decree."
+do = ["plague venezia for 12", "plague genova for 4", "traffic venezia mul 0.7 for 12"]
+sources = [
+  { title = "Italian plague of 1629–1631 (Wikipedia)", url = "https://en.wikipedia.org/wiki/Italian_plague_of_1629%E2%80%931631" },
+  { title = "Santa Maria della Salute (Wikipedia)", url = "https://en.wikipedia.org/wiki/Santa_Maria_della_Salute" },
+]
+
+[[event]]
+id = "valona-1638"
+date = "1638-08"
+category = "venice-ottoman"
+title_en = "Venice burns the corsairs' galleys at Valona"
+title_it = "Venezia brucia le galere dei corsari alla Valona"
+text_en = "In August 1638 the Venetian captain Antonio Marino Cappello with 28 galleys trapped the Algerine and Tunisian corsair galleys of Ali Bitchin in the Ottoman port of Valona and took or destroyed them. Murad IV threatened war, and Venice paid an indemnity of 250,000 sequins."
+text_it = "Nell'agosto 1638 il capitano veneziano Antonio Marino Cappello con 28 galere sorprese le galere corsare algerine e tunisine di Alì Bitchin nel porto ottomano della Valona e le prese o distrusse. Murad IV minacciò la guerra, e Venezia pagò un'indennità di 250.000 zecchini."
+fiction_title_en = "The corsairs trapped in a neutral port"
+fiction_title_it = "I corsari intrappolati in un porto neutrale"
+fiction_en = "The republic's galleys catch the corsairs in a harbour of the empire and burn them; the republic pays dearly for the insult."
+fiction_it = "Le galere della repubblica sorprendono i corsari in un porto dell'impero e li bruciano; la repubblica paga cara l'offesa."
+places = ["valona"]
+date_note = "August 1638 (Bataille de Valona, French Wikipedia; Wikidata Q2890283); the indemnity (Cretan War (1645–1669), Wikipedia). The day is not confirmed."
+do = ["map Alarm valona add 10", "corsairs algiers mul 0.8 for 18", "corsairs tunis mul 0.8 for 18"]
+sources = [
+  { title = "Bataille de Valona (Wikipedia, fr)", url = "https://fr.wikipedia.org/wiki/Bataille_de_Valona" },
+  { title = "Cretan War (1645–1669) (Wikipedia)", url = "https://en.wikipedia.org/wiki/Cretan_War_(1645%E2%80%931669)" },
+]
+
+[[event]]
+id = "galleon-1644"
+date = "1644-09-28"
+category = "orders"
+title_en = "The Knights take the Sultan's galleon"
+title_it = "I Cavalieri prendono il galeone del Sultano"
+text_en = "On 28 September 1644 six galleys of Malta attacked an Ottoman convoy bound for Egypt and took its great galleon, killing the former chief eunuch of the harem, Sünbül Ağa, and capturing a woman of the harem and her son. The Knights put in on Venetian Crete with their prize: the Sultan's court took it as a pretext for war on Venice."
+text_it = "Il 28 settembre 1644 sei galere di Malta attaccarono un convoglio ottomano diretto in Egitto e ne presero il grande galeone, uccidendo l'ex capo degli eunuchi dell'harem, Sünbül Ağa, e catturando una donna dell'harem col figlio. I Cavalieri fecero scalo a Creta, veneziana, con la loro preda: la corte del Sultano ne fece il pretesto della guerra a Venezia."
+fiction_title_en = "A prize that starts a war"
+fiction_title_it = "Una preda che fa scoppiare una guerra"
+fiction_en = "The order's galleys take a great ship of the empire's court and shelter on the republic's island. The empire blames the republic."
+fiction_it = "Le galere dell'ordine prendono una grande nave della corte imperiale e trovano riparo nell'isola della repubblica. L'impero accusa la repubblica."
+places = ["candia", "alessandria"]
+date_note = "28 Sept 1644 (Action of 28 September 1644, Wikipedia)."
+do = ["map Alarm candia add 8", "traffic ottoman mul 0.85 for 12"]
+sources = [{ title = "Action of 28 September 1644 (Wikipedia)", url = "https://en.wikipedia.org/wiki/Action_of_28_September_1644" }]
+
+[[event]]
+id = "canea-1645"
+date = "1645-08-22"
+category = "venice-ottoman"
+title_en = "The War of Candia: Canea falls"
+title_it = "La guerra di Candia: cade la Canea"
+text_en = "An Ottoman army landed on Crete on 23 June 1645 and took Canea on 22 August after 56 days. The War of Candia, the longest of Venice's wars with the Ottomans, had begun; it lasted until 1669."
+text_it = "Un esercito ottomano sbarcò a Creta il 23 giugno 1645 e prese la Canea il 22 agosto dopo 56 giorni. Era cominciata la guerra di Candia, la più lunga delle guerre di Venezia con gli Ottomani; durò fino al 1669."
+fiction_title_en = "The last great island"
+fiction_title_it = "L'ultima grande isola"
+fiction_en = "The empire lands on the republic's last great island and takes its western port. A war of twenty-four years begins."
+fiction_it = "L'impero sbarca sull'ultima grande isola della repubblica e ne prende il porto occidentale. Comincia una guerra di ventiquattro anni."
+places = ["canea", "candia"]
+after = "galleon-1644"
+date_note = "Landing 23 June; Canea fell 22 Aug 1645 after 56 days (Cretan War (1645–1669), Wikipedia)."
+do = ["owner canea ottoman", "war venezia ottoman", "map Alarm candia add 12"]
+sources = [{ title = "Cretan War (1645–1669) (Wikipedia)", url = "https://en.wikipedia.org/wiki/Cretan_War_(1645%E2%80%931669)" }]
+[[event.option]]
+id = "serve"
+label_en = "Serve Venice in the war of Candia"
+label_it = "Servire Venezia nella guerra di Candia"
+do = ["rep venezia add 8", "rep ottoman add -8", "ducats add 250", "var candia set 1"]
+ai = 0.7
+[[event.option]]
+id = "no"
+label_en = "Keep your own war"
+label_it = "Continuare la propria guerra"
+do = []
+ai = 1.0
+
+[[event]]
+id = "candia-1648"
+date = "1648-05-01"
+category = "venice-ottoman"
+title_en = "The siege of Candia begins"
+title_it = "Comincia l'assedio di Candia"
+text_en = "In May 1648 the Ottomans laid siege to the city of Candia, which was supplied by sea and held out for twenty-one years, until 27 September 1669."
+text_it = "Nel maggio 1648 gli Ottomani misero l'assedio alla città di Candia, che rifornita dal mare resistette ventun anni, fino al 27 settembre 1669."
+fiction_title_en = "The longest siege"
+fiction_title_it = "L'assedio più lungo"
+fiction_en = "The island's capital is besieged. Supplied by sea, it will hold out for twenty years."
+fiction_it = "La capitale dell'isola è assediata. Rifornita dal mare, resisterà vent'anni."
+places = ["candia"]
+after = "canea-1645"
+date_note = "1 May 1648 to 27 Sept 1669 (Siege of Candia, Wikipedia)."
+do = ["map Alarm candia add 12", "risk aegean mul 1.2 for 24", "price candia all mul 1.5 for 24"]
+sources = [{ title = "Siege of Candia (Wikipedia)", url = "https://en.wikipedia.org/wiki/Siege_of_Candia" }]
+
+[[event]]
+id = "focchies-1649"
+date = "1649-05-12"
+category = "venice-ottoman"
+title_en = "The battle of Focchies"
+title_it = "La battaglia delle Focchie"
+text_en = "On 12 May 1649 a Venetian squadron of sailing ships and galleasses under Giacomo da Riva attacked the Ottoman fleet in the bay of Phocaea and burnt or took a dozen ships. The war at sea had become a war of sailing ships."
+text_it = "Il 12 maggio 1649 una squadra veneziana di navi a vela e galeazze di Giacomo da Riva attaccò la flotta ottomana nella baia di Focea e ne bruciò o prese una dozzina di navi. La guerra sul mare era diventata una guerra di navi a vela."
+fiction_title_en = "Sails against oars"
+fiction_title_it = "Vele contro remi"
+fiction_en = "The republic's sailing ships fall on the empire's fleet in a bay and burn it."
+fiction_it = "Le navi a vela della repubblica piombano sulla flotta dell'impero in una baia e la bruciano."
+places = ["focea", "smirne"]
+after = "canea-1645"
+date_note = "12 May 1649 (Battle of Focchies, Wikipedia). Scenario focchies-1649."
+do = ["corsairs ottoman mul 0.85 for 12"]
+sources = [{ title = "Battle of Focchies (Wikipedia)", url = "https://en.wikipedia.org/wiki/Battle_of_Focchies" }]

@@ -1,0 +1,594 @@
+# Guerra di Corsa: a fleet captain in the age of the corsairs, about 1500 to 1650.
+#
+# The game folder, in the manner of the user's GlassBox engines: this file (the starts, the
+# career, the shipping of the period, the ports' features, the scenarios), params.toml (every
+# number, used here as $name), ships.toml (the ships, built in code), rules.gbx (GlassBox: the
+# Alarm, Traffic, Corsairs and Plague maps on the ports' graph), events.cor (story events), i18n/.
+# The world (ports, lanes, powers, goods, history) is in ../world: Le Mude's world copied, and
+# what the corsairs' age adds. See docs/RULES.md.
+id = "guerra-di-corsa"
+name = "Guerra di Corsa"
+version = "0.1.0"
+languages = ["it", "en"]
+language = "it"
+scripts = ["rules.gbx", "events.cor"]
+first_year = 1500
+last_year = 1650
+
+[money]
+start = $start_ducats
+
+# GlassBox maps on the ports (decay and diffusion a day): see rules.gbx.
+[[map]]
+id = "Alarm"
+decay = 0.06
+diffuse = 0.12
+max = 20
+
+[[map]]
+id = "Traffic"
+decay = 0.25
+diffuse = 0.2
+max = 40
+
+[[map]]
+id = "Corsairs"
+decay = 0.25
+diffuse = 0.22
+max = 40
+
+[[map]]
+id = "Plague"
+decay = 0.03
+diffuse = 0.04
+max = 20
+
+# What each port does on the ports' graph (rules.gbx's unit rules), and what it offers.
+#   market: sells and buys goods; arsenal: builds and repairs ships; free: a free port for prizes
+#   culture: how its scene is drawn (christian, muslim, venetian, ragusan)
+[ports]
+default = { units = ["harbour"], culture = "christian" }
+venezia = { units = ["emporium", "arsenal"], market = true, arsenal = true, culture = "venetian" }
+genova = { units = ["emporium", "arsenal"], market = true, arsenal = true }
+livorno = { units = ["emporium", "corsair-base"], market = true, arsenal = true, free = 1593 }
+pisa = { units = ["harbour"], arsenal = true }
+napoli = { units = ["emporium", "arsenal"], market = true, arsenal = true }
+messina = { units = ["emporium", "arsenal", "granary"], market = true, arsenal = true }
+palermo = { units = ["harbour", "granary"], market = true }
+trapani = { units = ["harbour", "granary"] }
+siracusa = { units = ["harbour", "granary"] }
+barcellona = { units = ["emporium", "arsenal"], market = true, arsenal = true }
+valenza = { units = ["harbour"], market = true }
+cartagena = { units = ["harbour", "arsenal"], arsenal = true }
+marsiglia = { units = ["emporium", "arsenal"], market = true, arsenal = true }
+toulon = { units = ["harbour", "arsenal"], arsenal = true }
+civitavecchia = { units = ["harbour", "arsenal"], arsenal = true }
+ancona = { units = ["emporium"], market = true }
+ragusa = { units = ["emporium"], market = true, culture = "ragusan" }
+corfu = { units = ["harbour", "arsenal"], arsenal = true, culture = "venetian" }
+zante = { units = ["harbour"], culture = "venetian" }
+candia = { units = ["harbour", "arsenal"], market = true, arsenal = true, culture = "venetian" }
+canea = { units = ["harbour"], culture = "venetian" }
+spalato = { units = ["emporium"], market = true, culture = "venetian" }
+lesina = { units = ["harbour", "arsenal"], arsenal = true, culture = "venetian" }
+cattaro = { units = ["harbour"], culture = "venetian" }
+senj = { units = ["corsair-base"], arsenal = true }
+birgu = { units = ["harbour", "corsair-base"], market = true, arsenal = true }
+valletta = { units = ["emporium", "corsair-base"], market = true, arsenal = true }
+rodi = { units = ["harbour", "corsair-base"], market = true, arsenal = true }
+costantinopoli = { units = ["emporium", "arsenal"], market = true, arsenal = true, culture = "muslim" }
+gallipoli = { units = ["harbour", "arsenal"], arsenal = true, culture = "muslim" }
+alessandria = { units = ["emporium"], market = true, culture = "muslim" }
+beirut = { units = ["emporium"], market = true, culture = "muslim" }
+smirne = { units = ["emporium"], market = true, culture = "muslim" }
+scio = { units = ["emporium"], market = true }
+algeri = { units = ["emporium", "corsair-base", "corsair-base"], market = true, arsenal = true, culture = "muslim" }
+tunisi = { units = ["emporium", "corsair-base"], market = true, arsenal = true, culture = "muslim" }
+biserta = { units = ["corsair-base"], culture = "muslim" }
+tripoli = { units = ["harbour", "corsair-base"], market = true, arsenal = true, culture = "muslim" }
+djerba = { units = ["corsair-base"], culture = "muslim" }
+bona = { units = ["harbour"], culture = "muslim" }
+bugia = { units = ["harbour"], culture = "muslim" }
+cherchell = { units = ["corsair-base"], culture = "muslim" }
+valona = { units = ["harbour", "corsair-base"], arsenal = true, culture = "muslim" }
+santa-maura = { units = ["corsair-base"], culture = "muslim" }
+prevesa = { units = ["harbour"], culture = "muslim" }
+lepanto = { units = ["harbour"], culture = "muslim" }
+navarino = { units = ["harbour"], culture = "muslim" }
+patrasso = { units = ["harbour"], market = true, culture = "muslim" }
+modone = { units = ["harbour"], culture = "muslim" }
+corone = { units = ["harbour"], culture = "muslim" }
+durazzo = { units = ["harbour"], culture = "muslim" }
+mitilene = { units = ["harbour"], culture = "muslim" }
+negroponte = { units = ["harbour"], culture = "muslim" }
+sale = { units = ["corsair-base"], culture = "muslim" }
+tetuan = { units = ["corsair-base"], culture = "muslim" }
+orano = { units = ["harbour"] }
+famagosta = { units = ["harbour"], market = true }
+cagliari = { units = ["harbour"], market = true }
+maiorca = { units = ["harbour"], market = true }
+
+# A career: renown (from prizes, victories, events) opens commands. `ships`: the most ships you
+# may keep; `types`: what an arsenal will sell or entrust you.
+[[rank]]
+id = "padrone"
+renown = 0
+ships = 1
+types = ["tartana", "brazzera", "fusta"]
+
+[[rank]]
+id = "capitano-galeotta"
+renown = 25
+ships = 2
+types = ["tartana", "brazzera", "fusta", "galeotta", "polacca"]
+
+[[rank]]
+id = "capitano-galea"
+renown = 70
+ships = 3
+types = ["tartana", "brazzera", "fusta", "galeotta", "polacca", "galea", "nave"]
+
+[[rank]]
+id = "governatore"
+renown = 160
+ships = 4
+types = ["tartana", "brazzera", "fusta", "galeotta", "polacca", "galea", "nave", "bertone"]
+
+[[rank]]
+id = "capitano-squadra"
+renown = 320
+ships = 5
+types = ["tartana", "brazzera", "fusta", "galeotta", "polacca", "galea", "nave", "bertone", "lanterna", "galeone"]
+
+[[rank]]
+id = "generale"
+renown = 600
+ships = 6
+types = ["tartana", "brazzera", "fusta", "galeotta", "polacca", "galea", "nave", "bertone", "lanterna", "galeone", "galeazza"]
+
+# Starts: a game begins in spring of one of these years, in a port of the patron you choose
+# (or none: a captain without a licence), with one small ship of your own.
+[[start]]
+year = 1510
+port = "napoli"
+patrons = ["spain", "venezia", "hospitallers", "genova", "papacy"]
+ship = "fusta"
+
+[[start]]
+year = 1530
+port = "algeri"
+patrons = ["algiers", "spain", "hospitallers", "venezia", "genova", "ottoman"]
+ship = "fusta"
+
+[[start]]
+year = 1551
+port = "messina"
+patrons = ["spain", "hospitallers", "algiers", "tripolitania", "venezia", "genova", "uskoks"]
+ship = "fusta"
+
+[[start]]
+year = 1565
+port = "messina"
+patrons = ["hospitallers", "spain", "tuscany", "algiers", "tripolitania", "ottoman", "uskoks"]
+ship = "fusta"
+
+[[start]]
+year = 1571
+port = "corfu"
+patrons = ["venezia", "spain", "hospitallers", "tuscany", "ottoman", "algiers", "uskoks"]
+ship = "fusta"
+
+[[start]]
+year = 1593
+port = "livorno"
+patrons = ["tuscany", "hospitallers", "spain", "algiers", "tunis", "tripolitania", "uskoks", "venezia"]
+ship = "fusta"
+
+[[start]]
+year = 1615
+port = "senj"
+patrons = ["uskoks", "venezia", "tuscany", "hospitallers", "algiers", "tunis", "spain"]
+ship = "brazzera"
+
+[[start]]
+year = 1645
+port = "candia"
+patrons = ["venezia", "hospitallers", "tuscany", "ottoman", "algiers", "tunis", "tripolitania"]
+ship = "fusta"
+
+# The shipping of the period: what a captain may sight at sea. kind: merchant (a prize, if
+# lawful), convoy (merchants with an escort; your patron's or a friend's may be escorted),
+# corsair (raiders of a power: prize or predator), patrol (warships of a power). `ships`: the
+# types and how many of each, drawn from min to max; `seas`: where; `cargo`: Le Mude's goods,
+# with their share of the hold; `resolve`: the crew's will to fight (0 to 1).
+[[traffic]]
+id = "venetian-ship"
+kind = "merchant"
+power = "venezia"
+ships = { nave = [1, 1] }
+seas = ["adriatic", "ionian", "aegean", "levant", "egypt"]
+weight = 3
+cargo = { cotton = 0.4, spice = 0.08, silk = 0.04, cloth = 0.2, malmsey = 0.2 }
+resolve = 0.45
+
+[[traffic]]
+id = "venetian-convoy"
+kind = "convoy"
+power = "venezia"
+ships = { nave = [2, 3], galea = [1, 2] }
+seas = ["adriatic", "ionian", "aegean"]
+weight = 1.2
+cargo = { cotton = 0.4, spice = 0.1, silk = 0.05, cloth = 0.2, wax = 0.1 }
+resolve = 0.6
+
+[[traffic]]
+id = "ragusan-ship"
+kind = "merchant"
+power = "ragusa"
+ships = { nave = [1, 1], tartana = [0, 1] }
+seas = ["adriatic", "ionian", "sicily", "tyrrhenian", "spain", "levant", "egypt"]
+weight = 2
+cargo = { wheat = 0.4, hides = 0.2, wax = 0.1, wool = 0.2 }
+resolve = 0.35
+
+[[traffic]]
+id = "ottoman-caramusale"
+kind = "merchant"
+power = "ottoman"
+ships = { polacca = [1, 1] }
+seas = ["aegean", "levant", "egypt", "straits", "ionian"]
+weight = 3
+cargo = { wheat = 0.3, cotton = 0.3, spice = 0.06, silk = 0.04, hides = 0.2 }
+resolve = 0.4
+
+[[traffic]]
+id = "alexandria-caravan"
+kind = "convoy"
+power = "ottoman"
+ships = { galeone = [0, 1], nave = [1, 2], galea = [2, 3] }
+seas = ["levant", "egypt", "aegean"]
+weight = 0.6
+from = 1517
+cargo = { spice = 0.25, sugar = 0.2, cotton = 0.25, silk = 0.08, dyes = 0.1 }
+resolve = 0.65
+
+[[traffic]]
+id = "mamluk-ship"
+kind = "merchant"
+power = "mamluk"
+ships = { polacca = [1, 1] }
+seas = ["egypt", "levant"]
+until = 1517
+weight = 2
+cargo = { spice = 0.2, sugar = 0.3, cotton = 0.3 }
+resolve = 0.4
+
+[[traffic]]
+id = "spanish-grain"
+kind = "merchant"
+power = "spain"
+ships = { nave = [1, 1], tartana = [0, 2] }
+seas = ["sicily", "tyrrhenian", "spain", "barbary"]
+weight = 3
+cargo = { wheat = 0.7, wool = 0.1, cloth = 0.1 }
+resolve = 0.4
+
+[[traffic]]
+id = "genoese-ship"
+kind = "merchant"
+power = "genova"
+ships = { nave = [1, 1] }
+seas = ["tyrrhenian", "spain", "sicily", "atlantic"]
+weight = 2
+cargo = { silver = 0.04, cloth = 0.3, alum = 0.3, wool = 0.2 }
+resolve = 0.45
+
+[[traffic]]
+id = "tartana-coaster"
+kind = "merchant"
+power = "france"
+ships = { tartana = [1, 2] }
+seas = ["tyrrhenian", "spain"]
+weight = 2
+cargo = { wheat = 0.4, malmsey = 0.3, cloth = 0.2 }
+resolve = 0.25
+
+[[traffic]]
+id = "tuscan-ship"
+kind = "merchant"
+power = "tuscany"
+ships = { polacca = [1, 1] }
+seas = ["tyrrhenian", "sicily"]
+from = 1550
+weight = 1.5
+cargo = { cloth = 0.4, wheat = 0.3, alum = 0.2 }
+resolve = 0.4
+
+[[traffic]]
+id = "english-berton"
+kind = "merchant"
+power = "england"
+ships = { bertone = [1, 1] }
+seas = ["tyrrhenian", "spain", "ionian", "aegean", "levant", "sicily"]
+from = 1575
+weight = 2
+cargo = { cloth = 0.4, copper = 0.15, cotton = 0.2, malmsey = 0.15 }
+resolve = 0.75
+
+[[traffic]]
+id = "dutch-ship"
+kind = "merchant"
+power = "dutch"
+ships = { bertone = [1, 1] }
+seas = ["tyrrhenian", "spain", "sicily", "levant"]
+from = 1590
+weight = 1.8
+cargo = { wheat = 0.4, cloth = 0.2, spice = 0.05, copper = 0.15 }
+resolve = 0.7
+
+[[traffic]]
+id = "algerine-corsair"
+kind = "corsair"
+power = "algiers"
+ships = { galeotta = [1, 2], fusta = [0, 1] }
+seas = ["barbary", "spain", "tyrrhenian", "sicily"]
+from = 1516
+weight = 2.5
+resolve = 0.8
+
+[[traffic]]
+id = "algerine-berton"
+kind = "corsair"
+power = "algiers"
+ships = { bertone = [1, 2] }
+seas = ["barbary", "spain", "tyrrhenian", "atlantic", "sicily"]
+from = 1610
+weight = 1.5
+resolve = 0.8
+
+[[traffic]]
+id = "tunisian-corsair"
+kind = "corsair"
+power = "tunis"
+ships = { galeotta = [1, 1], fusta = [0, 2] }
+seas = ["barbary", "sicily", "tyrrhenian", "ionian"]
+from = 1574
+weight = 2
+resolve = 0.75
+
+[[traffic]]
+id = "tripoline-corsair"
+kind = "corsair"
+power = "tripolitania"
+ships = { galeotta = [1, 1], fusta = [0, 1] }
+seas = ["sicily", "barbary", "ionian", "levant"]
+from = 1551
+weight = 1.6
+resolve = 0.75
+
+[[traffic]]
+id = "barbarossa-squadron"
+kind = "corsair"
+power = "algiers"
+ships = { galea = [1, 2], galeotta = [2, 3] }
+seas = ["barbary", "tyrrhenian", "spain", "sicily", "ionian"]
+from = 1516
+until = 1546
+weight = 0.8
+resolve = 0.85
+
+[[traffic]]
+id = "valona-corsair"
+kind = "corsair"
+power = "ottoman"
+ships = { galeotta = [1, 1], fusta = [1, 2] }
+seas = ["adriatic", "ionian"]
+weight = 1.8
+resolve = 0.75
+
+[[traffic]]
+id = "maltese-corsair"
+kind = "corsair"
+power = "hospitallers"
+ships = { galeotta = [1, 1], polacca = [0, 1] }
+seas = ["levant", "aegean", "egypt", "sicily", "barbary"]
+from = 1530
+weight = 1.6
+resolve = 0.8
+
+[[traffic]]
+id = "rhodes-galley"
+kind = "patrol"
+power = "hospitallers"
+ships = { galea = [1, 2] }
+seas = ["aegean", "levant", "egypt"]
+until = 1522
+weight = 1.5
+resolve = 0.9
+
+[[traffic]]
+id = "malta-galleys"
+kind = "patrol"
+power = "hospitallers"
+ships = { galea = [2, 3] }
+seas = ["sicily", "barbary", "levant", "ionian"]
+from = 1530
+weight = 1.0
+resolve = 0.9
+
+[[traffic]]
+id = "stefano-galleys"
+kind = "patrol"
+power = "tuscany"
+ships = { galea = [2, 3] }
+seas = ["tyrrhenian", "sicily", "barbary", "aegean"]
+from = 1563
+weight = 1.0
+resolve = 0.9
+
+[[traffic]]
+id = "uskok-raiders"
+kind = "corsair"
+power = "uskoks"
+ships = { brazzera = [2, 5] }
+seas = ["adriatic"]
+from = 1537
+until = 1618
+weight = 2.5
+resolve = 0.85
+
+[[traffic]]
+id = "gulf-patrol"
+kind = "patrol"
+power = "venezia"
+ships = { galea = [1, 3] }
+seas = ["adriatic", "ionian"]
+weight = 2
+resolve = 0.8
+
+[[traffic]]
+id = "candia-guard"
+kind = "patrol"
+power = "venezia"
+ships = { galea = [2, 3], galeazza = [0, 1] }
+seas = ["aegean", "levant"]
+until = 1669
+weight = 1.2
+resolve = 0.8
+
+[[traffic]]
+id = "spanish-galleys"
+kind = "patrol"
+power = "spain"
+ships = { galea = [2, 4] }
+seas = ["tyrrhenian", "spain", "sicily", "barbary"]
+weight = 2
+resolve = 0.85
+
+[[traffic]]
+id = "genoese-galleys"
+kind = "patrol"
+power = "genova"
+ships = { galea = [1, 3] }
+seas = ["tyrrhenian", "spain"]
+weight = 1
+resolve = 0.8
+
+[[traffic]]
+id = "papal-galleys"
+kind = "patrol"
+power = "papacy"
+ships = { galea = [1, 2] }
+seas = ["tyrrhenian"]
+weight = 0.8
+resolve = 0.75
+
+[[traffic]]
+id = "ottoman-patrol"
+kind = "patrol"
+power = "ottoman"
+ships = { galea = [2, 4] }
+seas = ["aegean", "straits", "levant", "ionian"]
+weight = 2
+resolve = 0.85
+
+[[traffic]]
+id = "sale-rovers"
+kind = "corsair"
+power = "morocco"
+ships = { polacca = [1, 1], bertone = [0, 1] }
+seas = ["atlantic", "spain"]
+from = 1610
+weight = 1.5
+resolve = 0.8
+
+# Scenarios: famous moments as single battles, played as the period's people (a galley's captain
+# in a fleet), not as their famous commanders. Each side's ships at their place (metres; your
+# capitana first), the wind (from, in degrees, and force 0-6), the sea (0-4), the hour, and
+# what wins. Texts in i18n (scenario.<id>.*), with the history in docs/HISTORY.md.
+[[scenario]]
+id = "elba-1504"
+year = 1504
+power = "algiers"
+enemy = "papacy"
+wind = [200, 2]
+sea = 1
+hour = 7
+goal = "capture"
+mine = [{ type = "galeotta", x = 0, y = 0, h = 0 }, { type = "galeotta", x = -60, y = -30, h = 0 }]
+theirs = [{ type = "galea", x = 120, y = 1300, h = 175 }, { type = "galea", x = 600, y = 1900, h = 180, behind = true }]
+
+[[scenario]]
+id = "preveza-1538"
+year = 1538
+power = "venezia"
+enemy = "ottoman"
+wind = [0, 0]
+sea = 0
+hour = 14
+goal = "protect"
+protect = 2
+mine = [{ type = "galea", x = 0, y = 0, h = 0 }, { type = "galea", x = -70, y = 0, h = 0 }, { type = "galeone", x = 60, y = 140, h = 90, name = "galeone" }]
+theirs = [{ type = "galea", x = -300, y = 1200, h = 170 }, { type = "galea", x = -150, y = 1250, h = 175 }, { type = "galea", x = 0, y = 1300, h = 180 }, { type = "galea", x = 150, y = 1250, h = 185 }, { type = "galeotta", x = 300, y = 1200, h = 190 }]
+
+[[scenario]]
+id = "djerba-1560"
+year = 1560
+power = "spain"
+enemy = "ottoman"
+wind = [90, 3]
+sea = 2
+hour = 8
+goal = "escape"
+mine = [{ type = "galea", x = 0, y = 0, h = 320 }]
+theirs = [{ type = "galea", x = 900, y = 700, h = 290 }, { type = "galea", x = 1100, y = 450, h = 285 }, { type = "galea", x = 1250, y = 150, h = 280 }]
+
+[[scenario]]
+id = "soccorso-1565"
+year = 1565
+power = "hospitallers"
+enemy = "ottoman"
+wind = [300, 2]
+sea = 1
+hour = 23
+goal = "slip"
+target = [0, 2600]
+mine = [{ type = "galea", x = 0, y = 0, h = 0 }, { type = "galea", x = -50, y = -60, h = 0 }]
+theirs = [{ type = "galea", x = -600, y = 1500, h = 90, patrol = true }, { type = "galea", x = 700, y = 1700, h = 270, patrol = true }, { type = "galeotta", x = 0, y = 2100, h = 90, patrol = true }]
+
+[[scenario]]
+id = "lepanto-1571"
+year = 1571
+power = "venezia"
+enemy = "ottoman"
+wind = [270, 1]
+sea = 0
+hour = 11
+goal = "win"
+mine = [{ type = "lanterna", x = 0, y = 0, h = 0 }, { type = "galea", x = -70, y = 0, h = 0 }, { type = "galea", x = 70, y = 0, h = 0 }, { type = "galea", x = 140, y = 0, h = 0 }, { type = "galeazza", x = 0, y = 450, h = 0 }]
+theirs = [{ type = "galea", x = -250, y = 1500, h = 180 }, { type = "galea", x = -120, y = 1520, h = 180 }, { type = "lanterna", x = 0, y = 1540, h = 180 }, { type = "galea", x = 120, y = 1520, h = 180 }, { type = "galea", x = 250, y = 1500, h = 180 }, { type = "galeotta", x = 380, y = 1450, h = 185 }]
+
+[[scenario]]
+id = "uskoks-1615"
+year = 1615
+power = "venezia"
+enemy = "uskoks"
+wind = [30, 4]
+sea = 2
+hour = 6
+goal = "protect"
+protect = 1
+mine = [{ type = "galea", x = 0, y = 0, h = 150 }, { type = "nave", x = 300, y = -200, h = 160, name = "nave" }]
+theirs = [{ type = "brazzera", x = 900, y = -700, h = 290 }, { type = "brazzera", x = 950, y = -620, h = 290 }, { type = "brazzera", x = 1000, y = -760, h = 285 }, { type = "brazzera", x = 1100, y = -680, h = 285 }, { type = "brazzera", x = 1050, y = -540, h = 290 }]
+
+[[scenario]]
+id = "focchies-1649"
+year = 1649
+power = "venezia"
+enemy = "ottoman"
+wind = [340, 1]
+sea = 0
+hour = 9
+goal = "win"
+mine = [{ type = "bertone", x = 0, y = 0, h = 90 }, { type = "galeone", x = -200, y = 50, h = 90 }, { type = "galeazza", x = 150, y = -200, h = 60 }]
+theirs = [{ type = "galea", x = 600, y = 1200, h = 200 }, { type = "galea", x = 760, y = 1180, h = 205 }, { type = "galea", x = 900, y = 1150, h = 210 }, { type = "galea", x = 450, y = 1250, h = 195 }, { type = "galeotta", x = 1050, y = 1100, h = 210 }]

@@ -1,0 +1,335 @@
+# The ships of Guerra di Corsa. Each is built in code from these numbers (js/ships3d.js): the hull
+# from its length, beam and freeboard, the benches and oars, the masts and their rig, the guns,
+# the lanterns. Dimensions are rough, from the sources in docs/SHIPS.md (each type's `sources`
+# names them); speeds and the fighting numbers are the game's, tuned in docs/BALANCE.md.
+#
+#   class      galley (oars first, a lateen rig for passage) or sail (a roundship)
+#   benches    rowing benches a side; per_oar: rowers on each oar (3 alla sensile, three oars a
+#              bench, before the 1550s; 4-5 on one long oar a scaloccio after; the game gives
+#              the number of rowers, which is what matters)
+#   rowers     rowers in all; sailors, soldiers: the rest of the crew. fight_rowers: the share of
+#              the rowers who take up arms in a boarding (free corsair crews and the Uskoks did;
+#              galley benches did not)
+#   oar_sprint, oar_cruise   knots under oars (the sprint, the arrancata, lasts minutes)
+#   sail_max   knots under sail at the best angle in a fresh breeze; upwind: the closest angle to
+#              the wind (degrees) at which the rig still drives the ship
+#   masts      rig, `at` (its place, as a share of the length from the bow), height and yard (m)
+#   turn       degrees a second at the rudder at speed; galleys also turn on their oars
+#   guns       { id, n, arc (degrees from the bow: 0 forward, 90 to starboard), half (half-width of
+#              the arc), range (m), reload (s), hit (base chance at short range), hull (damage to
+#              the hull, of 100), kill (men killed by a hit) }
+#   hull       its strength (100 a galley); cargo: tons; price: ducats at an arsenal, new
+
+[[ship]]
+id = "tartana"
+name_it = "Tartana"
+name_en = "Tartane"
+class = "sail"
+build = "tartana"
+length = 15.0
+beam = 4.6
+freeboard = 1.3
+masts = [{ rig = "lateen", at = 0.45, height = 13.0, yard = 15.0 }]
+jib = true
+guns = [{ id = "petriera", n = 2, arc = 90, half = 60, range = 150, reload = 30, hit = 0.35, hull = 1.5, kill = 1 }]
+sailors = 10
+soldiers = 0
+rowers = 0
+hull = 35
+cargo = 40
+sail_max = 7.0
+upwind = 55
+turn = 9
+price = 700
+sources = ["tartane"]
+
+[[ship]]
+id = "brazzera"
+name_it = "Barca uscocca"
+name_en = "Uskok boat"
+class = "galley"
+build = "barca"
+length = 13.0
+beam = 2.8
+freeboard = 0.7
+benches = 8
+per_oar = 1
+masts = [{ rig = "lateen", at = 0.4, height = 8.0, yard = 9.0 }]
+guns = []
+sailors = 2
+soldiers = 14
+rowers = 16
+fight_rowers = 1.0
+hull = 22
+cargo = 4
+oar_sprint = 7.0
+oar_cruise = 4.0
+sail_max = 5.0
+upwind = 60
+turn = 18
+price = 300
+sources = ["uskoks", "brigantine"]
+
+[[ship]]
+id = "fusta"
+name_it = "Fusta"
+name_en = "Fusta"
+class = "galley"
+build = "galley"
+length = 25.0
+beam = 3.6
+freeboard = 0.9
+benches = 15
+per_oar = 2
+masts = [{ rig = "lateen", at = 0.42, height = 13.0, yard = 18.0 }]
+guns = [{ id = "corsia", n = 1, arc = 0, half = 12, range = 400, reload = 70, hit = 0.42, hull = 6, kill = 4 },
+        { id = "petriera", n = 2, arc = 0, half = 30, range = 150, reload = 25, hit = 0.4, hull = 1, kill = 2 }]
+sailors = 8
+soldiers = 40
+rowers = 60
+fight_rowers = 0.6
+hull = 55
+cargo = 10
+oar_sprint = 7.5
+oar_cruise = 4.0
+sail_max = 7.0
+upwind = 55
+turn = 14
+price = 1800
+sources = ["fusta", "guilmartin"]
+
+[[ship]]
+id = "galeotta"
+name_it = "Galeotta"
+name_en = "Galliot"
+class = "galley"
+build = "galley"
+length = 32.0
+beam = 4.4
+freeboard = 1.0
+benches = 19
+per_oar = 2
+masts = [{ rig = "lateen", at = 0.45, height = 16.0, yard = 22.0 }, { rig = "lateen", at = 0.17, height = 9.0, yard = 11.0 }]
+guns = [{ id = "corsia", n = 1, arc = 0, half = 12, range = 450, reload = 75, hit = 0.45, hull = 7, kill = 5 },
+        { id = "falconetto", n = 2, arc = 0, half = 25, range = 300, reload = 35, hit = 0.4, hull = 2, kill = 2 }]
+sailors = 12
+soldiers = 60
+rowers = 76
+fight_rowers = 0.6
+hull = 75
+cargo = 15
+oar_sprint = 7.5
+oar_cruise = 4.0
+sail_max = 7.5
+upwind = 55
+turn = 12
+price = 3000
+sources = ["galliot", "guilmartin"]
+
+[[ship]]
+id = "galea"
+name_it = "Galea sottile"
+name_en = "Light galley"
+class = "galley"
+build = "galley"
+length = 42.0
+beam = 5.3
+freeboard = 1.2
+benches = 25
+per_oar = 4
+masts = [{ rig = "lateen", at = 0.45, height = 21.0, yard = 31.0 }, { rig = "lateen", at = 0.16, height = 13.0, yard = 17.0 }]
+guns = [{ id = "corsia", n = 1, arc = 0, half = 10, range = 550, reload = 90, hit = 0.5, hull = 10, kill = 9 },
+        { id = "sagro", n = 2, arc = 0, half = 18, range = 450, reload = 60, hit = 0.45, hull = 5, kill = 4 },
+        { id = "falconetto", n = 2, arc = 0, half = 30, range = 280, reload = 35, hit = 0.4, hull = 2, kill = 2 }]
+sailors = 30
+soldiers = 80
+rowers = 200
+fight_rowers = 0.0
+hull = 100
+cargo = 25
+oar_sprint = 7.0
+oar_cruise = 3.6
+sail_max = 7.5
+upwind = 55
+turn = 10
+price = 6500
+sources = ["galley", "lane-ships", "bondioli", "guilmartin"]
+
+[[ship]]
+id = "lanterna"
+name_it = "Galea capitana (lanterna)"
+name_en = "Flagship galley (lanterna)"
+class = "galley"
+build = "galley"
+length = 48.0
+beam = 6.0
+freeboard = 1.35
+benches = 28
+per_oar = 5
+lanterns = 3
+masts = [{ rig = "lateen", at = 0.45, height = 24.0, yard = 35.0 }, { rig = "lateen", at = 0.15, height = 15.0, yard = 19.0 }]
+guns = [{ id = "corsia", n = 1, arc = 0, half = 10, range = 600, reload = 90, hit = 0.5, hull = 12, kill = 10 },
+        { id = "sagro", n = 4, arc = 0, half = 18, range = 450, reload = 60, hit = 0.45, hull = 5, kill = 4 },
+        { id = "falconetto", n = 2, arc = 0, half = 30, range = 280, reload = 35, hit = 0.4, hull = 2, kill = 2 }]
+sailors = 45
+soldiers = 140
+rowers = 280
+fight_rowers = 0.0
+hull = 130
+cargo = 30
+oar_sprint = 7.2
+oar_cruise = 3.8
+sail_max = 7.5
+upwind = 55
+turn = 9
+price = 11000
+sources = ["galley", "guilmartin", "lepanto-orders"]
+
+[[ship]]
+id = "galeazza"
+name_it = "Galeazza"
+name_en = "Galleass"
+class = "galley"
+build = "galleass"
+length = 50.0
+beam = 8.0
+freeboard = 2.2
+benches = 25
+per_oar = 7
+lanterns = 3
+masts = [{ rig = "lateen", at = 0.25, height = 18.0, yard = 22.0 }, { rig = "lateen", at = 0.5, height = 26.0, yard = 34.0 }, { rig = "lateen", at = 0.8, height = 16.0, yard = 18.0 }]
+guns = [{ id = "corsia", n = 3, arc = 0, half = 20, range = 650, reload = 80, hit = 0.5, hull = 12, kill = 9 },
+        { id = "colubrina", n = 6, arc = 90, half = 40, range = 500, reload = 70, hit = 0.45, hull = 8, kill = 6 },
+        { id = "colubrina", n = 6, arc = -90, half = 40, range = 500, reload = 70, hit = 0.45, hull = 8, kill = 6 },
+        { id = "sagro", n = 4, arc = 180, half = 30, range = 450, reload = 60, hit = 0.45, hull = 5, kill = 4 }]
+sailors = 60
+soldiers = 200
+rowers = 350
+fight_rowers = 0.0
+hull = 220
+cargo = 120
+oar_sprint = 4.0
+oar_cruise = 2.2
+sail_max = 6.0
+upwind = 60
+turn = 5
+price = 20000
+sources = ["galleass", "lepanto"]
+
+[[ship]]
+id = "polacca"
+name_it = "Polacca"
+name_en = "Polacre"
+class = "sail"
+build = "polacca"
+length = 24.0
+beam = 7.0
+freeboard = 2.0
+masts = [{ rig = "lateen", at = 0.2, height = 15.0, yard = 16.0 }, { rig = "square", at = 0.5, height = 22.0, yard = 13.0 }, { rig = "lateen", at = 0.82, height = 14.0, yard = 12.0 }]
+jib = true
+guns = [{ id = "sagro", n = 4, arc = 90, half = 40, range = 400, reload = 50, hit = 0.4, hull = 4, kill = 3 },
+        { id = "sagro", n = 4, arc = -90, half = 40, range = 400, reload = 50, hit = 0.4, hull = 4, kill = 3 }]
+sailors = 26
+soldiers = 6
+rowers = 0
+hull = 70
+cargo = 150
+sail_max = 8.0
+upwind = 55
+turn = 6
+price = 3500
+sources = ["polacre"]
+
+[[ship]]
+id = "nave"
+name_it = "Nave (tonda)"
+name_en = "Roundship"
+class = "sail"
+build = "nave"
+length = 30.0
+beam = 9.0
+freeboard = 3.2
+masts = [{ rig = "square", at = 0.22, height = 18.0, yard = 14.0 }, { rig = "square", at = 0.5, height = 27.0, yard = 19.0 }, { rig = "lateen", at = 0.8, height = 15.0, yard = 14.0 }]
+guns = [{ id = "sagro", n = 6, arc = 90, half = 40, range = 400, reload = 55, hit = 0.4, hull = 5, kill = 3 },
+        { id = "sagro", n = 6, arc = -90, half = 40, range = 400, reload = 55, hit = 0.4, hull = 5, kill = 3 },
+        { id = "petriera", n = 4, arc = 180, half = 50, range = 150, reload = 25, hit = 0.35, hull = 1, kill = 2 }]
+sailors = 50
+soldiers = 15
+rowers = 0
+hull = 140
+cargo = 400
+sail_max = 6.5
+upwind = 67
+turn = 4
+price = 6000
+sources = ["carrack", "lane-ships"]
+
+[[ship]]
+id = "bertone"
+name_it = "Bertone"
+name_en = "Berton"
+class = "sail"
+build = "bertone"
+length = 28.0
+beam = 8.0
+freeboard = 3.0
+masts = [{ rig = "square", at = 0.22, height = 18.0, yard = 13.0 }, { rig = "square", at = 0.5, height = 26.0, yard = 17.0 }, { rig = "lateen", at = 0.8, height = 14.0, yard = 12.0 }]
+guns = [{ id = "colubrina", n = 10, arc = 90, half = 40, range = 500, reload = 50, hit = 0.42, hull = 6, kill = 4 },
+        { id = "colubrina", n = 10, arc = -90, half = 40, range = 500, reload = 50, hit = 0.42, hull = 6, kill = 4 },
+        { id = "sagro", n = 2, arc = 180, half = 30, range = 400, reload = 50, hit = 0.4, hull = 4, kill = 3 }]
+sailors = 60
+soldiers = 20
+rowers = 0
+hull = 150
+cargo = 250
+sail_max = 8.0
+upwind = 64
+turn = 5
+price = 9000
+sources = ["bertone", "tenenti"]
+
+[[ship]]
+id = "galeone"
+name_it = "Galeone"
+name_en = "Galleon"
+class = "sail"
+build = "galeone"
+length = 40.0
+beam = 10.0
+freeboard = 3.6
+masts = [{ rig = "square", at = 0.2, height = 22.0, yard = 16.0 }, { rig = "square", at = 0.47, height = 32.0, yard = 22.0 }, { rig = "lateen", at = 0.72, height = 18.0, yard = 16.0 }, { rig = "lateen", at = 0.88, height = 13.0, yard = 10.0 }]
+guns = [{ id = "colubrina", n = 16, arc = 90, half = 40, range = 550, reload = 55, hit = 0.42, hull = 7, kill = 5 },
+        { id = "colubrina", n = 16, arc = -90, half = 40, range = 550, reload = 55, hit = 0.42, hull = 7, kill = 5 },
+        { id = "sagro", n = 4, arc = 0, half = 30, range = 450, reload = 55, hit = 0.4, hull = 5, kill = 3 },
+        { id = "sagro", n = 4, arc = 180, half = 30, range = 450, reload = 55, hit = 0.4, hull = 5, kill = 3 }]
+sailors = 90
+soldiers = 120
+rowers = 0
+hull = 240
+cargo = 500
+sail_max = 7.0
+upwind = 66
+turn = 3.5
+price = 18000
+sources = ["galleon", "preveza"]
+
+# The sources the `sources` above name, written out in docs/SHIPS.md with their figures.
+[source]
+tartane = { title = "Tartane (Wikipedia)", url = "https://en.wikipedia.org/wiki/Tartane" }
+uskoks = { title = "Uskoks (Wikipedia)", url = "https://en.wikipedia.org/wiki/Uskoks" }
+brigantine = { title = "Brigantino (Wikipedia, it)", url = "https://it.wikipedia.org/wiki/Brigantino" }
+fusta = { title = "Fusta (Wikipedia)", url = "https://en.wikipedia.org/wiki/Fusta" }
+galliot = { title = "Galliot (Wikipedia)", url = "https://en.wikipedia.org/wiki/Galliot" }
+galley = { title = "Galley (Wikipedia)", url = "https://en.wikipedia.org/wiki/Galley" }
+galleass = { title = "Galleass (Wikipedia)", url = "https://en.wikipedia.org/wiki/Galleass" }
+polacre = { title = "Polacre (Wikipedia)", url = "https://en.wikipedia.org/wiki/Polacre" }
+carrack = { title = "Carrack (Wikipedia)", url = "https://en.wikipedia.org/wiki/Carrack" }
+bertone = { title = "Bertone (Wikipedia, it)", url = "https://it.wikipedia.org/wiki/Bertone_(nave)" }
+galleon = { title = "Galleon (Wikipedia)", url = "https://en.wikipedia.org/wiki/Galleon" }
+lepanto = { title = "Battle of Lepanto (Wikipedia)", url = "https://en.wikipedia.org/wiki/Battle_of_Lepanto" }
+preveza = { title = "Battle of Preveza (Wikipedia)", url = "https://en.wikipedia.org/wiki/Battle_of_Preveza" }
+guilmartin = { title = "John F. Guilmartin, Gunpowder and Galleys: Changing Technology and Mediterranean Warfare at Sea in the 16th Century (Cambridge, 1974; rev. 2003)" }
+lane-ships = { title = "Frederic C. Lane, Venetian Ships and Shipbuilders of the Renaissance (Baltimore, 1934)" }
+bondioli = { title = "M. Bondioli, R. Burlet, A. Zysberg, 'Oar Mechanics and Oar Power in Medieval and Later Galleys', in R. Gardiner (ed.), The Age of the Galley (London, 1995)" }
+tenenti = { title = "Alberto Tenenti, Piracy and the Decline of Venice, 1580-1615 (London, 1967)" }
+lepanto-orders = { title = "Galley (Wikipedia): flagships, lanterns and the galley's parts", url = "https://en.wikipedia.org/wiki/Galley" }

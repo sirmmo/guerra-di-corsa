@@ -1,0 +1,57 @@
+# The numbers of Guerra di Corsa: every one a parameter, used as $name in game.toml, ships.toml,
+# rules.gbx and events.cor. The simulator (tools/simulate.mjs --set name=value) overrides them;
+# docs/BALANCE.md says how they were tuned.
+
+# Money (ducats as a money of account) and the crew's pay.
+start_ducats = 1500
+wage_rower = 2.0          # ducats a month for a free rower (buonavoglia)
+wage_sailor = 3.0         # sailors and soldiers sail 'alla parte' (on shares); these are the
+wage_soldier = 3.0        #   wages a captain pays when they are not (in harbour, between cruises)
+ration = 0.03             # ducats a man a day: biscuit, beans, oil, wine
+water_galley = 10         # days of water a galley carries; roundships carry far more
+water_ship = 45
+hire_cost = 4             # ducats to sign a man on (an advance on his pay)
+
+# Shares of a prize, after the patron's court: the owner of the ships (you, for ships you own)
+# takes `owner_share`, the crew the rest, by parts; the captain's own parts of the crew's half.
+owner_share = 0.5
+captain_parts = 10
+free_port_duty = 0.02     # Livorno after the Livornine
+ransom_share = 0.6        # what a prize's owners pay to have ship and goods back
+used_ship = 0.55          # a prize hull's value against a new one's price
+
+# Time at sea.
+km_galley = 110           # km a day for galleys (coasting, stopping for water and the night)
+km_ship = 130             # km a day for roundships with a fair wind
+winter_risk = 0.04        # a day: a winter storm damages galleys at sea (November to March)
+storm_damage = 18
+
+# Meeting ships.
+encounter = 0.33          # base chance a day at sea of a sighting worth reporting
+alarm_traffic = 0.12      # merchants stay in port as the Alarm map rises (per point)
+
+# Reputation (-100 to 100).
+rep_lawful = 3            # your patron, for a lawful prize
+rep_victim = 5            # the victim's power, for any prize
+rep_piracy = 15           # victim, for a prize no licence covers; your patron loses rep_piracy/2
+rep_contested = 2         # your patron, for a contested prize (the victim still loses rep_victim * 2)
+rep_release = 2           # the prisoners' power, for every 10 set free
+rep_escort = 4
+rep_closed = -20          # a power's harbours close to you below this
+rep_patente = 5           # needed to be granted a patente
+renown_prize = 0.004      # renown a ducat of prize value
+
+# Morale (0 to 100).
+morale_start = 60
+morale_prize = 12
+morale_idle = 4           # a month without a prize (they sail for shares)
+morale_unpaid = 10        # a month the rowers go unpaid
+morale_hungry = 4         # a day without rations or water
+morale_desert = 25        # below this, men desert in harbour
+morale_mutiny = 10
+
+# Battle.
+board_rate = 0.012        # Lanchester's constant for a boarding (men a second per fighter)
+strike_ratio = 0.35       # a merchant strikes its colours when its strength falls below this share of the attacker's
+signal_flag = 5           # seconds for a flag signal to be seen and answered, plus distance
+signal_gun = 3

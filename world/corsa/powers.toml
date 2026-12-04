@@ -1,0 +1,441 @@
+# The powers of the corsairs' age, 1500-1650, and who held the new ports in 1509. Le Mude's own
+# powers (world/mude/powers.toml) and its owners of 1400, moved on by Le Mude's timeline to 1509,
+# are the starting point: [merge] says what each of Le Mude's powers is called here (Castile and
+# Aragon are the Spain of the Habsburgs, Florence and Pisa are Tuscany). The timeline
+# (world/corsa/timeline.toml) moves the ports on from there.
+#
+# kind: state, order (the military religious orders: their corsairing was a vow), regency (the
+# Barbary regencies, Ottoman provinces that ran their own corsair war), frontier (the Uskoks of
+# Senj), republic. faith matters for who may be prey of whom (see [[hostility]]), never for who
+# may play. patente: the power grants a licence to raid (patente di corsa, or its equivalents:
+# the Order's licence, the Porte's or a pasha's commission). court: its prize court or treasury's
+# share of each prize sold in its harbours. home: the harbours where it hears prize cases.
+
+[[power]]
+id = "venezia"
+name_en = "Republic of Venice"
+name_it = "Repubblica di Venezia"
+color = "#9e2a2b"
+flag = "venezia"
+kind = "republic"
+faith = "christian"
+patente = true
+court = 0.10
+home = ["venezia", "candia", "corfu", "zante", "spalato", "lesina"]
+note = "Venice armed private ships against the Uskoks and the Barbary corsairs, and in its Ottoman wars; its own galleys of the Gulf patrolled the Adriatic."
+
+[[power]]
+id = "spain"
+name_en = "Spanish Monarchy"
+name_it = "Monarchia spagnola"
+color = "#b0502e"
+flag = "spain"
+kind = "state"
+faith = "christian"
+patente = true
+court = 0.20
+home = ["barcellona", "valenza", "cartagena", "napoli", "messina", "palermo", "cagliari", "maiorca"]
+note = "The kingdoms of the Habsburgs in Spain and Italy (Naples, Sicily, Sardinia): the quinto, a fifth, went to the crown from prizes taken under its flag (approximated here as 20%)."
+
+[[power]]
+id = "genova"
+name_en = "Republic of Genoa"
+name_it = "Repubblica di Genova"
+color = "#2f5f9a"
+flag = "genova"
+kind = "republic"
+faith = "christian"
+patente = true
+court = 0.10
+home = ["genova", "bastia"]
+note = "From 1528 Genoa's galleys served Spain under the Dorias' contracts (asientos)."
+
+[[power]]
+id = "papacy"
+name_en = "Papal States"
+name_it = "Stato della Chiesa"
+color = "#c8a63a"
+flag = "papacy"
+kind = "state"
+faith = "christian"
+patente = true
+court = 0.10
+home = ["civitavecchia", "ancona"]
+
+[[power]]
+id = "tuscany"
+name_en = "Florence and Tuscany (the Knights of Santo Stefano)"
+name_it = "Firenze e Toscana (Cavalieri di Santo Stefano)"
+color = "#9a4a6a"
+flag = "santo-stefano"
+kind = "order"
+faith = "christian"
+patente = true
+patente_from = 1562
+court = 0.10
+home = ["livorno", "pisa", "portoferraio"]
+note = "The Order of Santo Stefano, founded by Cosimo I in 1561-62 with its seat at Pisa and its galleys at Livorno, waged the corsair war on Ottoman and Barbary shipping."
+
+[[power]]
+id = "hospitallers"
+name_en = "Order of St John (Rhodes, then Malta)"
+name_it = "Ordine di San Giovanni (Rodi, poi Malta)"
+color = "#555555"
+flag = "malta"
+kind = "order"
+faith = "christian"
+patente = true
+court = 0.10
+home = ["rodi", "birgu", "valletta"]
+note = "Le Mude's Knights of Rhodes: at Rhodes until 1522, homeless 1523-30, at Malta from 1530. Licences for private corsairs under the Order's flag; from the early 17th century a tribunal (the Tribunale degli Armamenti) judged their prizes."
+
+[[power]]
+id = "uskoks"
+name_en = "Uskoks of Senj"
+name_it = "Uscocchi di Segna"
+color = "#6b7a2e"
+flag = "uskoks"
+kind = "frontier"
+faith = "christian"
+patente = true
+patente_from = 1537
+patente_until = 1618
+court = 0.10
+home = ["senj"]
+note = "Refugees and frontier soldiers of the Habsburg Military Frontier at Senj (after the fall of Klis, 1537), paid badly and late: they raided Ottoman lands and the ships, Venetian or not, that carried Ottoman goods. Removed from Senj after the peace of 1617."
+
+[[power]]
+id = "ottoman"
+name_en = "Ottoman Empire"
+name_it = "Impero ottomano"
+color = "#2e7d32"
+flag = "ottoman"
+kind = "state"
+faith = "muslim"
+patente = true
+court = 0.10
+home = ["costantinopoli", "gallipoli", "valona", "santa-maura", "rodi", "navarino"]
+
+[[power]]
+id = "algiers"
+name_en = "Regency of Algiers"
+name_it = "Reggenza di Algeri"
+color = "#b5862a"
+flag = "algiers"
+kind = "regency"
+faith = "muslim"
+patente = true
+patente_from = 1516
+court = 0.125
+home = ["algeri", "cherchell", "bugia", "bona"]
+note = "From Oruç's capture of Algiers (1516) and Hayreddin's homage to the Sultan (about 1519-20), an Ottoman province run by its corsair captains (the taife of the reis): the pasha took a share of every prize (an eighth in many accounts)."
+
+[[power]]
+id = "tunis"
+name_en = "Regency of Tunis"
+name_it = "Reggenza di Tunisi"
+color = "#8f3a2a"
+flag = "tunis"
+kind = "regency"
+faith = "muslim"
+patente = true
+patente_from = 1574
+court = 0.125
+home = ["tunisi", "biserta", "djerba"]
+
+[[power]]
+id = "tripolitania"
+name_en = "Regency of Tripoli"
+name_it = "Reggenza di Tripoli"
+color = "#3f6f4a"
+flag = "tripoli"
+kind = "regency"
+faith = "muslim"
+patente = true
+patente_from = 1551
+court = 0.125
+home = ["tripoli", "djerba"]
+
+[[power]]
+id = "france"
+name_en = "Kingdom of France"
+name_it = "Regno di Francia"
+color = "#3a4f8c"
+flag = "france"
+kind = "state"
+faith = "christian"
+patente = true
+court = 0.10
+home = ["marsiglia", "toulon"]
+
+[[power]]
+id = "ragusa"
+name_en = "Republic of Ragusa"
+name_it = "Repubblica di Ragusa"
+color = "#8c6d5a"
+flag = "ragusa"
+kind = "republic"
+faith = "christian"
+patente = false
+court = 0.0
+home = ["ragusa"]
+note = "Neutral by policy: tribute to the Sultan, the protection of Spain and the Pope; its ships sailed everywhere. Nobody's lawful prey."
+
+[[power]]
+id = "hafsid"
+name_en = "Hafsid Sultanate"
+name_it = "Sultanato hafside"
+color = "#9a8a3a"
+flag = "hafsid"
+kind = "state"
+faith = "muslim"
+patente = false
+court = 0.0
+home = ["tunisi"]
+
+[[power]]
+id = "zayyanid"
+name_en = "Kingdom of Tlemcen"
+name_it = "Regno di Tlemcen"
+color = "#8a7a52"
+flag = "hafsid"
+kind = "state"
+faith = "muslim"
+patente = false
+court = 0.0
+home = []
+
+[[power]]
+id = "mamluk"
+name_en = "Mamluk Sultanate"
+name_it = "Sultanato mamelucco"
+color = "#c99a2e"
+flag = "mamluk"
+kind = "state"
+faith = "muslim"
+patente = false
+court = 0.0
+home = ["alessandria"]
+
+[[power]]
+id = "morocco"
+name_en = "Morocco (and the Salé corsairs)"
+name_it = "Marocco (e i corsari di Salé)"
+color = "#6a3d2a"
+flag = "morocco"
+kind = "state"
+faith = "muslim"
+patente = false
+court = 0.0
+home = ["sale", "tetuan"]
+
+[[power]]
+id = "austria"
+name_en = "Habsburg Austria"
+name_it = "Austria asburgica"
+color = "#c9a227"
+flag = "austria"
+kind = "state"
+faith = "christian"
+patente = false
+court = 0.0
+home = ["trieste", "fiume"]
+
+[[power]]
+id = "savoy"
+name_en = "Duchy of Savoy"
+name_it = "Ducato di Savoia"
+color = "#7a2e3a"
+flag = "savoy"
+kind = "state"
+faith = "christian"
+patente = false
+court = 0.0
+home = ["nizza"]
+
+[[power]]
+id = "hungary"
+name_en = "Kingdom of Hungary and Croatia"
+name_it = "Regno d'Ungheria e Croazia"
+color = "#5c7a3a"
+flag = "austria"
+kind = "state"
+faith = "christian"
+patente = false
+court = 0.0
+home = []
+
+[[power]]
+id = "england"
+name_en = "England"
+name_it = "Inghilterra"
+color = "#a8323a"
+flag = "england"
+kind = "state"
+faith = "christian"
+patente = false
+court = 0.0
+home = ["londra", "antona"]
+
+[[power]]
+id = "dutch"
+name_en = "Dutch Republic"
+name_it = "Province Unite"
+color = "#d07a2a"
+flag = "dutch"
+kind = "republic"
+faith = "christian"
+patente = false
+court = 0.0
+home = ["anversa"]
+
+[[power]]
+id = "portugal"
+name_en = "Kingdom of Portugal"
+name_it = "Regno di Portogallo"
+color = "#3a6e4a"
+flag = "portugal"
+kind = "state"
+faith = "christian"
+patente = false
+court = 0.0
+home = ["lisbona"]
+
+# Le Mude's powers of 1509 as this game names them.
+[merge]
+castile = "spain"
+aragon = "spain"
+naples = "spain"
+granada = "spain"
+burgundy = "spain"
+pisa = "tuscany"
+florence = "tuscany"
+provence = "france"
+cyprus = "venezia"
+byzantium = "ottoman"
+trebizond = "ottoman"
+golden-horde = "ottoman"
+
+# Who held the new ports in 1509.
+[owner]
+livorno = "tuscany"
+birgu = "spain"
+valletta = "spain"
+senj = "hungary"
+toulon = "france"
+cagliari = "spain"
+trapani = "spain"
+bona = "hafsid"
+bugia = "hafsid"
+biserta = "hafsid"
+djerba = "hafsid"
+valona = "ottoman"
+durazzo = "ottoman"
+santa-maura = "ottoman"
+prevesa = "ottoman"
+lepanto = "ottoman"
+zante = "venezia"
+cerigo = "venezia"
+navarino = "ottoman"
+patrasso = "ottoman"
+mitilene = "ottoman"
+gallipoli = "ottoman"
+smirne = "ottoman"
+canea = "venezia"
+ancona = "papacy"
+otranto = "spain"
+spalato = "venezia"
+cattaro = "venezia"
+lesina = "venezia"
+trieste = "austria"
+fiume = "austria"
+civitavecchia = "papacy"
+portoferraio = "tuscany"
+nizza = "savoy"
+bastia = "genova"
+ajaccio = "genova"
+cartagena = "spain"
+mahon = "spain"
+ibiza = "spain"
+sale = "morocco"
+tetuan = "morocco"
+cherchell = "zayyanid"
+gaeta = "spain"
+reggio = "spain"
+
+# Lasting enmity: the war of faith at sea that the orders, the regencies and Spain waged every
+# year, whatever the treaties. Each side's ships are the other's lawful prey (a licence still
+# needed). `until` ends it (the Spanish-Ottoman truce of 1580 left Spain and the regencies at war).
+[[hostility]]
+a = ["hospitallers", "tuscany", "papacy"]
+b = ["ottoman", "algiers", "tunis", "tripolitania", "mamluk", "hafsid", "zayyanid", "morocco"]
+
+[[hostility]]
+a = ["spain", "genova"]
+b = ["algiers", "tunis", "tripolitania", "zayyanid", "morocco"]
+
+[[hostility]]
+a = ["spain", "genova"]
+b = ["ottoman"]
+until = 1580
+
+[[hostility]]
+a = ["uskoks"]
+b = ["ottoman", "venezia"]
+from = 1537
+until = 1618
+
+[[hostility]]
+a = ["algiers", "tunis", "tripolitania", "morocco"]
+b = ["england", "dutch", "portugal", "savoy"]
+from = 1580
+
+# Venice and the regencies: Venice was at peace with the Sultan most of the time, and the
+# regencies were his provinces, so their prizes from each other were contested, not lawful:
+# taken, they anger the victim as piracy would, and the patron only a little.
+[[contested]]
+a = ["algiers", "tunis", "tripolitania"]
+b = ["venezia", "ragusa", "france"]
+
+[[contested]]
+a = ["hospitallers", "tuscany", "uskoks"]
+b = ["venezia", "ragusa"]
+note = "The 'visita': the Knights and the Uskoks searched Venetian and Ragusan ships for Ottoman goods and Muslim passengers, to Venice's fury."
+
+# Wars between states, by year (inclusive). The timeline's events open and close most of them;
+# these are the years the rules read.
+[[war]]
+a = "venezia"
+b = "ottoman"
+years = [[1499, 1502], [1537, 1540], [1570, 1573], [1645, 1669]]
+
+[[war]]
+a = "france"
+b = "spain"
+years = [[1521, 1526], [1527, 1529], [1536, 1538], [1542, 1546], [1551, 1559], [1635, 1659]]
+
+[[war]]
+a = "spain"
+b = "england"
+years = [[1585, 1604]]
+
+[[war]]
+a = "spain"
+b = "dutch"
+years = [[1568, 1609], [1621, 1648]]
+
+[[war]]
+a = "venezia"
+b = "uskoks"
+years = [[1615, 1617]]
+
+[[war]]
+a = "venezia"
+b = "austria"
+years = [[1615, 1617]]
+
+# Friends: France and the Sultan were allies from 1536 (the regencies spared French ships, mostly).
+[[friend]]
+a = "france"
+b = ["ottoman", "algiers", "tunis", "tripolitania"]
+from = 1536

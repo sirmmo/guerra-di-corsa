@@ -1,0 +1,3 @@
+shared modules from openrogue (GPL-3.0-or-later): glassbox.js toml.js params.js rng.js fingerprint.js
+commit ea82859636e0
+copied 2026-12-04 by tools/vendor-shared.sh

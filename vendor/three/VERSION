@@ -1,0 +1,3 @@
+three.js r160 (MIT), three.module.min.js and examples/jsm/utils/BufferGeometryUtils.js,
+copied from OpenDelve (/srv/games/opendelve/vendor, commit 01cb6e24bb9a), which vendors the npm build.
+Served from here: no CDN at runtime.
