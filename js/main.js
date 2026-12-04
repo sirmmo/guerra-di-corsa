@@ -11,6 +11,7 @@ import { fingerprint } from '../vendor/shared/fingerprint.js';
 import { View } from './view.js';
 import { BattleScene } from './battle3d.js';
 import { buildPort } from './port3d.js';
+import { loadKit } from './kit.js';
 import { flagDataUrl, flagOf, flagMesh } from './flags.js';
 import * as S from './sound.js';
 import { trackAchievements, earnedBy, scenarioAchievement } from './achievements.js';
@@ -92,9 +93,13 @@ async function boot() {
   window.WavedashHook?.progress(0.05);
   const bar = $('#loadbar');
   const read = async (p) => { const r = await fetch(p); if (!r.ok) throw new Error(`${p}: ${r.status}`); return r.text(); };
+  // the rules and the world, and Kenney's models (the game draws in code alone if they fail)
+  const models = loadKit('models/kenney/', (k) => { bar.style.width = `${40 + k * 45}%`; });
   G = await loadGame(read);
-  bar.style.width = '60%';
-  window.WavedashHook?.progress(0.6);
+  bar.style.width = '40%';
+  window.WavedashHook?.progress(0.4);
+  await models;
+  window.WavedashHook?.progress(0.85);
   try { achText = await (await fetch('achievements-it.json')).json(); } catch { achText = null; }
   ach = trackAchievements(() => window.openachievements);
   view = new View($('#scene'), { G, phone, preserve: /shots/.test(location.search) });

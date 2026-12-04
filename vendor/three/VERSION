@@ -1,3 +1,5 @@
-three.js r160 (MIT), three.module.min.js and examples/jsm/utils/BufferGeometryUtils.js,
-copied from OpenDelve (/srv/games/opendelve/vendor, commit 01cb6e24bb9a), which vendors the npm build.
+three.js r160 (MIT), three.module.min.js, examples/jsm/utils/BufferGeometryUtils.js and
+examples/jsm/loaders/GLTFLoader.js, copied from OpenDelve (/srv/games/opendelve/vendor, commit
+01cb6e24bb9a), which vendors the npm build. GLTFLoader's one import of BufferGeometryUtils is
+changed to './BufferGeometryUtils.js' (the files sit side by side here).
 Served from here: no CDN at runtime.
