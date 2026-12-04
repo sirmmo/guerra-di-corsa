@@ -425,6 +425,15 @@ function lastSeen(exceptId) {
   if (best) best.age = game.st.days - best.k.d;
   return best;
 }
+/** "a Livorno", "al Zante", "alla Canea" in Italian; the bare name in English (the text says "at"). */
+const atPort = (i) => {
+  const n = portName(i);
+  if (lang !== 'it') return n;
+  const m = /^(?:(il|lo|la|i|gli|le) |(l'))(.*)$/i.exec(n);
+  if (!m) return `a ${n}`;
+  if (m[2]) return `all'${m[3]}`;
+  return `${{ il: 'al', lo: 'allo', la: 'alla', i: 'ai', gli: 'agli', le: 'alle' }[m[1].toLowerCase()]} ${m[3]}`;
+};
 const ageText = (n) => (lang === 'it' ? (n === 0 ? 'oggi' : n === 1 ? 'ieri' : `${n} giorni fa`) : (n === 0 ? 'today' : n === 1 ? 'yesterday' : `${n} days ago`));
 
 function holdBlock(i) {
@@ -452,7 +461,7 @@ function holdBlock(i) {
       <td>${v !== null ? `<button class="small" data-act="mk-sell-lot" data-lot="${l.id}" data-g="${l.g}" data-q="${l.q}">${esc(t('port.sell'))}</button>` : ''}</td></tr>`;
   }
   h += '</table>';
-  h += `<p class="muted">${esc(t('mk.hold_here', { v: fmt(here) }))}${cost ? ` · ${esc(t('mk.hold_cost', { v: fmt(cost) }))}` : ''}${last && there ? `<br>${esc(t('mk.hold_there', { port: portName(G.world.portIdx[last.id]), age: ageText(last.age), v: fmt(there) }))}` : ''}</p>`;
+  h += `<p class="muted">${esc(t('mk.hold_here', { v: fmt(here) }))}${cost ? ` · ${esc(t('mk.hold_cost', { v: fmt(cost) }))}` : ''}${last && there ? `<br>${esc(t('mk.hold_there', { port: atPort(G.world.portIdx[last.id]), age: ageText(last.age), v: fmt(there) }))}` : ''}</p>`;
   return h;
 }
 
@@ -475,7 +484,7 @@ function marketBlock(i) {
     if (mkt.g === x.g) h += `<tr class="trade"><td colspan="5">${tradeBar(i, x, last)}</td></tr>`;
   }
   h += '</table>';
-  if (last) h += `<p class="muted">${esc(t('mk.vs_last', { port: portName(G.world.portIdx[last.id]), age: ageText(last.age) }))}</p>`;
+  if (last) h += `<p class="muted">${esc(t('mk.vs_last', { port: atPort(G.world.portIdx[last.id]), age: ageText(last.age) }))}</p>`;
   return h;
 }
 const me_patron_owner = (owner) => game.st.me.patron && game.st.me.patron === owner;
@@ -486,7 +495,7 @@ function tradeBar(i, x, last) {
   const max = MK.maxBuy(G, st, x.g, i);
   const held = st.me.hold.filter((l) => l.g === x.g).reduce((a, l) => a + l.q, 0);
   const k = last?.k.p[x.g];
-  const margin = k ? ` · ${esc(t('mk.there', { port: portName(G.world.portIdx[last.id]), p: money(k[1]) }))} <span class="${k[1] > x.buy ? 'up' : 'down'}">${pct(k[1] / x.buy - 1)}</span>` : '';
+  const margin = k ? ` · ${esc(t('mk.there', { port: atPort(G.world.portIdx[last.id]), p: money(k[1]) }))} <span class="${k[1] > x.buy ? 'up' : 'down'}">${pct(k[1] / x.buy - 1)}</span>` : '';
   return `<div class="tradebar"><div class="muted">${esc(t(`mk.why.${x.why}`))}${margin}</div>
     <div class="act"><button class="small" data-act="mk-q" data-q="1">1</button><button class="small" data-act="mk-q" data-q="10">10</button><button class="small" data-act="mk-q" data-q="100">100</button>
     <input id="mk-qty" type="number" min="1" step="1" value="${q}" inputmode="numeric" aria-label="${esc(t('mk.qty'))}">
