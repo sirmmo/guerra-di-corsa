@@ -30,18 +30,20 @@ const clampRep = (x) => Math.max(-100, Math.min(100, x));
  * chance), name, ship (override the start's ship) }.
  */
 export function newGame(G, opts) {
-  const start = G.starts.find((s) => s.year === opts.year) || G.starts[0];
+  // the start of that year, or the last one before it (its harbour and ship)
+  const year = opts.year ?? G.starts[0].year;
+  const start = G.starts.find((s) => s.year === year) || [...G.starts].reverse().find((s) => s.year <= year) || G.starts[0];
   const st = {
     v: 1, seed: String(opts.seed ?? 1), rng: seedFrom(`corsa|${opts.seed ?? 1}`), chance: !!opts.chance,
-    startYear: start.year, year: start.year, day: 90, days: 0, name: opts.name || null,
+    startYear: year, year, day: 90, days: 0, name: opts.name || null,
     owners: { ...G.world.owners1509 }, free: {}, closed: {}, plague: {}, wars: {}, mods: [], fired: {}, cooldown: {}, vars: {},
     order: [], gb: null, decision: null, encounter: null, battle: null, escort: null, log: [], over: null, cmds: 0,
     me: null,
   };
   // The history before the start leaves its lasting marks; the rest is the game's future.
   for (const e of G.timeline) {
-    if (e.year < start.year || (e.year === start.year && e.day < st.day)) {
-      for (const f of e.effects) if (['owner', 'war', 'peace', 'free', 'revoke'].includes(f.t) || (f.t === 'close' && f.months == null)) lasting(G, st, f);
+    if (e.year < year || (e.year === year && e.day < st.day)) {
+      for (const f of e.effects) if (['owner', 'war', 'peace', 'free', 'revoke'].includes(f.t) || (f.t === 'close' && f.months == null)) applyEffect(G, st, f, { year: e.year });
     } else st.order.push({ id: e.id, year: e.year, day: e.day });
   }
   if (st.chance) shuffleHistory(G, st);
@@ -52,7 +54,8 @@ export function newGame(G, opts) {
   });
   for (let k = 0; k < 20; k++) gbStep(G.gb, G.world.graph, st.gb);
 
-  const port = G.world.portIdx[start.port];
+  let port = G.world.portIdx[start.port];
+  if (!portExists(G, st, port)) port = G.world.portIdx.ragusa;
   const patron = opts.patron && G.world.powers[opts.patron]?.patente ? opts.patron : null;
   const rep = {};
   for (const p of Object.keys(G.world.powers)) rep[p] = 0;
@@ -63,9 +66,11 @@ export function newGame(G, opts) {
     wagesOwed: 0, lastPrize: 0, nextId: 1, captive: 0,
     stats: { prizes: 0, prizeValue: 0, battles: 0, won: 0, lost: 0, released: 0, sunk: 0, captured: 0, escorts: 0, days_at_sea: 0, piracy: 0, freed_rowers: 0 },
   };
-  const ship = addShip(G, st, opts.ship || start.ship, 1);
-  const d = G.ships[ship.type];
-  ship.sailors = d.sailors; ship.soldiers = d.soldiers; ship.rowers = d.rowers;
+  for (const type of [].concat(opts.ship || start.ship)) {
+    const ship = addShip(G, st, type, 1);
+    const d = G.ships[ship.type];
+    ship.sailors = d.sailors; ship.soldiers = d.soldiers; ship.rowers = d.rowers;
+  }
   st.me.food = men(st) * 20;
   st.me.water = waterCap(G, st);
   // the patron's home port, if the start's port is not one of its
@@ -174,8 +179,6 @@ function note(st, k, args = {}) {
 
 // ------------------------------------------------------------------------------- effects
 
-function lasting(G, st, f) { applyEffect(G, st, f, {}); }
-
 function addRep(G, st, power, x) {
   if (!power || st.me.rep[power] === undefined) return;
   st.me.rep[power] = clampRep(st.me.rep[power] + x);
@@ -186,7 +189,7 @@ export function applyEffect(G, st, f, ctx) {
   const until = (months) => (months == null ? -1 : st.days + Math.round(months * 30));
   switch (f.t) {
     case 'owner': st.owners[f.port] = f.power; break;
-    case 'war': case 'peace': st.wars[f.a < f.b ? `${f.a}|${f.b}` : `${f.b}|${f.a}`] = f.t; break;
+    case 'war': case 'peace': st.wars[f.a < f.b ? `${f.a}|${f.b}` : `${f.b}|${f.a}`] = { s: f.t, y: ctx.year ?? st.year }; break;
     case 'plague': st.plague[f.port] = until(f.months); { const m = G.gb.map('Plague'); if (m !== null) st.gb.maps[m][G.world.portIdx[f.port]] += 8; } break;
     case 'close': st.closed[f.port] = until(f.months); break;
     case 'open': delete st.closed[f.port]; break;
@@ -524,7 +527,7 @@ export function shipStrength(G, type, s = null) {
   const row = s ? s.rowers : d.rowers;
   let guns = 0;
   for (const g of d.guns) guns += g.n * (g.hull + g.kill);
-  return sol + sai * 0.5 + row * (d.fight_rowers || 0) + guns * 1.5 + (s ? s.hull : d.hull) * 0.3;
+  return sol + sai * 0.5 + row * (d.fight_rowers || 0) + guns * 0.6 + (s ? s.hull : d.hull) * 0.3;
 }
 
 export function goodPerTon(G, st, good, portId) {
@@ -547,7 +550,7 @@ export function battleSpec(G, st, e = st.encounter, opts = {}) {
   const r = (x) => x; // positions are exact numbers already
   let rng = { rng: seedFrom(e.seed) };
   const bear = rand(rng) * 360;
-  const range = e.hostile ? 1500 : 1300 + rand(rng) * 600;
+  const range = e.evading ? 1900 : e.hostile ? 1500 : 1300 + rand(rng) * 600;
   const ex = Math.round(Math.sin((bear * Math.PI) / 180) * range);   // setup only: the battle copies these numbers
   const ey = Math.round(Math.cos((bear * Math.PI) / 180) * range);
   const theirH = e.hostile ? (bear + 180) % 360 : Math.round(rand(rng) * 360);
@@ -679,6 +682,8 @@ function captivity(G, st) {
   me.voyage = null;
   me.ducats = Math.round(me.ducats * 0.5);
   me.wagesOwed = 0;
+  // the months of captivity pass (the world goes on); you come home to your patron's harbour
+  me.at = homePort(G, st);
   for (let k = 0; k < months * 30 && !st.over; k++) newDayQuiet(G, st);
   const home = homePort(G, st);
   me.at = home;
@@ -787,10 +792,10 @@ function escortDay(G, st) {
     }
   }
   if (x.days <= 0) {
-    const pay = 250 * x.ships;
+    const pay = 120 * x.ships;
     st.me.ducats += pay;
     addRep(G, st, x.power, G.params.rep_escort);
-    st.me.renown += 4;
+    st.me.renown += 1;
     st.me.stats.escorts++;
     note(st, 'escort-done', { power: x.power, pay });
     st.escort = null;
@@ -1006,7 +1011,6 @@ function resign(G, st) {
 
 export function apply(G, st, cmd) {
   if (st.over && cmd.t !== 'noop') throw new Error('the game is over');
-  st.cmds++;
   const me = st.me;
   const t = cmd.t;
   if (st.decision && t !== 'decide') throw new Error('a decision waits');
@@ -1085,6 +1089,7 @@ export function apply(G, st, cmd) {
     case 'noop': break;
     default: throw new Error(`unknown command ${t}`);
   }
+  st.cmds++;
   return st;
 }
 

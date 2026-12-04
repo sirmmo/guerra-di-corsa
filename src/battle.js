@@ -66,7 +66,7 @@ export function newBattle(G, spec) {
   }
   if (mine.length) mine[0].ai = !!spec.auto;
   // an auto-resolved fight: every captain of yours goes for the enemy
-  if (spec.auto) for (const s of mine) s.order = { k: 'chase', target: -1 };
+  if (spec.auto) for (const s of mine) s.order = { k: B.goal === 'escape' ? 'retreat' : 'chase', target: -1 };
   B.start = fingerprint(B);
   return B;
 }
@@ -90,7 +90,7 @@ export function strength(G, s) {
   const d = def(G, s);
   let guns = 0;
   for (const g of d.guns) guns += g.n * (g.hull + g.kill);
-  return (s.soldiers + s.sailors * 0.5 + s.rowers * (d.fight_rowers || 0)) * (0.5 + s.morale / 100) + guns * 1.5 + s.hull * 0.3;
+  return (s.soldiers + s.sailors * 0.5 + s.rowers * (d.fight_rowers || 0)) * (0.5 + s.morale / 100) + guns * 0.6 + s.hull * 0.3;
 }
 
 /** Driving force of the sails (0..1.1) at an angle `off` (radians) from the wind's eye. */
@@ -143,10 +143,22 @@ function think(G, B, s) {
   if (s.behind && B.tick < 60 * TPS) { s.cadence = 2; s.rudder = 0; return; }
   const merchant = s.kind === 'merchant';
   let order = s.order.k;
-  if (s.side === 0 && s === flagship && B.flag.auto) order = 'chase';
+  if (s.side === 0 && s === flagship && B.flag.auto) order = B.goal === 'escape' ? 'flee' : 'chase';
   if (s.side !== 0) order = merchant ? 'flee' : 'chase';
   if (s.side === 0 && merchant) order = 'flee';
-  if (!foes.length) { s.cadence = Math.min(s.cadence, 1); s.rudder = 0; return; }
+  if (!foes.length) {
+    // a ship that struck her colours is taken by going alongside
+    const struck = B.ships.filter((o) => o.side !== s.side && o.status === 'struck');
+    if (struck.length && s.kind !== 'merchant') {
+      let tg = struck[0];
+      for (const o of struck) if (dist(s, o) < dist(s, tg)) tg = o;
+      steerTo(s, bearing(s, tg));
+      s.cadence = d.class === 'galley' ? 2 : 0;
+      s.sails = d.class === 'sail';
+      return;
+    }
+    s.cadence = Math.min(s.cadence, 1); s.rudder = 0; return;
+  }
   let near = foes[0];
   let nd = dist(s, near);
   for (const f of foes) { const dd = dist(s, f); if (dd < nd) { near = f; nd = dd; } }
@@ -510,7 +522,8 @@ function checkEnd(G, B) {
   const mine = B.ships.filter((s) => s.side === 0);
   const theirs = B.ships.filter((s) => s.side === 1);
   const fs = mine[0];
-  const out = (s) => s.status !== 'ok';
+  // a ship that struck is not out of the fight until someone takes possession of her
+  const out = (s) => s.status !== 'ok' && !(s.status === 'struck' && s.side === 1 && mine.some((m) => m.status === 'ok'));
   let outcome = null;
   if (out(fs) && fs.status !== 'fled') outcome = 'lose';
   else if (B.goal === 'escape') {

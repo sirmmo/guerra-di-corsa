@@ -1,0 +1,102 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>icons</title>
+<script type="importmap">{ "imports": { "three": "../../vendor/three/three.module.min.js" } }</script>
+</head><body>
+<script type="module">
+// Draws Guerra di Corsa's icons (the app's and the achievements') on canvases; tools/art/icons.mjs
+// opens this page in a headless browser and saves each as a PNG. Original drawings in code.
+import { flagCanvas } from '../../js/flags.js';
+
+function galley(g, cx, cy, s, col = '#2a1a10', sail = '#f1e4c4') {
+  g.save(); g.translate(cx, cy); g.scale(s, s);
+  // oars
+  g.strokeStyle = col; g.lineWidth = 1.6;
+  for (let i = -36; i <= 30; i += 6) { g.beginPath(); g.moveTo(i, 8); g.lineTo(i - 6, 22); g.stroke(); }
+  // hull, beak
+  g.fillStyle = col;
+  g.beginPath(); g.moveTo(-48, 2); g.quadraticCurveTo(-46, 10, -36, 10); g.lineTo(38, 10); g.quadraticCurveTo(46, 8, 50, 3); g.lineTo(66, 0); g.lineTo(50, 0); g.lineTo(-48, 0); g.closePath(); g.fill();
+  // mast and lateen sail
+  g.fillRect(2, -50, 3, 52);
+  g.fillStyle = sail; g.strokeStyle = col; g.lineWidth = 1.5;
+  g.beginPath(); g.moveTo(42, -6); g.lineTo(-30, -62); g.quadraticCurveTo(-10, -30, -14, -2); g.closePath(); g.fill(); g.stroke();
+  g.beginPath(); g.moveTo(44, -4); g.lineTo(-34, -64); g.stroke();
+  // stern lantern and banner
+  g.fillStyle = '#e8b830'; g.fillRect(-46, -12, 4, 6);
+  g.fillStyle = '#a3201c'; g.beginPath(); g.moveTo(-44, -14); g.lineTo(-44, -26); g.lineTo(-30, -20); g.closePath(); g.fill();
+  g.restore();
+}
+function chain(g, cx, cy, s, broken) {
+  g.save(); g.translate(cx, cy); g.scale(s, s); g.strokeStyle = '#3a2a1a'; g.lineWidth = 6;
+  for (let i = -2; i <= 2; i++) {
+    if (broken && i === 0) continue;
+    g.beginPath(); g.ellipse(i * 22, 0, 14, 8, 0, 0, Math.PI * 2); g.stroke();
+  }
+  if (broken) { g.strokeStyle = '#b8892a'; g.lineWidth = 3; for (const a of [-0.6, 0.6, 2.5, -2.5]) { g.beginPath(); g.moveTo(Math.cos(a) * 8, Math.sin(a) * 8); g.lineTo(Math.cos(a) * 18, Math.sin(a) * 18); g.stroke(); } }
+  g.restore();
+}
+function coins(g, cx, cy, s) {
+  g.save(); g.translate(cx, cy); g.scale(s, s);
+  for (const [x, y] of [[-14, 10], [12, 12], [0, -6]]) { g.fillStyle = '#d8b040'; g.strokeStyle = '#7a5a10'; g.lineWidth = 3; g.beginPath(); g.ellipse(x, y, 18, 14, 0, 0, Math.PI * 2); g.fill(); g.stroke(); g.fillStyle = '#7a5a10'; g.font = 'bold 16px serif'; g.textAlign = 'center'; g.fillText('D', x, y + 6); }
+  g.restore();
+}
+function lantern(g, cx, cy, s) {
+  g.save(); g.translate(cx, cy); g.scale(s, s);
+  const r = g.createRadialGradient(0, 0, 2, 0, 0, 46); r.addColorStop(0, 'rgba(255,200,90,0.9)'); r.addColorStop(1, 'rgba(255,200,90,0)');
+  g.fillStyle = r; g.beginPath(); g.arc(0, 0, 46, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#c89b3c'; g.beginPath(); g.moveTo(-14, -18); g.lineTo(14, -18); g.lineTo(8, -30); g.lineTo(-8, -30); g.closePath(); g.fill();
+  g.fillStyle = '#ffd88a'; g.fillRect(-12, -18, 24, 30); g.strokeStyle = '#6a4a10'; g.lineWidth = 3; g.strokeRect(-12, -18, 24, 30);
+  g.fillStyle = '#c89b3c'; g.fillRect(-14, 12, 28, 6);
+  g.restore();
+}
+function medal(id, size, draw, ring = '#9e2a2b') {
+  const c = document.createElement('canvas'); c.width = c.height = size; c.dataset.name = id;
+  const g = c.getContext('2d'); const R = size / 2;
+  g.fillStyle = ring; g.beginPath(); g.arc(R, R, R - 2, 0, Math.PI * 2); g.fill();
+  const p = g.createRadialGradient(R * 0.8, R * 0.7, 4, R, R, R);
+  p.addColorStop(0, '#f6edd6'); p.addColorStop(1, '#dcc49a');
+  g.fillStyle = p; g.beginPath(); g.arc(R, R, R - size * 0.07, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = '#b8892a'; g.lineWidth = size * 0.02; g.beginPath(); g.arc(R, R, R - size * 0.1, 0, Math.PI * 2); g.stroke();
+  g.save(); g.beginPath(); g.arc(R, R, R - size * 0.11, 0, Math.PI * 2); g.clip();
+  draw(g, R, size / 128);
+  g.restore();
+  document.body.appendChild(c);
+}
+function flagIn(g, R, k, id) { const f = flagCanvas(id); g.drawImage(f, R - 40 * k, R - 26 * k, 80 * k, 52 * k); g.strokeStyle = '#3a2a1a'; g.strokeRect(R - 40 * k, R - 26 * k, 80 * k, 52 * k); }
+const A = {
+  'prima-preda': (g, R, k) => galley(g, R - 4 * k, R + 8 * k, 0.75 * k),
+  'dieci-prede': (g, R, k) => { galley(g, R - 18 * k, R + 2 * k, 0.45 * k); galley(g, R + 12 * k, R + 20 * k, 0.45 * k); g.fillStyle = '#9e2a2b'; g.font = `bold ${30 * k}px serif`; g.textAlign = 'center'; g.fillText('X', R, R - 22 * k); },
+  patente: (g, R, k) => { g.fillStyle = '#f1e6cc'; g.fillRect(R - 30 * k, R - 36 * k, 60 * k, 70 * k); g.strokeStyle = '#5b4632'; g.strokeRect(R - 30 * k, R - 36 * k, 60 * k, 70 * k); for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(R - 22 * k, R - 24 * k + i * 9 * k); g.lineTo(R + 22 * k, R - 24 * k + i * 9 * k); g.stroke(); } g.fillStyle = '#a3201c'; g.beginPath(); g.arc(R + 18 * k, R + 26 * k, 11 * k, 0, Math.PI * 2); g.fill(); },
+  'porto-franco': (g, R, k) => { coins(g, R, R + 6 * k, 1.0 * k); },
+  riscatto: (g, R, k) => { coins(g, R - 10 * k, R + 14 * k, 0.7 * k); galley(g, R + 6 * k, R - 6 * k, 0.4 * k); },
+  'banchi-liberi': (g, R, k) => chain(g, R, R, 1.0 * k, true),
+  liberati: (g, R, k) => chain(g, R, R, 0.9 * k, true),
+  arrembaggio: (g, R, k) => { g.strokeStyle = '#3a2a1a'; g.lineWidth = 7 * k; g.lineCap = 'round'; for (const s of [1, -1]) { g.beginPath(); g.moveTo(R - 30 * k * s, R + 30 * k); g.lineTo(R + 26 * k * s, R - 28 * k); g.stroke(); } g.fillStyle = '#b8892a'; for (const s of [1, -1]) g.fillRect(R - 30 * k * s - 6 * k, R + 22 * k, 12 * k, 6 * k); },
+  lanterne: (g, R, k) => { g.fillStyle = '#1a2540'; g.fillRect(0, 0, R * 2, R * 2); lantern(g, R - 24 * k, R, 0.6 * k); lantern(g, R, R - 6 * k, 0.75 * k); lantern(g, R + 24 * k, R, 0.6 * k); },
+  scorta: (g, R, k) => { galley(g, R - 10 * k, R - 4 * k, 0.4 * k); g.fillStyle = '#5a3a24'; g.beginPath(); g.moveTo(R - 10 * k, R + 34 * k); g.quadraticCurveTo(R + 10 * k, R + 42 * k, R + 34 * k, R + 34 * k); g.lineTo(R + 30 * k, R + 20 * k); g.lineTo(R - 6 * k, R + 22 * k); g.closePath(); g.fill(); g.fillStyle = '#f1e4c4'; g.fillRect(R + 6 * k, R - 6 * k, 18 * k, 24 * k); },
+  visita: (g, R, k) => { g.strokeStyle = '#3a2a1a'; g.lineWidth = 6 * k; g.beginPath(); g.arc(R - 6 * k, R - 6 * k, 22 * k, 0, Math.PI * 2); g.stroke(); g.lineWidth = 9 * k; g.beginPath(); g.moveTo(R + 10 * k, R + 10 * k); g.lineTo(R + 32 * k, R + 32 * k); g.stroke(); },
+  galea: (g, R, k) => galley(g, R - 6 * k, R + 8 * k, 0.8 * k, '#7a1a14'),
+  squadra: (g, R, k) => { galley(g, R - 22 * k, R - 6 * k, 0.38 * k); galley(g, R + 14 * k, R + 2 * k, 0.38 * k); galley(g, R - 6 * k, R + 26 * k, 0.38 * k); },
+  riscattato: (g, R, k) => { chain(g, R, R - 10 * k, 0.7 * k, true); coins(g, R, R + 26 * k, 0.5 * k); },
+  caso: (g, R, k) => { g.fillStyle = '#f6f2ea'; g.strokeStyle = '#3a2a1a'; g.lineWidth = 3 * k; g.fillRect(R - 26 * k, R - 26 * k, 52 * k, 52 * k); g.strokeRect(R - 26 * k, R - 26 * k, 52 * k, 52 * k); g.fillStyle = '#3a2a1a'; for (const [x, y] of [[-13, -13], [13, -13], [0, 0], [-13, 13], [13, 13]]) { g.beginPath(); g.arc(R + x * k, R + y * k, 5 * k, 0, Math.PI * 2); g.fill(); } },
+  elba: (g, R, k) => flagIn(g, R, k, 'algiers'),
+  prevesa: (g, R, k) => flagIn(g, R, k, 'venezia'),
+  gerbe: (g, R, k) => flagIn(g, R, k, 'spain'),
+  soccorso: (g, R, k) => flagIn(g, R, k, 'malta'),
+  lepanto: (g, R, k) => { flagIn(g, R - 16 * k, k * 0.6, 'venezia'); flagIn(g, R + 16 * k, k * 0.6, 'spain'); g.fillStyle = '#e8b830'; },
+  uscocchi: (g, R, k) => flagIn(g, R, k, 'venezia'),
+  focchie: (g, R, k) => { galley(g, R - 4 * k, R + 8 * k, 0.6 * k); flagIn(g, R + 26 * k, k * 0.35, 'venezia'); },
+};
+for (const [id, draw] of Object.entries(A)) medal(`achievements/${id}`, 128, draw);
+// the app's icon: a galley under sail on crimson, the sun low behind it
+for (const [name, size, pad] of [['icon-512', 512, 0], ['icon-192', 192, 0], ['apple-touch-icon', 180, 0], ['favicon-32', 32, 0], ['maskable-512', 512, 0.12]]) {
+  const c = document.createElement('canvas'); c.width = c.height = size; c.dataset.name = name;
+  const g = c.getContext('2d');
+  const bg = g.createLinearGradient(0, 0, 0, size); bg.addColorStop(0, '#7a1a14'); bg.addColorStop(0.62, '#b8402a'); bg.addColorStop(0.63, '#1f3a4a'); bg.addColorStop(1, '#10222c');
+  g.fillStyle = bg; g.fillRect(0, 0, size, size);
+  g.fillStyle = 'rgba(255,214,140,0.85)'; g.beginPath(); g.arc(size * 0.68, size * 0.6, size * 0.14, Math.PI, 0); g.fill();
+  const k = (size / 160) * (1 - pad * 2);
+  galley(g, size * 0.47, size * 0.62, k, '#140c08', '#f1e4c4');
+  document.body.appendChild(c);
+}
+window.__icons = [...document.querySelectorAll('canvas')].map((c) => ({ name: c.dataset.name, data: c.toDataURL('image/png') }));
+</script></body></html>

@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "Guerra di Corsa",
+  "short_name": "Guerra di Corsa",
+  "description": "A galley captain in the corsairs' Mediterranean, 1500-1650, in 3D from the poop deck.",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#1b1410",
+  "theme_color": "#1b1410",
+  "categories": ["games"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

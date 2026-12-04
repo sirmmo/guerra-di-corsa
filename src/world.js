@@ -99,14 +99,18 @@ const inYears = (y, r) => (r.from === undefined || y >= r.from) && (r.until === 
 export function relation(W, a, b, year, extra = {}) {
   if (!a || !b || a === b) return 'self';
   const key = a < b ? `${a}|${b}` : `${b}|${a}`;
-  if (extra[key] === 'war') return 'war';
-  if (extra[key] === 'peace') return 'peace';
+  // a war or a peace the history declared ({ s, y }): a dated war that begins after it wins
+  const x = extra[key];
   const R = W.relations;
   for (const w of R.war) {
     if ((w.a === a && w.b === b) || (w.a === b && w.b === a)) {
-      for (const [y0, y1] of w.years) if (year >= y0 && year <= y1) return 'war';
+      for (const [y0, y1] of w.years) {
+        if (year >= y0 && year <= y1 && !(x && x.s === 'peace' && x.y >= y0)) return 'war';
+      }
     }
   }
+  if (x && x.s === 'war') return 'war';
+  if (x && x.s === 'peace') return 'peace';
   for (const f of R.friend) {
     if (!inYears(year, f)) continue;
     if ((inList(a, f.a) && inList(b, f.b)) || (inList(b, f.a) && inList(a, f.b))) return 'friend';

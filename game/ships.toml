@@ -87,7 +87,7 @@ guns = [{ id = "corsia", n = 1, arc = 0, half = 12, range = 400, reload = 70, hi
 sailors = 8
 soldiers = 40
 rowers = 60
-fight_rowers = 0.6
+fight_rowers = 0.4
 hull = 55
 cargo = 10
 oar_sprint = 7.5
@@ -115,7 +115,7 @@ guns = [{ id = "corsia", n = 1, arc = 0, half = 12, range = 450, reload = 75, hi
 sailors = 12
 soldiers = 60
 rowers = 76
-fight_rowers = 0.6
+fight_rowers = 0.1
 hull = 75
 cargo = 15
 oar_sprint = 7.5
@@ -142,7 +142,7 @@ guns = [{ id = "corsia", n = 1, arc = 0, half = 10, range = 550, reload = 90, hi
         { id = "sagro", n = 2, arc = 0, half = 18, range = 450, reload = 60, hit = 0.45, hull = 5, kill = 4 },
         { id = "falconetto", n = 2, arc = 0, half = 30, range = 280, reload = 35, hit = 0.4, hull = 2, kill = 2 }]
 sailors = 30
-soldiers = 80
+soldiers = 100
 rowers = 200
 fight_rowers = 0.0
 hull = 100
@@ -303,7 +303,7 @@ guns = [{ id = "colubrina", n = 16, arc = 90, half = 40, range = 550, reload = 5
         { id = "sagro", n = 4, arc = 0, half = 30, range = 450, reload = 55, hit = 0.4, hull = 5, kill = 3 },
         { id = "sagro", n = 4, arc = 180, half = 30, range = 450, reload = 55, hit = 0.4, hull = 5, kill = 3 }]
 sailors = 90
-soldiers = 120
+soldiers = 80
 rowers = 0
 hull = 240
 cargo = 500

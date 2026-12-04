@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Guerra di Corsa</title>
+<meta name="description" content="Capitano di galere nel Mediterraneo dei corsari, 1500–1650: dal ponte di poppa della tua capitana, in 3D. Patenti di corsa, prede, porti, la storia vera.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#1b1410">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script src="js/wavedash.js"></script>
+<!-- Achievements: achievements.json, kept and reported by openachievements (vendor/openachievements). -->
+<script src="vendor/openachievements/openachievements.js"></script>
+<script>
+  // Before js/main.js: on Wavedash the library waits for the game's Wavedash.init() to read stats.
+  window.OpenAchievements && OpenAchievements.start({ manifest: 'achievements.json', wasm: 'vendor/openachievements/openachievements.wasm',
+    listTitle: 'Traguardi', unlockedText: 'Traguardo raggiunto', toastPosition: 'top-right',
+    localize: (v) => (window.achText ? window.achText(v) : null) });
+</script>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js" } }</script>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="chart" hidden></div>
+<div id="scope" hidden><div class="lens"></div><div id="scope-id" class="scope-id" hidden></div></div>
+<div id="loading" class="loading"><div class="t">Guerra di Corsa</div><div class="s" data-t="ui.loading">Si armano le galere…</div><div class="bar"><i id="loadbar"></i></div></div>
+
+<!-- The title screen -->
+<section id="title" class="screen" hidden>
+  <div class="title-card">
+    <h1 class="logo">Guerra di Corsa</h1>
+    <p class="subtitle" data-t="ui.subtitle"></p>
+    <div class="menu">
+      <button id="b-continue" class="primary" hidden data-t="ui.continue"></button>
+      <button id="b-new" class="primary" data-t="ui.new_game"></button>
+      <button id="b-scen" data-t="ui.scenarios"></button>
+      <div class="row">
+        <button id="b-history" class="small" data-t="ui.history"></button>
+        <button id="b-how" class="small" data-t="ui.how"></button>
+        <button id="b-about" class="small" data-t="ui.about"></button>
+      </div>
+      <div class="row">
+        <button id="b-ach" class="small" data-t="ui.achievements"></button>
+        <button id="b-lang" class="small"></button>
+        <button id="b-sound" class="small"></button>
+      </div>
+      <div class="install-slot" data-button="small"></div>
+    </div>
+    <p class="ethics" data-t="ui.ethics_note"></p>
+  </div>
+</section>
+
+<!-- The campaign's top bar and panels -->
+<div id="top" hidden>
+  <div class="tb-left">
+    <span id="tb-date" class="tb-item"></span>
+    <span id="tb-place" class="tb-item place"></span>
+    <span id="tb-money" class="tb-item"></span>
+    <span id="tb-morale" class="tb-item"></span>
+    <span id="tb-rank" class="tb-item hide-phone"></span>
+  </div>
+  <div class="tb-right">
+    <button id="v-deck" class="vbtn" data-t="ui.deck"></button>
+    <button id="v-chart" class="vbtn" data-t="ui.chart"></button>
+    <button id="v-port" class="vbtn" data-t="ui.port"></button>
+    <button id="v-log" class="vbtn" data-t="ui.log"></button>
+    <button id="v-menu" class="vbtn">☰</button>
+  </div>
+</div>
+<aside id="panel" class="panel" hidden></aside>
+
+<!-- The battle's HUD -->
+<div id="bhud" hidden>
+  <div class="b-status">
+    <div class="wind"><svg viewBox="-20 -20 40 40" width="44" height="44"><circle r="18" class="wc"/><path id="wind-arrow" d="M0 -15 L5 4 L0 0 L-5 4 Z"/></svg><span id="b-wind"></span></div>
+    <div id="b-speed"></div>
+    <div id="b-cad"></div>
+    <div class="bars"><label data-t="ui.hull"></label><i id="b-hull"><b></b></i><label data-t="ui.morale"></label><i id="b-mor"><b></b></i></div>
+    <div id="b-guns" class="guns"></div>
+  </div>
+  <canvas id="minimap" width="160" height="160"></canvas>
+  <div id="b-msgs" class="msgs"></div>
+  <div id="b-board" class="board" hidden>
+    <div class="board-title" data-t="bt.boarding"></div>
+    <div class="vs"><span id="bb-mine"></span><i><b id="bb-bar"></b></i><span id="bb-theirs"></span></div>
+    <div class="row">
+      <button data-o="assault" data-t="ui.board"></button>
+      <button data-o="hold" data-t="ui.hold"></button>
+      <button data-o="reserve" data-t="ui.reserve"></button>
+      <button data-o="cut" data-t="ui.cut"></button>
+    </div>
+  </div>
+  <div id="b-goal" class="goal"></div>
+  <div class="b-controls">
+    <div class="grp helm">
+      <button id="h-left" class="big">◀</button>
+      <div class="cad"><button id="h-down">−</button><span id="h-cad"></span><button id="h-up">+</button></div>
+      <button id="h-right" class="big">▶</button>
+      <button id="h-sails" class="tog" data-t="ui.sails"></button>
+    </div>
+    <div class="grp arms">
+      <button id="o-fire" class="fire" data-t="ui.fire"></button>
+      <button id="o-board" data-t="ui.board"></button>
+      <button id="o-scope" data-t="ui.telescope"></button>
+      <button id="o-sig" data-t="ui.signals"></button>
+    </div>
+    <div class="grp misc">
+      <button id="o-view" data-t="ui.tactical"></button>
+      <button id="o-speed">1×</button>
+      <button id="o-auto" class="tog" data-t="ui.auto"></button>
+      <button id="o-lant" class="tog" data-t="ui.lanterns"></button>
+    </div>
+  </div>
+  <div id="sigmenu" class="sigmenu" hidden></div>
+  <div id="b-hint" class="hint"></div>
+</div>
+
+<dialog id="dlg"><div id="dlg-body"></div></dialog>
+<div id="toast" class="toast" hidden></div>
+<script src="js/chart.js"></script>
+<script type="module" src="js/main.js"></script>
+<script type="module" src="js/install.js"></script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+{
+ "PRIMA_PREDA": {
+  "title": "La prima preda",
+  "description": "Prendi la tua prima preda."
+ },
+ "DIECI_PREDE": {
+  "title": "Dieci prede",
+  "description": "Prendi dieci prede, in tutte le tue carriere."
+ },
+ "PATENTE": {
+  "title": "Patentato",
+  "description": "Ottieni una patente di corsa in un porto."
+ },
+ "PORTO_FRANCO": {
+  "title": "Il porto franco",
+  "description": "Vendi una preda a Livorno, porto franco."
+ },
+ "RISCATTO": {
+  "title": "Riscatto",
+  "description": "Lascia che i proprietari riscattino nave e merci."
+ },
+ "BANCHI_LIBERI": {
+  "title": "Banchi liberati",
+  "description": "Libera i rematori incatenati di una galera catturata."
+ },
+ "LIBERATI": {
+  "title": "Liberati",
+  "description": "Libera o scambia i tuoi prigionieri."
+ },
+ "ARREMBAGGIO": {
+  "title": "All'arrembaggio",
+  "description": "Prendi una nave all'arrembaggio, dando gli ordini dalla poppa."
+ },
+ "LANTERNE": {
+  "title": "Coi fanali",
+  "description": "Dai un segnale alla flotta coi fanali, di notte."
+ },
+ "SCORTA": {
+  "title": "Buon viaggio",
+  "description": "Scorta un convoglio fino in salvo."
+ },
+ "VISITA": {
+  "title": "La visita",
+  "description": "Trova merci nemiche a bordo di una nave neutrale."
+ },
+ "GALEA": {
+  "title": "Una galea tua",
+  "description": "Diventa capitano di galea."
+ },
+ "SQUADRA": {
+  "title": "Una squadra",
+  "description": "Diventa capitano di squadra."
+ },
+ "RISCATTATO": {
+  "title": "Riscattato",
+  "description": "Torna a casa dalla prigionia."
+ },
+ "CASO": {
+  "title": "Storia del caso",
+  "description": "Gioca una carriera con la storia del caso."
+ },
+ "ELBA": {
+  "title": "Le galere del papa",
+  "description": "Vinci la battaglia dell'Elba, 1504."
+ },
+ "PREVESA": {
+  "title": "Il galeone in bonaccia",
+  "description": "Salva il galeone alla Prevesa, 1538."
+ },
+ "GERBE": {
+  "title": "Via dalle Gerbe",
+  "description": "Fuggi dalle Gerbe, 1560."
+ },
+ "SOCCORSO": {
+  "title": "Il gran soccorso",
+  "description": "Passa tra le guardie fino a Malta, 1565."
+ },
+ "LEPANTO": {
+  "title": "Lepanto",
+  "description": "Vinci il tuo tratto di linea a Lepanto, 1571."
+ },
+ "USCOCCHI": {
+  "title": "Uscocchi respinti",
+  "description": "Proteggi la nave mercantile dagli Uscocchi, 1615."
+ },
+ "FOCCHIE": {
+  "title": "Vele contro remi",
+  "description": "Vinci alle Focchie, 1649."
+ }
+}

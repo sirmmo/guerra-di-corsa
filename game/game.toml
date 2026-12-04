@@ -113,7 +113,7 @@ maiorca = { units = ["harbour"], market = true }
 [[rank]]
 id = "padrone"
 renown = 0
-ships = 1
+ships = 2
 types = ["tartana", "brazzera", "fusta"]
 
 [[rank]]
@@ -147,7 +147,7 @@ ships = 6
 types = ["tartana", "brazzera", "fusta", "galeotta", "polacca", "galea", "nave", "bertone", "lanterna", "galeone", "galeazza"]
 
 # Starts: a game begins in spring of one of these years, in a port of the patron you choose
-# (or none: a captain without a licence), with one small ship of your own.
+# (or none: a captain without a licence), with one small ship of your own (or two boats).
 [[start]]
 year = 1510
 port = "napoli"
@@ -188,7 +188,7 @@ ship = "fusta"
 year = 1615
 port = "senj"
 patrons = ["uskoks", "venezia", "tuscany", "hospitallers", "algiers", "tunis", "spain"]
-ship = "brazzera"
+ship = ["brazzera", "brazzera"]
 
 [[start]]
 year = 1645

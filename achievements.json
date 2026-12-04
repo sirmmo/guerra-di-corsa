@@ -1,0 +1,170 @@
+{
+  "game": "guerra-di-corsa",
+  "stats": [
+    {
+      "id": "prizes",
+      "name": "Prizes taken"
+    },
+    {
+      "id": "prize_ducats",
+      "name": "Ducats of prizes taken"
+    },
+    {
+      "id": "battles_won",
+      "name": "Battles won"
+    },
+    {
+      "id": "released",
+      "name": "Prisoners released or exchanged"
+    },
+    {
+      "id": "days_at_sea",
+      "name": "Days at sea"
+    },
+    {
+      "id": "best_renown",
+      "name": "Best renown",
+      "kind": "best"
+    }
+  ],
+  "achievements": [
+    {
+      "id": "PRIMA_PREDA",
+      "title": "The first prize",
+      "description": "Take your first prize.",
+      "icon": "icons/achievements/prima-preda.png",
+      "stat": "prizes",
+      "threshold": 1
+    },
+    {
+      "id": "DIECI_PREDE",
+      "title": "Ten prizes",
+      "description": "Take ten prizes, in all your careers.",
+      "icon": "icons/achievements/dieci-prede.png",
+      "stat": "prizes",
+      "threshold": 10
+    },
+    {
+      "id": "PATENTE",
+      "title": "Licensed",
+      "description": "Receive a licence to raid in a harbour.",
+      "icon": "icons/achievements/patente.png"
+    },
+    {
+      "id": "PORTO_FRANCO",
+      "title": "The free port",
+      "description": "Sell a prize at Livorno, a free port.",
+      "icon": "icons/achievements/porto-franco.png"
+    },
+    {
+      "id": "RISCATTO",
+      "title": "Ransomed",
+      "description": "Let a prize's owners ransom ship and goods.",
+      "icon": "icons/achievements/riscatto.png"
+    },
+    {
+      "id": "BANCHI_LIBERI",
+      "title": "The benches freed",
+      "description": "Free the chained rowers of a captured galley.",
+      "icon": "icons/achievements/banchi-liberi.png"
+    },
+    {
+      "id": "LIBERATI",
+      "title": "Set free",
+      "description": "Release or exchange your prisoners.",
+      "icon": "icons/achievements/liberati.png",
+      "stat": "released",
+      "threshold": 1
+    },
+    {
+      "id": "ARREMBAGGIO",
+      "title": "All'arrembaggio",
+      "description": "Take a ship by boarding, giving the orders from the poop.",
+      "icon": "icons/achievements/arrembaggio.png"
+    },
+    {
+      "id": "LANTERNE",
+      "title": "By lantern light",
+      "description": "Signal your fleet with lanterns, at night.",
+      "icon": "icons/achievements/lanterne.png"
+    },
+    {
+      "id": "SCORTA",
+      "title": "Safe passage",
+      "description": "Escort a convoy to safety.",
+      "icon": "icons/achievements/scorta.png"
+    },
+    {
+      "id": "VISITA",
+      "title": "The search",
+      "description": "Find enemy goods aboard a neutral ship.",
+      "icon": "icons/achievements/visita.png"
+    },
+    {
+      "id": "GALEA",
+      "title": "A galley of your own",
+      "description": "Rise to captain of a galley.",
+      "icon": "icons/achievements/galea.png"
+    },
+    {
+      "id": "SQUADRA",
+      "title": "A squadron",
+      "description": "Rise to captain of a squadron.",
+      "icon": "icons/achievements/squadra.png"
+    },
+    {
+      "id": "RISCATTATO",
+      "title": "Redeemed",
+      "description": "Come home from captivity.",
+      "icon": "icons/achievements/riscattato.png"
+    },
+    {
+      "id": "CASO",
+      "title": "History of chance",
+      "description": "Play a career with the history of chance.",
+      "icon": "icons/achievements/caso.png"
+    },
+    {
+      "id": "ELBA",
+      "title": "The Pope's galleys",
+      "description": "Win the battle off Elba, 1504.",
+      "icon": "icons/achievements/elba.png"
+    },
+    {
+      "id": "PREVESA",
+      "title": "The becalmed galleon",
+      "description": "Save the galleon at Preveza, 1538.",
+      "icon": "icons/achievements/prevesa.png"
+    },
+    {
+      "id": "GERBE",
+      "title": "Away from Djerba",
+      "description": "Escape from Djerba, 1560.",
+      "icon": "icons/achievements/gerbe.png"
+    },
+    {
+      "id": "SOCCORSO",
+      "title": "The great relief",
+      "description": "Slip past the guards to Malta, 1565.",
+      "icon": "icons/achievements/soccorso.png"
+    },
+    {
+      "id": "LEPANTO",
+      "title": "Lepanto",
+      "description": "Win your stretch of the line at Lepanto, 1571.",
+      "icon": "icons/achievements/lepanto.png"
+    },
+    {
+      "id": "USCOCCHI",
+      "title": "The Uskoks repelled",
+      "description": "Protect the merchant ship from the Uskoks, 1615.",
+      "icon": "icons/achievements/uscocchi.png"
+    },
+    {
+      "id": "FOCCHIE",
+      "title": "Sails against oars",
+      "description": "Win at Focchies, 1649.",
+      "icon": "icons/achievements/focchie.png"
+    }
+  ]
+}
