@@ -1,0 +1,123 @@
+# The goods the corsairs' age adds to Le Mude's twenty (../mude/goods.toml, copied unchanged): the
+# war goods, in Le Mude's format (the unit and its weight, the depth of its markets in units a
+# season, its price at the ports where the game sets one, ducats a unit on Le Mude's scale of
+# about 1450). The game keeps one scale of money for every price, wage and ship, so the price
+# revolution of the sixteenth century is not modelled (see docs/RULES.md (the market)).
+#
+# `war = true` marks a war good: selling it to the other side was contraband. The papal bull In
+# Coena Domini excommunicated Christians who brought the Saracens and the Turks horses, arms,
+# iron, iron wire, tin, steel and every other metal, instruments of war, timber, hemp and ropes;
+# the Ottomans for their part forbade the export of arms, gunpowder, saltpetre, timber and horses
+# to the infidel (the "forbidden goods", memnu eşya). Le Mude's copper falls under "every other
+# metal" (the bronze of cannon): [war] adds it. Sources in docs/RULES.md (the market). No good is a person.
+
+[war]
+goods = ["timber", "iron", "saltpetre", "arms", "copper"]
+note = "Arms, metals, timber, ropes and the stuff of gunpowder: the In Coena Domini list (from the late Middle Ages, reissued by Pius V in 1568) and the Ottoman forbidden goods."
+
+[[good]]
+id = "timber"
+name_en = "Ship timber"
+name_it = "Legname da galera"
+unit_en = "carro"
+unit_it = "carro"
+kg = 900
+fine = false
+group = "war"
+depth = 400
+note = "Oak for frames and planks, fir and larch for oars and masts: a cartload, about a ton. The Arsenal of Venice drew its oak from Montello and Istria, Genoa from Corsica, Naples from the Sila; Egypt and the Barbary coast had almost none and paid dearly for it. The prices are the game's estimates."
+[good.price]
+senj = 2.0
+fiume = 2.2
+parenzo = 2.5
+bastia = 2.4
+venezia = 4.2
+genova = 4.0
+livorno = 4.0
+napoli = 3.8
+costantinopoli = 4.5
+candia = 5.5
+valletta = 7.5
+algeri = 9.0
+tunisi = 9.0
+tripoli = 10.0
+alessandria = 10.0
+
+[[good]]
+id = "iron"
+name_en = "Bar iron"
+name_it = "Ferro in verghe"
+unit_en = "migliaio"
+unit_it = "migliaio"
+kg = 477
+fine = false
+group = "war"
+depth = 150
+note = "The migliaio grosso, about 477 kg. Iron of Elba smelted in Tuscany, of Styria and Carniola shipped from Trieste and Fiume, of Biscay by sea to Spain's ports. Estimate: some 15-25 ducats a migliaio in Italy, more than twice that where iron was scarce (Malta, Barbary, Egypt)."
+[good.price]
+portoferraio = 14
+trieste = 15
+fiume = 15.5
+livorno = 18
+venezia = 20
+genova = 20
+napoli = 21
+barcellona = 19
+cartagena = 18
+costantinopoli = 26
+valletta = 32
+alessandria = 40
+algeri = 42
+tunisi = 42
+tripoli = 44
+sale = 44
+
+[[good]]
+id = "saltpetre"
+name_en = "Saltpetre"
+name_it = "Salnitro"
+unit_en = "cantaro"
+unit_it = "cantaro"
+kg = 48
+fine = false
+group = "war"
+depth = 120
+note = "The cantaro, about 48 kg: three parts in four of gunpowder. Egypt, Apulia and Morocco had saltpetre works; Elizabethan England bought Moroccan saltpetre. Estimate: 6-8 ducats a cantaro at the works, twice that where a fleet was arming."
+[good.price]
+alessandria = 6.0
+sale = 6.5
+napoli = 7.5
+venezia = 10.0
+genova = 10.5
+livorno = 10.0
+messina = 9.0
+costantinopoli = 9.0
+valletta = 14.0
+algeri = 15.0
+tunisi = 15.0
+tripoli = 15.5
+
+[[good]]
+id = "arms"
+name_en = "Arquebuses and blades"
+name_it = "Archibugi e lame"
+unit_en = "cassa"
+unit_it = "cassa"
+kg = 50
+fine = false
+group = "war"
+depth = 80
+note = "A crate of ten arquebuses with their furniture, or of swords and pike heads. Brescia's arms went out by Venice, Milan's by Genoa, Toledo's by Barcelona and Cartagena. Estimate: about 15 ducats a crate at Venice, twice that in Barbary and Morocco."
+[good.price]
+venezia = 15
+genova = 16
+barcellona = 17
+napoli = 18
+livorno = 17
+valletta = 22
+costantinopoli = 24
+algeri = 32
+tunisi = 32
+tripoli = 33
+sale = 34
+tetuan = 33

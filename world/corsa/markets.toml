@@ -1,0 +1,419 @@
+# The ports' markets, 1500-1650: what each port produces (its goods are cheap there) and what it
+# wants (dear there), and the customs each power's ports charge. src/market.js reads it with
+# Le Mude's goods (../mude/goods.toml) and the corsairs' war goods (goods.toml).
+#
+# A port's normal price for a good is, in this order:
+#   1. its price in the goods tables (Le Mude's, about 1450, and goods.toml), where one is given;
+#   2. if the port produces the good, near the bottom of the good's Mediterranean range (the
+#      cheapest table price plus 12% of the range); if it wants it, near the top (88%);
+#   3. otherwise the mean of the table prices at the three nearest ports that trade it, weighted
+#      by the inverse of the sea-lane distance (plus 200 km), kept within the range.
+# The Mediterranean range leaves out the Atlantic and Channel ports (London, Sluis, Southampton,
+# Antwerp, Lisbon, Cadiz), whose northern prices would stretch it.
+#
+# Which goods a port trades: an emporium (game.toml: units "emporium") with a market trades all
+# of them; another market port its table goods, what it produces and wants, and the staples
+# (wheat, cloth, hides, wine); a port without a market sells only its local produce: what it
+# produces here, and its table goods that are cheap there (in the bottom third of the range).
+#
+# The roles are the game's reading of the general histories (Braudel's Mediterranean, Lane's
+# Venice, Greene's Catholic Pirates and Greek Merchants, Fusaro's Political Economies of Empire,
+# Lo Basso and Panzac on the corsairs), given by port with a short note. They are estimates of
+# what a captain would find, not a statistical series.
+
+staples = ["wheat", "cloth", "hides", "malmsey"]
+
+[port.venezia]
+produces = ["glass", "cloth", "arms"]
+wants = ["cotton", "wheat", "silk", "timber", "saltpetre"]
+note = "Murano glass, Venetian woollens (at their height about 1600), the arms of Brescia; it imported Levant cotton and silk and fed itself on bought grain."
+
+[port.genova]
+produces = ["cloth", "silver", "arms"]
+wants = ["wheat", "silk", "wool"]
+note = "Silk and woollen cloth, Milan's arms; after the 1570s the Spanish silver of the Genoese bankers."
+
+[port.livorno]
+produces = []
+wants = ["wheat", "cloth", "cotton"]
+note = "The Grand Duke's port: an entrepot for every nation, grain from the north and the Levant in the famines of the 1590s, the prizes of Santo Stefano. A free port after the Livornine of 1593."
+
+[port.pisa]
+produces = ["iron"]
+wants = ["wheat"]
+note = "The Medici's iron works on the Tuscan coast smelted Elba's ore."
+
+[port.portoferraio]
+produces = ["iron"]
+wants = []
+note = "Elba's iron mines (Rio), the Medici's after 1548."
+
+[port.napoli]
+produces = ["silk", "saltpetre", "malmsey"]
+wants = ["wheat", "cloth", "timber"]
+note = "A capital of a quarter of a million that ate Apulian and Sicilian grain; Calabrian silk; Apulian saltpetre; the Greco and Lacryma wines (the game's 'malmsey' stands for sweet wine)."
+
+[port.messina]
+produces = ["silk", "wheat"]
+wants = ["cloth"]
+note = "Sicily's silk port and a granary (the caricatori of the east coast)."
+
+[port.palermo]
+produces = ["wheat", "sugar"]
+wants = ["cloth", "timber"]
+note = "Sicilian grain and sugar."
+
+[port.trapani]
+produces = ["wheat"]
+wants = []
+note = "A caricatore of Sicilian grain (and salt and coral)."
+
+[port.siracusa]
+produces = ["wheat"]
+wants = []
+note = "A caricatore of Sicilian grain."
+
+[port.reggio]
+produces = ["silk"]
+wants = []
+note = "Calabrian silk."
+
+[port.otranto]
+produces = ["wheat"]
+wants = []
+note = "Apulian grain and oil."
+
+[port.gaeta]
+produces = []
+wants = []
+
+[port.barcellona]
+produces = ["cloth", "arms"]
+wants = ["wheat", "pepper", "sugar"]
+note = "Catalan cloth; Toledo's blades went out by Barcelona and Cartagena."
+
+[port.valenza]
+produces = ["silk", "wool", "hides"]
+wants = ["wheat"]
+note = "Valencian silk and wool (the game's table has Le Mude's sugar and spices here)."
+
+[port.cartagena]
+produces = ["wool", "iron", "arms"]
+wants = []
+note = "Castilian wool shipped to Italy by the Genoese; Biscay iron and Toledo's blades by sea."
+
+[port.malaga]
+produces = ["malmsey"]
+wants = []
+note = "The sweet wine of Malaga."
+
+[port.maiorca]
+produces = ["wool"]
+wants = ["wheat"]
+note = "Majorcan wool and cloth; the island bought grain."
+
+[port.mahon]
+produces = []
+wants = []
+
+[port.ibiza]
+produces = []
+wants = []
+
+[port.marsiglia]
+produces = ["cloth"]
+wants = ["cotton", "silk", "pepper", "wheat"]
+note = "France's Levant port (the Echelles), its merchants under the capitulations."
+
+[port.toulon]
+produces = []
+wants = []
+
+[port.nizza]
+produces = []
+wants = []
+
+[port.bastia]
+produces = ["timber", "hides"]
+wants = []
+note = "Corsican timber and hides for Genoa."
+
+[port.ajaccio]
+produces = ["timber", "hides"]
+wants = []
+note = "Corsican timber and hides for Genoa."
+
+[port.civitavecchia]
+produces = ["alum"]
+wants = []
+note = "The papal alum of Tolfa (from 1462) went out by Civitavecchia."
+
+[port.ancona]
+produces = ["hides", "wax", "wool"]
+wants = ["cloth"]
+note = "The papal port of the Balkan trade: Ottoman and Jewish merchants, Ragusan ships; hides, wax and wool from the Balkans, cloth to them."
+
+[port.ragusa]
+produces = ["hides", "wax", "wool"]
+wants = ["wheat", "cloth"]
+note = "Balkan hides, wax and wool came down the caravan roads to Ragusa; the city bought grain."
+
+[port.spalato]
+produces = ["hides", "wax", "wool"]
+wants = ["cloth"]
+note = "The scala of Split (from 1592): Bosnian caravans to Venice."
+
+[port.senj]
+produces = ["timber"]
+wants = []
+note = "The Velebit's forests."
+
+[port.fiume]
+produces = ["timber", "iron"]
+wants = []
+note = "Carniolan iron and Croatian timber."
+
+[port.trieste]
+produces = ["iron"]
+wants = []
+note = "Styrian and Carniolan iron."
+
+[port.parenzo]
+produces = ["timber"]
+wants = []
+note = "Istrian oak and firewood for Venice."
+
+[port.zara]
+produces = []
+wants = []
+
+[port.lesina]
+produces = []
+wants = []
+
+[port.cattaro]
+produces = []
+wants = []
+
+[port.corfu]
+produces = []
+wants = []
+
+[port.zante]
+produces = ["malmsey"]
+wants = []
+note = "Wine and currants (the game's 'malmsey' stands for the islands' wine)."
+
+[port.cerigo]
+produces = []
+wants = []
+
+[port.candia]
+produces = ["malmsey", "sugar"]
+wants = ["wheat", "timber"]
+note = "Cretan malmsey; the island bought grain."
+
+[port.canea]
+produces = ["malmsey"]
+wants = []
+note = "Cretan wine."
+
+[port.modone]
+produces = ["malmsey"]
+wants = []
+note = "The Morea's wine."
+
+[port.corone]
+produces = ["malmsey"]
+wants = []
+note = "The Morea's wine and oil."
+
+[port.navarino]
+produces = ["wheat"]
+wants = []
+note = "Morean grain."
+
+[port.patrasso]
+produces = ["silk", "dyes", "wheat"]
+wants = ["cloth"]
+note = "Morean silk, kermes (dye) and grain; currants later."
+
+[port.lepanto]
+produces = []
+wants = []
+
+[port.prevesa]
+produces = []
+wants = []
+
+[port.santa-maura]
+produces = []
+wants = []
+
+[port.valona]
+produces = ["wheat", "hides"]
+wants = []
+note = "Albanian grain and hides."
+
+[port.durazzo]
+produces = ["wheat", "hides", "wax"]
+wants = []
+note = "Albanian grain, hides and wax."
+
+[port.negroponte]
+produces = ["wheat"]
+wants = []
+note = "Euboean grain."
+
+[port.mitilene]
+produces = []
+wants = []
+
+[port.focea]
+produces = ["alum"]
+wants = []
+note = "The alum of Phocaea."
+
+[port.scio]
+produces = ["mastic", "silk"]
+wants = ["cloth", "wheat"]
+note = "Mastic, Chios' monopoly; Genoese until 1566."
+
+[port.smirne]
+produces = ["cotton", "silk"]
+wants = ["cloth"]
+note = "Smyrna grew in the early seventeenth century on western Anatolian cotton and Persian silk."
+
+[port.gallipoli]
+produces = []
+wants = []
+
+[port.costantinopoli]
+produces = ["silk"]
+wants = ["wheat", "cloth", "iron", "timber"]
+note = "The capital ate the grain of the Black Sea and Egypt (whose export was forbidden); the Arsenal of Kasımpaşa built the fleets."
+
+[port.pera]
+produces = []
+wants = []
+
+[port.trebisonda]
+produces = ["silk", "hides"]
+wants = []
+
+[port.caffa]
+produces = ["wheat", "hides", "wax"]
+wants = []
+
+[port.tana]
+produces = ["wheat", "hides", "wax"]
+wants = []
+
+[port.rodi]
+produces = ["sugar"]
+wants = ["wheat"]
+note = "The Knights' sugar plantations, then an Ottoman island."
+
+[port.famagosta]
+produces = ["sugar", "cotton"]
+wants = ["cloth"]
+note = "Cypriot sugar and cotton."
+
+[port.beirut]
+produces = ["cotton", "silk", "pepper", "ginger"]
+wants = ["silver", "cloth", "copper"]
+note = "The port of Damascus and Aleppo: Syrian cotton, Persian silk, the spices of the caravans; it took bullion and cloth."
+
+[port.alessandria]
+produces = ["sugar", "wheat", "saltpetre", "pepper", "dyes"]
+wants = ["timber", "iron", "silver", "cloth", "copper"]
+note = "Egypt's grain and sugar, the spices of the Red Sea, indigo; Egypt had no timber and little iron."
+
+[port.birgu]
+produces = ["cotton"]
+wants = ["wheat", "timber", "iron", "saltpetre", "arms"]
+note = "Malta grew cotton for export and lived on Sicilian grain; the Order bought everything a war fleet needs."
+
+[port.valletta]
+produces = ["cotton"]
+wants = ["wheat", "timber", "iron", "saltpetre", "arms"]
+note = "Malta grew cotton for export and lived on Sicilian grain; the Order bought everything a war fleet needs."
+
+[port.cagliari]
+produces = ["wheat", "hides"]
+wants = ["cloth"]
+note = "Sardinian grain, hides and cheese."
+
+[port.tunisi]
+produces = ["wax", "hides"]
+wants = ["timber", "iron", "arms", "saltpetre", "cloth"]
+note = "Wax and hides for Europe; a corsair base that bought every war good."
+
+[port.biserta]
+produces = []
+wants = []
+
+[port.djerba]
+produces = []
+wants = []
+
+[port.tripoli]
+produces = ["hides"]
+wants = ["timber", "iron", "arms", "saltpetre", "cloth"]
+
+[port.algeri]
+produces = ["hides", "wax"]
+wants = ["timber", "iron", "arms", "saltpetre", "cloth"]
+note = "Algiers sold its prizes' goods, hides and wax, and bought timber, iron and powder for its corsairs."
+
+[port.cherchell]
+produces = []
+wants = []
+
+[port.bona]
+produces = ["wheat", "hides"]
+wants = []
+note = "The grain of the Bône plain, and coral."
+
+[port.bugia]
+produces = ["wax", "timber"]
+wants = []
+note = "Wax, and the Kabylian forests' timber for Algiers' galliots."
+
+[port.orano]
+produces = ["hides", "wax"]
+wants = []
+
+[port.tetuan]
+produces = ["hides", "wax", "sugar"]
+wants = ["arms", "iron", "timber"]
+note = "Moroccan hides, wax and sugar."
+
+[port.sale]
+produces = ["hides", "sugar", "saltpetre"]
+wants = ["arms", "iron", "timber"]
+note = "The Moroccan saltpetre that Elizabethan England bought; Salé's rovers bought arms and ship's stores."
+
+# Customs: what a power's ports take on goods sold there (imports) and, at half the rate, on goods
+# bought there (exports), as a share of their value; `own` the rate for its own licensed captains
+# (subjects pay less: in Ottoman law a Muslim merchant 2.5%, a non-Muslim subject about 4-5%, a
+# foreigner more, the capitulations fixing the friendly nations' rate). A port of a power your
+# patron is a friend of charges 0.8 of the rate; a port of the other faith one and a half times.
+# A free port (Livorno after the Livornine of 1593) charges `free_port_duty` (params.toml)
+# whoever you are. Rates are rounded ad valorem equivalents of complicated tariffs, so they are
+# the game's approximations; their sources are in docs/RULES.md (the market).
+[customs]
+default = { rate = 0.06, own = 0.04 }
+venezia = { rate = 0.07, own = 0.04 }
+spain = { rate = 0.075, own = 0.05 }
+genova = { rate = 0.06, own = 0.04 }
+papacy = { rate = 0.06, own = 0.04 }
+tuscany = { rate = 0.06, own = 0.04 }
+hospitallers = { rate = 0.05, own = 0.03 }
+ottoman = { rate = 0.05, own = 0.025 }
+algiers = { rate = 0.10, own = 0.05 }
+tunis = { rate = 0.10, own = 0.05 }
+tripolitania = { rate = 0.10, own = 0.05 }
+morocco = { rate = 0.10, own = 0.05 }
+france = { rate = 0.06, own = 0.04 }
+ragusa = { rate = 0.05, own = 0.03 }

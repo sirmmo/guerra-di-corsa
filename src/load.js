@@ -11,12 +11,14 @@ import { Rules, compile } from '../vendor/shared/glassbox.js';
 import { compileScript } from './script.js';
 import { parseEffects } from './effects.js';
 import { buildWorld } from './world.js';
+import { buildMarkets } from './market.js';
 
 export const GAME_FILES = ['game/game.toml', 'game/params.toml', 'game/ships.toml', 'game/rules.gbx', 'game/events.cor',
   'game/i18n/it.toml', 'game/i18n/en.toml'];
 export const WORLD_FILES = ['world/mude/ports.geojson', 'world/mude/lanes.geojson', 'world/mude/powers.toml',
   'world/mude/routes.toml', 'world/mude/goods.toml', 'world/mude/timeline.toml',
-  'world/corsa/ports.geojson', 'world/corsa/lanes.geojson', 'world/corsa/powers.toml', 'world/corsa/timeline.toml'];
+  'world/corsa/ports.geojson', 'world/corsa/lanes.geojson', 'world/corsa/powers.toml', 'world/corsa/timeline.toml',
+  'world/corsa/goods.toml', 'world/corsa/markets.toml'];
 /** Only the chart needs these (big): loaded by the page, not by the rules. */
 export const CHART_FILES = ['world/mude/coast.geojson', 'world/mude/rivers.geojson'];
 
@@ -47,7 +49,9 @@ export function buildGame(files, overrides = {}) {
   const P = {};
   for (const [k, v] of Object.entries(params)) P[k] = Number.isFinite(Number(v)) ? Number(v) : v;
 
+  const corsaGoods = toml(files['world/corsa/goods.toml'], 'world/corsa/goods.toml');
   const world = buildWorld({
+    corsaGoods,
     mudePorts: JSON.parse(files['world/mude/ports.geojson']),
     mudeLanes: JSON.parse(files['world/mude/lanes.geojson']),
     mudePowers: toml(files['world/mude/powers.toml'], 'world/mude/powers.toml'),
@@ -105,6 +109,9 @@ export function buildGame(files, overrides = {}) {
   }
 
   const portInfo = world.ports.map((p) => ({ ...(portDefs.default || {}), ...(portDefs[p.id] || {}) }));
+  // The ports' markets: what each trades and its normal prices (src/market.js).
+  const market = buildMarkets(world, portInfo, toml(files['world/corsa/markets.toml'], 'world/corsa/markets.toml'), corsaGoods.war);
+  for (const g of market.war) if (!world.goods[g]) throw new Error(`world/corsa/goods.toml: [war] names an unknown good ${g}`);
 
   const texts = {
     it: flatten(toml(files['game/i18n/it.toml'], 'game/i18n/it.toml')),
@@ -114,7 +121,7 @@ export function buildGame(files, overrides = {}) {
   return {
     id: game.id, name: game.name, version: game.version, language: game.language || 'it', languages: game.languages || ['it'],
     firstYear: game.first_year, lastYear: game.last_year, params: P, game, ships, shipSources, world, names,
-    timeline, gb, events, portInfo, ranks: game.rank, starts: game.start, traffic: game.traffic || [],
+    timeline, gb, events, portInfo, market, ranks: game.rank, starts: game.start, traffic: game.traffic || [],
     scenarios: game.scenario || [], texts,
   };
 }

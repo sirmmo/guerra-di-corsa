@@ -15,6 +15,6 @@ cp -r vendor/three vendor/shared vendor/openachievements "$out/vendor/"
 for f in ports.geojson lanes.geojson coast.geojson rivers.geojson powers.toml routes.toml goods.toml timeline.toml README.md SOURCE.toml; do
   cp "world/mude/$f" "$out/world/mude/"
 done
-cp world/corsa/ports.geojson world/corsa/lanes.geojson world/corsa/powers.toml world/corsa/timeline.toml "$out/world/corsa/"
+cp world/corsa/ports.geojson world/corsa/lanes.geojson world/corsa/powers.toml world/corsa/timeline.toml world/corsa/goods.toml world/corsa/markets.toml "$out/world/corsa/"
 # the bot and the simulator's helpers are not needed in a browser build
 rm -f "$out/src/bot.js"

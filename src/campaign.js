@@ -10,7 +10,9 @@
 // { t: 'escort' }, { t: 'pass' }; in port: { t: 'provision', days }, { t: 'hire', sailors, soldiers, rowers },
 // { t: 'repair' }, { t: 'buy', type }, { t: 'sell-ship', id }, { t: 'sell-prize', id },
 // { t: 'ransom-prize', id }, { t: 'keep-prize', id }, { t: 'release' }, { t: 'patente', power },
-// { t: 'resign' }, { t: 'pay' }; { t: 'decide', option }; { t: 'retire' }.
+// { t: 'resign' }, { t: 'pay' }; { t: 'decide', option }; { t: 'retire' }; the market (src/market.js):
+// { t: 'buy-goods', good, q }, { t: 'sell-goods', good, q, lot }, { t: 'unload', id } (a prize's cargo
+// into the hold).
 import { seedFrom, rand, randInt, weighted } from '../vendor/shared/rng.js';
 import { fingerprint as fp } from '../vendor/shared/fingerprint.js';
 import { newState as gbNew, addUnit, step as gbStep } from '../vendor/shared/glassbox.js';
@@ -18,6 +20,7 @@ import { relation, isEnemy, shortestPath, legOf } from './world.js';
 import { compare } from './effects.js';
 import { runBattle } from './battle.js';
 import { dateOfDay } from './load.js';
+import * as M from './market.js';
 
 export const fingerprint = fp;
 const YEAR = 365;
@@ -73,12 +76,16 @@ export function newGame(G, opts) {
   }
   st.me.food = men(st) * 20;
   st.me.water = waterCap(G, st);
+  // the law a captain without a licence sails under: the faith of the shore he starts from
+  st.me.faith = G.world.powers[st.owners[start.port]]?.faith || 'christian';
+  M.ensureMarket(G, st);
   // the patron's home port, if the start's port is not one of its
   if (patron) {
     const home = G.world.powers[patron].home.map((h) => G.world.portIdx[h]).filter((i) => i !== undefined && st.owners[G.world.ports[i].id] === patron && portExists(G, st, i));
     if (st.owners[start.port] !== patron && home.length) st.me.at = home[0];
   }
   note(st, 'start', { port: G.world.ports[st.me.at].id, patron });
+  M.remember(G, st, st.me.at);
   runHooks(G, st, 'start');
   return st;
 }
@@ -172,14 +179,14 @@ export function seaOf(G, st) {
   return legOf(G.world, v.path[v.leg], v.path[v.leg + 1]).sea;
 }
 
-function note(st, k, args = {}) {
+export function note(st, k, args = {}) {
   st.log.push({ y: st.year, d: st.day, k, ...args });
   if (st.log.length > 300) st.log.splice(0, st.log.length - 300);
 }
 
 // ------------------------------------------------------------------------------- effects
 
-function addRep(G, st, power, x) {
+export function addRep(G, st, power, x) {
   if (!power || st.me.rep[power] === undefined) return;
   st.me.rep[power] = clampRep(st.me.rep[power] + x);
 }
@@ -344,7 +351,9 @@ function newDay(G, st) {
   }
   // the month: wages to the free rowers, restlessness without prizes
   if (today(st).day === 1) {
-    const wages = Math.round(me.fleet.reduce((w, s) => w + s.rowers * P.wage_rower, 0));
+    // on a merchant voyage (goods of your own in the hold) the sailors sail for wages, not shares
+    const merchant = me.hold && M.hasBoughtGoods(st);
+    const wages = Math.round(me.fleet.reduce((w, s) => w + s.rowers * P.wage_rower + (merchant ? s.sailors * P.wage_sailor : 0), 0));
     if (me.ducats >= wages) me.ducats -= wages;
     else { me.wagesOwed += wages - Math.max(0, me.ducats); me.ducats = Math.min(me.ducats, 0) < 0 ? me.ducats : 0; me.morale = Math.max(0, me.morale - P.morale_unpaid); note(st, 'unpaid', { owed: me.wagesOwed }); }
     if (st.days - me.lastPrize > 30 && me.at === null) me.morale = Math.max(0, me.morale - P.morale_idle);
@@ -363,6 +372,7 @@ function newDay(G, st) {
       // a ship broken by the storm founders
       const lost = me.fleet.filter((s) => s.hull <= 2 && me.fleet.length > 1);
       for (const s of lost) { me.fleet.splice(me.fleet.indexOf(s), 1); note(st, 'foundered', { type: s.type }); }
+      if (lost.length && me.hold?.length) { const n = M.fitHold(G, st); if (n) note(st, 'cargo-lost', { n }); }
     }
   }
   fireTimeline(G, st);
@@ -386,11 +396,14 @@ function sail(G, st, to) {
 
 function fleetKmDay(G, st) {
   let km = Infinity;
-  for (const s of st.me.fleet) {
+  // a laden galley rows slower (a galley's hold is small, and every ton is felt at the oars)
+  const loads = st.me.hold?.length ? M.shipLoads(G, st) : null;
+  st.me.fleet.forEach((s, k) => {
     const d = G.ships[s.type];
-    const base = d.class === 'galley' ? G.params.km_galley * (d.oar_cruise / 3.6) : G.params.km_ship * (d.sail_max / 7);
+    let base = d.class === 'galley' ? G.params.km_galley * (d.oar_cruise / 3.6) : G.params.km_ship * (d.sail_max / 7);
+    if (loads && d.class === 'galley') base *= 1 - G.params.galley_laden * loads[k];
     km = Math.min(km, base * (0.5 + 0.5 * Math.min(1, s.hull / d.hull)));
-  }
+  });
   return km * (0.75 + 0.5 * rand(st));
 }
 
@@ -424,7 +437,7 @@ function arrive(G, st, port) {
   if (!portOpen(G, st, port)) {
     // turned away at the mole: back to the nearest open harbour
     note(st, 'turned-away', { port: G.world.ports[port].id });
-  }
+  } else M.remember(G, st, port);
   // desertion in harbour when morale is low
   if (me.morale < G.params.morale_desert) {
     const share = 0.08 + 0.12 * rand(st);
@@ -503,10 +516,12 @@ function encounterRoll(G, st) {
   e.seaState = Math.max(0, Math.min(4, Math.round(e.wind.force * 0.6 + rand(st) - 0.5)));
   if (rand(st) < 0.08) e.hour = 21 + randInt(st, 6) % 24;
   if (e.hour >= 24) e.hour -= 24;
+  // a patrol, or the Knights, stop a ship carrying war goods to the other side (no draw otherwise)
+  if (me.hold?.length && M.searchApplies(G, st, e)) e.search = true;
   return e;
 }
 
-function powerExists(G, st, power) {
+export function powerExists(G, st, power) {
   const p = G.world.powers[power];
   if (!p) return false;
   // a power exists while it holds a port (the Mamluks until 1517, the Hafsids until 1574...)
@@ -598,6 +613,7 @@ function fight(G, st, orders, auto) {
   });
   const flagLost = res.ships[0].status === 'captured' || res.ships[0].status === 'sunk';
   me.fleet = keep;
+  if (me.hold?.length && keep.length) { const n = M.fitHold(G, st); if (n) note(st, 'cargo-lost', { n }); }
   const moraleAfter = res.ships.filter((x) => x.side === 0 && (x.status === 'ok' || x.status === 'fled')).map((x) => x.morale);
   if (moraleAfter.length) me.morale = Math.round(moraleAfter.reduce((a, b) => a + b, 0) / moraleAfter.length);
   // their ships: prizes and prisoners
@@ -680,6 +696,7 @@ function captivity(G, st) {
   me.prizes = [];
   me.prisoners = {};
   me.voyage = null;
+  if (me.hold) me.hold = [];
   me.ducats = Math.round(me.ducats * 0.5);
   me.wagesOwed = 0;
   // the months of captivity pass (the world goes on); you come home to your patron's harbour
@@ -727,6 +744,8 @@ function evade(G, st) {
   const p = Math.max(0.1, Math.min(0.92, 0.55 + (ours - theirs) * 0.18 - (e.hostile ? 0.1 : 0)));
   if (!e.hostile || rand(st) < p) {
     note(st, 'evaded', { enc: e.id });
+    // running from a search is as good as a confession
+    if (e.search) addRep(G, st, e.power, -2);
     st.encounter = null;
     return true;
   }
@@ -824,8 +843,11 @@ function releasePrisoners(G, st, how) {
   if (total) note(st, how === 'exchange' ? 'exchanged' : 'released', { n: total });
 }
 
-/** What a prize fetches here, and the court's and the port's cut. */
-export function prizeSale(G, st, prize, i = st.me.at) {
+/**
+ * Whether a prize (or a prize's goods: { power, law }) may be sold here, the court's or the
+ * port's cut, and the discount a fence's market makes.
+ */
+export function courtFor(G, st, prize, i = st.me.at) {
   const P = G.params;
   const portId = G.world.ports[i].id;
   const owner = st.owners[portId];
@@ -839,6 +861,14 @@ export function prizeSale(G, st, prize, i = st.me.at) {
   else if (patron && rel(G, st, patron, owner) === 'friend' && prize.law === 'lawful') { ok = true; cut = 0.15; }
   if (!ok && G.portInfo[i].units?.includes('corsair-base') && owner !== prize.power && rel(G, st, owner, prize.power) !== 'friend') { ok = true; cut = 0.1; disc = 0.7; }
   if (owner === prize.power) ok = false;
+  return { ok, cut, disc };
+}
+
+/** What a prize fetches here, and the court's and the port's cut. */
+export function prizeSale(G, st, prize, i = st.me.at) {
+  const P = G.params;
+  const portId = G.world.ports[i].id;
+  const { ok, cut, disc } = courtFor(G, st, prize, i);
   let cargo = 0;
   for (const [g, tons] of Object.entries(prize.cargo || {})) cargo += tons * goodPerTon(G, st, g, G.portInfo[i].market ? portId : null);
   const d = prize.type ? G.ships[prize.type] : null;
@@ -847,7 +877,7 @@ export function prizeSale(G, st, prize, i = st.me.at) {
   return { ok, gross, cut, net: Math.round(gross * (1 - cut)) };
 }
 
-function share(G, st, net) {
+export function share(G, st, net) {
   const P = G.params;
   const me = st.me;
   const crew = me.fleet.reduce((n, s) => n + s.sailors + s.soldiers, 0);
@@ -901,10 +931,12 @@ function keepPrize(G, st, id) {
   if (!prize.type) throw new Error('only ships are kept');
   const rank = G.ranks[rankOf(G, st)];
   if (me.fleet.length >= rank.ships) throw new Error('your rank allows no more ships');
-  me.prizes.splice(k, 1);
   const s = addShip(G, st, prize.type, 1);
   s.hull = Math.max(1, prize.hull);
   s.sailors = prize.crew || 0;
+  // her cargo comes with her into the fleet's hold, as far as it fits
+  if (me.hold && Object.keys(prize.cargo || {}).length) M.unloadPrize(G, st, prize.id, true);
+  me.prizes.splice(me.prizes.indexOf(prize), 1);
   note(st, 'kept', { type: prize.type });
 }
 
@@ -980,6 +1012,7 @@ function sellShip(G, st, id) {
   if (k < 0) throw new Error('no such ship');
   const s = me.fleet[k];
   const d = G.ships[s.type];
+  if (me.hold?.length && M.holdTons(G, st) > M.holdCap(G, st) - (d.cargo || 0) + 1e-9) throw new Error('sell the cargo first: it would not fit');
   const v = Math.round(d.price * G.params.used_ship * (s.hull / d.hull));
   me.fleet.splice(k, 1);
   me.ducats += v;
@@ -1013,6 +1046,7 @@ function resign(G, st) {
 
 export function apply(G, st, cmd) {
   if (st.over && cmd.t !== 'noop') throw new Error('the game is over');
+  M.ensureMarket(G, st);
   const me = st.me;
   const t = cmd.t;
   if (st.decision && t !== 'decide') throw new Error('a decision waits');
@@ -1055,6 +1089,8 @@ export function apply(G, st, cmd) {
     case 'pass': {
       if (!st.encounter) throw new Error('nothing in sight');
       if (st.encounter.hostile) throw new Error('they are coming for you: fight or run');
+      // a patrol that signals for a search: heaving to means being searched
+      if (st.encounter.search) M.search(G, st, st.encounter, rand);
       st.encounter = null;
       break;
     }
@@ -1075,6 +1111,9 @@ export function apply(G, st, cmd) {
     case 'buy': buy(G, st, cmd.type); break;
     case 'sell-ship': sellShip(G, st, cmd.id); break;
     case 'sell-prize': sellPrize(G, st, cmd.id); break;
+    case 'buy-goods': M.buyGoods(G, st, cmd.good, cmd.q); break;
+    case 'sell-goods': M.sellGoods(G, st, cmd.good, cmd.q, cmd.lot ?? null); break;
+    case 'unload': needPort(st); M.unloadPrize(G, st, cmd.id); break;
     case 'ransom-prize': ransomPrize(G, st, cmd.id); break;
     case 'keep-prize': keepPrize(G, st, cmd.id); break;
     case 'release': releasePrisoners(G, st, 'release'); break;
@@ -1122,7 +1161,8 @@ export function replay(G, opts, log) {
 /** The final standing: wealth, renown and good name. */
 export function score(G, st) {
   const me = st.me;
-  const fleetV = me.fleet.reduce((v, s) => v + G.ships[s.type].price * 0.5, 0);
+  const fleetV = me.fleet.reduce((v, s) => v + G.ships[s.type].price * 0.5, 0)
+    + (me.hold || []).reduce((v, l) => v + (l.cost || 0) * 0.9, 0);
   const repSum = Object.values(me.rep).reduce((a, b) => a + Math.max(0, b), 0);
   return Math.round(me.ducats + fleetV + me.renown * 40 + repSum * 10);
 }

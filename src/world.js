@@ -1,5 +1,5 @@
 // The world: Le Mude's ports and lanes with the corsairs' age's additions, as one graph; the
-// seas (Le Mude's regions); the goods and their value a ton; the powers, who held which port in
+// seas (Le Mude's regions); the goods (Le Mude's and the war goods) and their value a ton; the powers, who held which port in
 // 1509 (Le Mude's owners of 1400 moved on by Le Mude's own timeline, then renamed by [merge]),
 // and who is whose enemy in a given year.
 import { cos, PI } from './dmath.js';
@@ -52,11 +52,17 @@ export function buildWorld(src) {
   }
 
   // Goods: Le Mude's, with a value a ton (the mean of its prices, ducats a unit, by its unit's weight).
+  // The corsairs' age adds its war goods (world/corsa/goods.toml) in the same format.
   const goods = {};
-  for (const g of src.mudeGoods.good || []) {
-    const prices = Object.values(g.price || {});
-    const mean = prices.length ? prices.reduce((s, x) => s + x, 0) / prices.length : 0;
-    goods[g.id] = { id: g.id, name_en: g.name_en, name_it: g.name_it, group: g.group, kg: g.kg, perTon: (mean * 1000) / g.kg, price: g.price || {} };
+  for (const [file, mude] of [[src.mudeGoods, true], [src.corsaGoods || {}, false]]) {
+    for (const g of file.good || []) {
+      const prices = Object.values(g.price || {});
+      const mean = prices.length ? prices.reduce((s, x) => s + x, 0) / prices.length : 0;
+      goods[g.id] = {
+        id: g.id, name_en: g.name_en, name_it: g.name_it, group: g.group, kg: g.kg, perTon: (mean * 1000) / g.kg, price: g.price || {},
+        unit_en: g.unit_en, unit_it: g.unit_it, depth: g.depth || 100, fine: !!g.fine, note: g.note || '', mude,
+      };
+    }
   }
 
   // Powers.

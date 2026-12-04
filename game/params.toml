@@ -55,3 +55,15 @@ board_rate = 0.012        # Lanchester's constant for a boarding (men a second p
 strike_ratio = 0.35       # a merchant strikes its colours when its strength falls below this share of the attacker's
 signal_flag = 5           # seconds for a flag signal to be seen and answered, plus distance
 signal_gun = 3
+
+# The goods market (src/market.js, docs/RULES.md), in the manner of Le Mude's (its game.toml).
+market_spread = 0.04      # between the price one buys at and the price one sells at (Le Mude's)
+market_impact = 0.3       # buying or selling a market's depth moves its price by this share (Le Mude's)
+market_recover = 0.015    # a day, the share of your own trade's mark on a price that fades (half in about 45 days)
+market_wander = 0.10      # how far prices wander about their normal level
+market_war = 1.3          # war goods in the ports of a power at war (wheat: half as much more)
+galley_laden = 0.2        # a galley with a full hold rows this much slower
+renown_trade = 0.001      # renown a ducat of profit from trade (a prize's ducat gives four times as much)
+rep_market = -10          # below this a power's merchants will not deal with you
+rep_contraband = 6        # war goods sold to the other side, or found in a search: your patron's opinion
+search_find = 0.7         # the chance a search finds war goods in the hold (more if you are suspected)
