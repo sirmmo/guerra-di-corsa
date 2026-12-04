@@ -145,7 +145,7 @@ test('customs: each power\'s rate, less for its own captains, little at Livorno 
   const ven = inPort('venezia', { patron: 'venezia' });
   const gen = inPort('venezia', { patron: 'genova' });
   assert.ok(M.customsRate(G, ven, at('venezia')) < M.customsRate(G, gen, at('venezia')));
-  // the other faith pays more; a bad name more still
+  // the Sultan's own captains pay less than the capitulations' foreigners; a bad name more still
   const ott = inPort('costantinopoli', { patron: 'venezia', year: 1600 });
   const ottOwn = inPort('costantinopoli', { patron: 'ottoman', year: 1600 });
   assert.ok(M.customsRate(G, ottOwn, at('costantinopoli')) < M.customsRate(G, ott, at('costantinopoli')));

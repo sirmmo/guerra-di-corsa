@@ -194,7 +194,6 @@ export function customsRate(G, st, i, owner = st.owners[G.world.ports[i].id], fr
     rate = c.rate;
     const r = me.patron ? relation(G.world, me.patron, owner, st.year, st.wars) : 'peace';
     if (r === 'friend') rate *= 0.8;
-    if ((G.world.powers[owner]?.faith || 'christian') !== sideFaith(G, st)) rate *= 1.5;
   }
   const rep = me.rep[owner] ?? 0;
   if (rep < 0) rate += -rep / 500;

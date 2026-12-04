@@ -395,25 +395,36 @@ wants = ["arms", "iron", "timber"]
 note = "The Moroccan saltpetre that Elizabethan England bought; Salé's rovers bought arms and ship's stores."
 
 # Customs: what a power's ports take on goods sold there (imports) and, at half the rate, on goods
-# bought there (exports), as a share of their value; `own` the rate for its own licensed captains
-# (subjects pay less: in Ottoman law a Muslim merchant 2.5%, a non-Muslim subject about 4-5%, a
-# foreigner more, the capitulations fixing the friendly nations' rate). A port of a power your
-# patron is a friend of charges 0.8 of the rate; a port of the other faith one and a half times.
-# A free port (Livorno after the Livornine of 1593) charges `free_port_duty` (params.toml)
-# whoever you are. Rates are rounded ad valorem equivalents of complicated tariffs, so they are
-# the game's approximations; their sources are in docs/RULES.md (the market).
+# bought there (exports), as a share of their value: so Seville's almojarifazgo, 5% on imports and
+# 2.5% on exports from 1543. `own` is the rate for the power's own licensed captains. A port of a
+# power your patron is a friend of charges 0.8 of the rate; a bad name with the port's lord adds
+# a point for every five of ill will. A free port (Livorno after the Livornine of 1593, which let
+# goods lie a year in its warehouses free of duties) charges `free_port_duty` (params.toml)
+# whoever you are. Brokers and porters take `market_brokerage` more everywhere. The rates are
+# rounded ad valorem equivalents of complicated tariffs, the game's approximations where no
+# figure was found; docs/RULES.md (the market) gives the sources:
+#   Ottoman: under Selim I, Muslims 2%, non-Muslim subjects 4%, foreigners 5% (Bilgin and Caglar,
+#     via Wikipedia's Economic history of the Ottoman Empire); the capitulations kept the friendly
+#     nations at 5% (the French from 1569), the English got 3% in 1600-01 (Calendar of State
+#     Papers, Venice, vol. 9), the Dutch 3% in 1612 (Bulut 2020). The game: 5%, 2% for its own.
+#   Regencies: 5% on European imports and 2.5% on exports at Algiers in the late seventeenth
+#     century (French consular archives), 12% before 1700 by a nineteenth-century account (Rozet,
+#     unverified). The game: 8%, 5% for their own corsairs.
+#   Spain: the almojarifazgo, 5% on imports (Fisher, Encyclopedia of Latin American History).
+#   Venice, Genoa, the Pope, Tuscany before 1593, the Order, France, Ragusa: no verified figure;
+#     the game's 5-6%.
 [customs]
-default = { rate = 0.06, own = 0.04 }
-venezia = { rate = 0.07, own = 0.04 }
-spain = { rate = 0.075, own = 0.05 }
-genova = { rate = 0.06, own = 0.04 }
-papacy = { rate = 0.06, own = 0.04 }
-tuscany = { rate = 0.06, own = 0.04 }
-hospitallers = { rate = 0.05, own = 0.03 }
-ottoman = { rate = 0.05, own = 0.025 }
-algiers = { rate = 0.10, own = 0.05 }
-tunis = { rate = 0.10, own = 0.05 }
-tripolitania = { rate = 0.10, own = 0.05 }
-morocco = { rate = 0.10, own = 0.05 }
-france = { rate = 0.06, own = 0.04 }
-ragusa = { rate = 0.05, own = 0.03 }
+default = { rate = 0.06, own = 0.045 }
+venezia = { rate = 0.06, own = 0.045 }
+spain = { rate = 0.05, own = 0.04 }
+genova = { rate = 0.06, own = 0.045 }
+papacy = { rate = 0.06, own = 0.045 }
+tuscany = { rate = 0.06, own = 0.045 }
+hospitallers = { rate = 0.05, own = 0.035 }
+ottoman = { rate = 0.05, own = 0.02 }
+algiers = { rate = 0.08, own = 0.05 }
+tunis = { rate = 0.08, own = 0.05 }
+tripolitania = { rate = 0.08, own = 0.05 }
+morocco = { rate = 0.08, own = 0.05 }
+france = { rate = 0.06, own = 0.045 }
+ragusa = { rate = 0.05, own = 0.04 }
