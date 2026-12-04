@@ -26,11 +26,16 @@ biscuit and water.
   cut the grapples). A **tactical view** above the fleet, and **Le Mude's portolan chart** for
   sailing between harbours. **Harbours** have their own scenes: the mole and its lighthouse, the
   arsenal's sheds, the market, the town with its bell tower or minaret.
-* **Ships built in code**, no models: *galea sottile*, the flagship *lanterna* with its three
-  lanterns, *galeotta*, *fusta*, the Uskoks' boats, the *galeazza*, *galeone*, *nave*, *bertone*,
-  *polacca*, *tartana*; oars, lateen and square sails, lanterns, banners and the powers' **flags
-  drawn in code** (the Lion of St Mark, the cross of St John, Santo Stefano's cross, the Ottoman
-  crescents, the Cross of Burgundy, Ragusa's LIBERTAS...).
+* **Ships built in code**, dressed with Kenney's CC0 models: *galea sottile*, the flagship
+  *lanterna* with its three lanterns, *galeotta*, *fusta*, the Uskoks' boats, the *galeazza*,
+  *galeone*, *nave*, *bertone*, *polacca*, *tartana*; oars, lateen and square sails, lanterns,
+  banners and the powers' **flags drawn in code** (the Lion of St Mark, the cross of St John, Santo
+  Stefano's cross, the Ottoman crescents, the Cross of Burgundy, Ragusa's LIBERTAS...). The
+  galleys' hulls are lofted in code; their crews are Kenney's Mini Characters made over for the
+  period (hired rowers in linen and caps, soldiers in morions or turbans, officers, the comito),
+  their bow guns his cannon in bronze; the roundships sail on his ship hulls, recoloured, stretched
+  to their real proportions and rigged by the game. The harbours are built from his castle, town,
+  pirate and nature kits.
 * **The wind matters**: in a calm the galley takes any roundship; in a breeze the roundship runs
   away; a rough sea robs the oars. Day and night, fog and winter gales.
 * **History**: 56 dated events 1504–1649 with their sources (the Barbarossa brothers, Rhodes,
@@ -54,8 +59,10 @@ biscuit and water.
   world, the campaign (deterministic from a seed and a log of commands, with fingerprints), the
   battle (fixed 0.2 s steps, its own seeded generator and deterministic arithmetic, replayed from
   its orders), the bot.
-* `js/`: the page: three.js (vendored, no CDN), the sea and sky, the ship builder, the views, the
-  chart (Le Mude's, copied), the harbours, sound made with WebAudio.
+* `js/`: the page: three.js (vendored, no CDN), the sea and sky, the ship builder, the people,
+  the views, the chart (Le Mude's, copied), the harbours, sound made with WebAudio; `js/kit.js`
+  loads Kenney's models (`models/kenney/`) with three.js's GLTFLoader and bakes, recolours and
+  merges them. Drawing only: nothing in `src/` depends on them.
 * `vendor/shared/`: GlassBox, the TOML reader, parameters, the generator and the fingerprint,
   copied from OpenRogue (`tools/vendor-shared.sh`); `vendor/three/`, `vendor/openachievements/`.
 * `docs/`: [the rules](docs/RULES.md), [the history](docs/HISTORY.md), [the ships and
@@ -100,7 +107,8 @@ where merchant players and corsair players meet can map Le Mude's convoys onto t
   Actions › Wavedash (secret `WAVEDASH_TOKEN`). Publishing a build is a separate step.
 * **itch.io**: `sh tools/itch.sh` (dry run without butler), Actions › Itch (secret
   `BUTLER_API_KEY`), page `sirmmo/guerra-di-corsa`, kind HTML.
-* Builds have no service worker; about 90 files and 3 MB.
+* Builds have no service worker; about 150 files and 4.5 MB (Kenney's models: 56 files and
+  1.4 MB, `models/kenney/`, copied by `sh tools/kenney.sh` from the unpacked packs).
 * Store art and text: `store/` (see `store/README.md`).
 
 ## Credits and licence
@@ -112,8 +120,12 @@ A game by Marco Montanari. Code and data of this repository: **GPL-3.0-or-later*
   domain), Wikidata (CC0), Pleiades (CC BY 3.0).
 * The new ports: Wikidata (CC0); coasts and lanes: Natural Earth (public domain).
 * three.js (MIT), openachievements (MIT), IM Fell English fonts (SIL OFL 1.1).
-* Ships, flags, harbours, icons and sounds are drawn or synthesised in code for this game.
-  Kenney's pirate kit and watercraft pack were considered for props and not needed.
+* 3D models by **Kenney** (www.kenney.nl), **CC0**: Pirate Kit, Mini Characters, Castle Kit,
+  Fantasy Town Kit, Nature Kit, Survival Kit (`models/kenney/README.md`); adapted in
+  `js/kit.js`, `js/people.js`, `js/ships3d.js` and `js/port3d.js`. Without his skull flags: the
+  flags are the powers', drawn in code.
+* The galleys' hulls, rigs, sails, flags, icons and sounds are drawn or synthesised in code for
+  this game.
 * Sources for the history and the ships: [docs/SOURCES.md](docs/SOURCES.md).
 * Inspired by the genre of open-sea corsair games; its systems (licences and lawful prey, prize
   courts and shares, reputations, rowers' wages, signals with delays) are its own.

@@ -1,7 +1,11 @@
 # The ships and the flags
 
-Every ship in Guerra di Corsa is built in code (`js/ships3d.js`) from its numbers in
-`game/ships.toml`: there are no model files. This page says where the numbers come from. They
+Every ship in Guerra di Corsa is built (`js/ships3d.js`) from its numbers in `game/ships.toml`.
+The galleys are lofted in code; the roundships (*nave*, *galeone*, *bertone*, *polacca*) sail on
+Kenney's CC0 ship hulls (`models/kenney/`), recoloured (the bottom tallowed, the wale in the
+power's colour), stretched to the length, beam and freeboard below and rigged by the game; the
+*tartana* keeps its hull in code (his small ship's castle is too high for a coaster). Crews,
+bow guns, casks and crates are his models made over for the period (see the end of this page). This page says where the numbers come from. They
 are rough: the game needs proportions and orders of magnitude, not a naval architect's plans.
 Speeds and fighting numbers are the game's, tuned in [BALANCE.md](BALANCE.md).
 
@@ -74,3 +78,21 @@ night and fog. This follows the practice the sources describe: Giacomo Dolfin's 
 (pennants and lights), Don John's *Ordenanzas* at Lepanto (squadrons told apart by pennants, a gun
 to open the battle) [FD], and the French system of the late 17th century (flags by day; guns,
 rockets and lanterns by night) [PG]. The particular signals are the game's.
+
+## Kenney's models, and how they are made over
+
+* **Crews** (`js/people.js`): Kenney's Mini Characters with smaller heads and longer bodies, posed
+  from their own clips (seated at the oar with the arms reaching for the loom, standing with a
+  pike or a sword), dressed by part: the rowers, hired men (docs/ETHICS.md), in linen shirts and
+  wool caps of several colours, no chains; Christian soldiers in morions and breastplates with
+  half-pikes; Muslim soldiers and officers in turbans and kaftans with swords; Uskoks in red caps
+  and brown coats; officers in dark coats and flat caps; the comito walking the corsia. Each crew
+  is one instanced mesh; further than a few tens of metres they become blocks of the same
+  colours.
+* **Bow guns**: Kenney's cannon, its barrel bronze and its carriage a dark sled, sized to each
+  gun (the corsia gun 3.4 m, sakers 2.6 m, falconets 1.6 m).
+* **Roundship hulls**: his ship hulls without his masts, sails and flags (and never his skull
+  flags), coloured by place, stretched to the type's proportions (his are a toy's, about 2.5 to 1);
+  their decks and widths, sampled, place the game's masts, gunports, crew and the poop.
+* **Harbours** (`js/port3d.js`): his castle, town, pirate and nature kits, recoloured for each
+  culture and merged into one mesh.
