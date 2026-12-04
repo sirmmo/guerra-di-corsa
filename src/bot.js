@@ -19,7 +19,7 @@ const HOLDS = ['tartana', 'polacca', 'nave', 'bertone', 'galeone'];
 // a merchant captain who sails roundships, never attacks a merchant and lives on his margins;
 // { trade: 'mixed' } the trader-privateer: a raider who lands his prizes' cargoes where they fetch
 // most and fills his empty hold with goods for the port he cruises to. Neither carries war goods
-// to the other side (`smuggler: true` would).
+// to the other side (`smuggler: true` would); `noBuy: true` keeps a mixed captain from buying goods.
 
 /** The bot's next command for a state, or null when the game is over. */
 export function botCommand(G, real, style = {}) {
@@ -221,13 +221,26 @@ function tradeInPort(G, st, style) {
   const owner = C.ownerOf(G, st, i);
   if ((me.rep[owner] ?? 0) < G.params.rep_market) return null;
   // land the prizes' cargoes, to sell them where they fetch most (the hull is sold where it is)
+  // (only when the court will not buy the prize here, or this market pays clearly more for her goods)
   if (style.trade === 'mixed') {
+    const d = { j: i, ctx: M.portCtx(G, st, i) };
     for (const p of me.prizes) {
-      if (!p.goods && Object.keys(p.cargo || {}).length && M.holdFree(G, st) >= 1) {
-        const left = M.holdFree(G, st);
-        const fits = Object.entries(p.cargo).some(([k, t]) => { const g = M.representative(G, k); return g && t > 0 && (G.world.goods[g].kg / 1000) <= left; });
-        if (fits) return { t: 'unload', id: p.id };
+      if (p.goods || !Object.keys(p.cargo || {}).length || M.holdFree(G, st) < 1) continue;
+      const left = M.holdFree(G, st);
+      const fits = Object.entries(p.cargo).some(([k, t]) => { const g = M.representative(G, k); return g && t > 0 && (G.world.goods[g].kg / 1000) <= left; });
+      if (!fits) continue;
+      const court = C.prizeSale(G, st, p);
+      if (!court.ok) return { t: 'unload', id: p.id };
+      let market = 0; let atCourt = 0;
+      const terms = M.lotTerms(G, st, { prize: true, power: p.power, law: p.law }, i);
+      for (const [k, tons] of Object.entries(p.cargo)) {
+        const g = M.representative(G, k);
+        const q = Math.floor((tons * 1000) / G.world.goods[g].kg);
+        const u = G.market.ports[i].base[g] !== undefined ? estSell(G, st, d, g, q) : null;
+        if (u !== null) market += u * q * (1 - terms.cut);
+        atCourt += tons * C.goodPerTon(G, st, k, G.portInfo[i].market ? G.world.ports[i].id : null) * (1 - court.cut);
       }
+      if (terms.ok && market > atCourt * 1.1) return { t: 'unload', id: p.id };
     }
   }
   // sell: here, if no other port within reach is clearly better
@@ -251,7 +264,7 @@ function tradeInPort(G, st, style) {
   const m = C.today(st).month;
   if ((m >= 11 || m <= 2) && style.winter !== false && me.fleet.some((s) => G.ships[s.type].class === 'galley')) return null;
   // the trader-privateer buys only for the port he cruises to
-  const plan = bestTrade(G, st, style.trade === 'mixed' ? { ...style, only: mixedTarget(G, st) ?? -1 } : style);
+  const plan = style.noBuy ? null : bestTrade(G, st, style.trade === 'mixed' ? { ...style, only: mixedTarget(G, st) ?? -1 } : style);
   if (plan) {
     const dest = me.hold.length ? bestMarketForHold(G, st, style) : null;
     if (!dest || dest.j === plan.dest) return { t: 'buy-goods', good: plan.g, q: plan.q };
