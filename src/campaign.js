@@ -750,7 +750,9 @@ function hail(G, st) {
   st.encounter = null;
   const enemyGoods = me.patron && rand(st) < (e.law === 'contested' ? 0.5 : 0.25);
   if (enemyGoods && e.value > 0) {
-    const value = Math.round(e.value * (0.15 + 0.25 * rand(st)));
+    // only the goods of your enemies' merchants aboard: a small part of the cargo
+    const value = Math.round(e.value * (0.05 + 0.1 * rand(st)));
+    me.stats.searches = (me.stats.searches || 0) + 1;
     me.prizes.push({ id: me.nextId++, type: null, power: e.power, law: 'lawful', hull: 0, cargo: {}, value, taken: st.days, from: e.id, goods: true });
     addRep(G, st, e.power, e.law === 'contested' ? -6 : -3);
     addRep(G, st, me.patron, 1);

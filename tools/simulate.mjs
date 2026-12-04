@@ -21,8 +21,8 @@ const r0 = (x) => Math.round(x);
 
 if (!args.includes('--duels-only')) {
   console.log(`## Careers (${seeds} seeds, ${years} years each, the bot)\n`);
-  console.log('| start | patron | ducats | prizes | prize value | renown | rank ≥ galea | battles won | lost flagship | piracy | released | days at sea |');
-  console.log('|---|---|---|---|---|---|---|---|---|---|---|---|');
+  console.log('| start | patron | ducats | prizes | goods found in searches | prize value | renown | rank ≥ galea | battles won | lost flagship | piracy | released | days at sea |');
+  console.log('|---|---|---|---|---|---|---|---|---|---|---|---|---|');
   const t0 = Date.now();
   const all = [];
   for (const start of G.starts) {
@@ -31,12 +31,12 @@ if (!args.includes('--duels-only')) {
       for (let s = 1; s <= seeds; s++) {
         const { st } = playCareer(G, { seed: `sim-${s}`, year: start.year, patron }, years);
         const me = st.me;
-        rows.push({ ducats: me.ducats, prizes: me.stats.prizes, value: me.stats.prizeValue, renown: me.renown, galea: C.rankOf(G, st) >= 2 ? 1 : 0,
+        rows.push({ ducats: me.ducats, prizes: me.stats.prizes, searches: me.stats.searches || 0, value: me.stats.prizeValue, renown: me.renown, galea: C.rankOf(G, st) >= 2 ? 1 : 0,
           won: me.stats.won / Math.max(1, me.stats.battles), captive: me.captive, piracy: me.stats.piracy, released: me.stats.released, sea: me.stats.days_at_sea });
       }
       all.push(...rows);
       const m = (k) => mean(rows.map((x) => x[k]));
-      console.log(`| ${start.year} | ${patron} | ${r0(m('ducats'))} | ${m('prizes').toFixed(1)} | ${r0(m('value'))} | ${r0(m('renown'))} | ${pct(rows.map((x) => x.galea))} | ${pct(rows.map((x) => x.won))} | ${m('captive').toFixed(2)} | ${m('piracy').toFixed(2)} | ${r0(m('released'))} | ${r0(m('sea'))} |`);
+      console.log(`| ${start.year} | ${patron} | ${r0(m('ducats'))} | ${m('prizes').toFixed(1)} | ${m('searches').toFixed(1)} | ${r0(m('value'))} | ${r0(m('renown'))} | ${pct(rows.map((x) => x.galea))} | ${pct(rows.map((x) => x.won))} | ${m('captive').toFixed(2)} | ${m('piracy').toFixed(2)} | ${r0(m('released'))} | ${r0(m('sea'))} |`);
     }
   }
   console.log(`\nAll careers: ${all.length}; mean prizes ${mean(all.map((x) => x.prizes)).toFixed(1)}, mean ducats ${r0(mean(all.map((x) => x.ducats)))}, reached galley captain ${pct(all.map((x) => x.galea))}, flagship lost ${mean(all.map((x) => x.captive)).toFixed(2)} times a career. (${((Date.now() - t0) / 1000).toFixed(0)} s)\n`);
