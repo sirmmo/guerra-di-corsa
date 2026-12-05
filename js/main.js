@@ -217,6 +217,8 @@ function newGameDialog() {
 }
 
 function startCareer(opts) {
+  // a new career is played under the current articles; the save records them
+  opts = { rules: C.RULES, ...opts };
   const st = C.newGame(G, opts);
   game = { opts, log: [], st };
   save();
@@ -229,7 +231,8 @@ function continueGame() {
   const raw = store.get(SAVE);
   if (!raw) return;
   try {
-    const { opts, log } = JSON.parse(raw);
+    // a save from before the share system keeps the economy it was played under (rules 1)
+    const { opts, log } = C.loadSave(JSON.parse(raw));
     const st = C.replay(G, opts, log);
     game = { opts, log, st };
     afterCommand();
@@ -326,7 +329,8 @@ function statusBlock() {
     ${esc(t('ui.renown'))} ${Math.round(me.renown)} · ${esc(t(`rank.${G.ranks[C.rankOf(G, st)].id}`))}<br>
     ${esc(t('ui.food'))}: ${Math.floor(me.food / Math.max(1, men))} ${lang === 'it' ? 'giorni' : 'days'} · ${esc(t('ui.water'))}: ${me.water}
     ${pris ? `<br>${esc(t('ui.prisoners'))}: ${pris}` : ''}${me.prizes.length ? `<br>${esc(t('ui.prizes'))}: ${me.prizes.length}` : ''}
-    ${me.wagesOwed ? `<br><b>${esc(t('port.pay', { n: me.wagesOwed }))}</b>` : ''}</p>`;
+    ${me.wagesOwed ? `<br><b>${esc(t('port.pay', { n: me.wagesOwed }))}</b>` : ''}
+    ${me.laidUp ? `<br><b>${esc(t('acc.laid_up_line'))}</b>` : ''}${me.backers ? `<br>${esc(t('acc.backers_line', { c: Math.round(me.backers.cover * 100), s: Math.round(me.backers.share * 100) }))}` : ''}${me.service ? `<br>${esc(t('acc.service_line', { p: powerName(me.service.power) }))}` : ''}</p>`;
 }
 
 function seaPanel() {
@@ -356,7 +360,7 @@ function portPanel() {
   const p = G.world.ports[i];
   const info = G.portInfo[i];
   const owner = C.ownerOf(G, st, i);
-  const tabs = ['market', 'arsenal', 'tavern', 'palace'].map((k) => `<button class="${panelTab === k ? 'on' : ''}" data-act="tab" data-tab="${k}">${esc(t(`port.${k}`))}</button>`).join('');
+  const tabs = ['market', 'arsenal', 'tavern', 'palace', 'accounts'].map((k) => `<button class="${panelTab === k ? 'on' : ''}" data-act="tab" data-tab="${k}">${esc(t(`port.${k}`))}</button>`).join('');
   let body = '';
   if (panelTab === 'market') {
     const days = 20;
@@ -371,7 +375,7 @@ function portPanel() {
         const what = pr.goods ? (lang === 'it' ? 'merci' : 'goods') : shipName(pr.type);
         const cargo = Object.entries(pr.cargo || {}).filter(([, v]) => v > 0);
         body += `<tr><td>${flagImg(pr.power)}${esc(what)} <span class="tag ${pr.law}">${esc(t(`ui.${pr.law}`))}</span>${cargo.length ? `<br><span class="muted">${cargo.map(([k, v]) => `${esc(goodName(k))} ${v} t`).join(', ')}</span>` : ''}</td><td class="n">${fmt(s.gross)}</td></tr>
-          <tr><td colspan="2"><div class="act">${s.ok ? `<button data-act="sell" data-id="${pr.id}">${esc(t('port.sell'))} (${fmt(s.net)})</button>` : `<span class="muted">${esc(t('port.cannot_sell'))}</span>`}
+          <tr><td colspan="2"><div class="act">${s.ok ? `<button data-act="sell" data-id="${pr.id}">${esc(t('port.sell'))} (${fmt(s.net)} · ${esc(t('acc.yours', { n: fmt(C.shareOut(G, st, s.net, pr.bk).mine) }))})</button>` : `<span class="muted">${esc(t('port.cannot_sell'))}</span>`}
           ${cargo.length ? `<button data-act="unload" data-id="${pr.id}">${esc(t('mk.unload'))}</button>` : ''}
           ${pr.goods ? '' : `<button data-act="ransom" data-id="${pr.id}">${esc(t('port.ransom'))}</button><button data-act="keep" data-id="${pr.id}">${esc(t('port.keep'))}</button>`}</div></td></tr>`;
       }
@@ -386,7 +390,9 @@ function portPanel() {
       body += `<h3>${esc(t('port.buy'))}</h3><table>${rank.types.map((ty) => `<tr><td>${esc(shipName(ty))}</td><td class="n">${fmt(G.ships[ty].price * (me.patron === owner ? 1 : 1.25))}</td><td><button class="small" data-act="buy" data-type="${ty}">${esc(t('port.buy'))}</button></td></tr>`).join('')}</table>`;
     } else body += `<p class="muted">${lang === 'it' ? 'Nessun arsenale: solo riparazioni di fortuna.' : 'No arsenal: makeshift repairs only.'}</p>`;
     body += `<h3>${esc(t('ui.fleet'))}</h3>${fleetTable()}`;
-    if (me.fleet.length > 1) body += `<div class="act">${me.fleet.slice(1).map((s) => `<button class="small" data-act="sellship" data-id="${s.id}">${esc(t('port.sell'))} ${esc(shipName(s.type))}</button>`).join('')}</div>`;
+    if (me.fleet.length > 1) body += `<div class="act">${me.fleet.slice(1).map((s) => `<button class="small" data-act="sellship" data-id="${s.id}">${esc(t('port.sell'))} ${esc(shipName(s.type))}</button>`).join('')}</div>
+      <div class="act">${me.fleet.slice(1).map((s) => `<button class="small" data-act="flag" data-id="${s.id}">${esc(t('acc.flag', { s: s.name || shipName(s.type) }))}</button>`).join('')}</div>
+      <p class="muted">${esc(t('acc.flag_hint'))}</p>`;
   } else if (panelTab === 'tavern') {
     const gaps = C.crewGaps(G, st);
     const cost = (gaps.sailors + gaps.soldiers + gaps.rowers) * G.params.hire_cost;
@@ -394,9 +400,17 @@ function portPanel() {
       <div class="act"><button data-act="hireall" ${cost ? '' : 'disabled'}>${esc(t('port.hire_all', { c: cost }))}</button></div>
       <p class="muted">${lang === 'it' ? 'Ai banchi siedono buonavoglia: rematori liberi, con salario e morale. Il gioco non compra né vende persone.' : 'At the benches sit buonavoglia: free rowers, with wages and morale. The game does not buy or sell people.'}</p>`;
     if (me.wagesOwed) body += `<div class="act"><button data-act="pay">${esc(t('port.pay', { n: me.wagesOwed }))}</button></div>`;
+  } else if (panelTab === 'accounts') {
+    body += accountsBlock();
   } else {
     const pw = G.world.powers[owner];
     body += `<p>${esc(t('port.owner'))}: ${flagImg(owner)}${esc(powerName(owner))}</p>`;
+    if (C.rules2(st) && me.patron && owner === me.patron && G.world.powers[me.patron].stipend) {
+      const sp = G.world.powers[me.patron];
+      body += `<h3>${esc(t('acc.service'))}</h3><p class="muted">${esc(t('acc.service_text', { p: Math.round(sp.stipend * 100), d: G.params.service_sea_days }))}${sp.stipend_odds ? ' ' + esc(t('acc.service_late')) : ''}</p>`;
+      if (me.service) body += `<p>${esc(t('acc.service_line', { p: powerName(me.service.power) }))}</p>`;
+      else body += `<div class="act"><button data-act="serve" ${me.laidUp || me.backers ? 'disabled' : ''}>${esc(t('acc.serve'))}</button></div>`;
+    }
     if (pw?.patente && me.patron !== owner) body += `<div class="act"><button data-act="patente" data-p="${owner}">${esc(t('port.ask_patente'))}</button></div>`;
     if (me.patron) body += `<div class="act"><button data-act="resign">${esc(t('port.resign'))}</button></div>`;
     if (C.prisonersCount(st)) body += `<div class="act"><button data-act="release">${esc(t('port.release', { n: C.prisonersCount(st) }))}</button></div>`;
@@ -404,11 +418,96 @@ function portPanel() {
       .map(([k, v]) => `<tr><td>${flagImg(k)}${esc(powerName(k))}</td><td class="n">${Math.round(v)}</td><td><span class="meter ${v < 0 ? 'rep-neg' : ''}"><b style="width:${Math.min(100, Math.abs(v))}%"></b></span></td></tr>`).join('')}</table>`;
   }
   return `<h2>${esc(portName(i))}</h2><p class="period">${esc(p[`name_${lang}`])}${p.wikidata ? ` · <a href="https://www.wikidata.org/wiki/${p.wikidata}" target="_blank" rel="noopener">${p.wikidata}</a>` : ''}</p>
-    ${statusBlock()}<div class="tabs">${tabs}</div>${body}
+    ${statusBlock()}${seasonBlock()}<div class="tabs">${tabs}</div>${body}
     <div class="act"><button class="primary" data-act="tochart">${esc(t('ui.sail_to'))}</button><button data-act="wait">${esc(t('ui.wait'))}</button></div>`;
 }
 
 function isFreeHere() { return C.isFree(G, game.st, game.st.me.at); }
+
+// ------------------------------------------------------------------------------ the season and the accounts
+
+/** The date `n` days before the state's (for dateText). */
+const daysAgo = (st, n) => { const x = st.year * 365 + st.day - n; return { year: Math.floor(x / 365), day: x % 365 }; };
+const winterNow = (st) => { const m = C.today(st).month; return m >= 11 || m <= 3; };
+
+/** In harbour: lay up for the winter, or fit out (alone or with backers); backers mid-season. */
+function seasonBlock() {
+  const st = game.st;
+  const me = st.me;
+  if (!C.rules2(st) || !me.fleet.length) return '';
+  const T = C.backersTerms(G, st);
+  const here = C.backersHere(G, st);
+  const backersBtn = (act, extra = '') => (here ? `<button data-act="${act}" ${extra}>${esc(t('acc.with_backers', { c: Math.round(T.cover * 100), s: Math.round(T.share * 100) }))}</button>` : '');
+  if (me.laidUp) {
+    const gaps = C.crewGaps(G, st);
+    const n = gaps.sailors + gaps.soldiers + gaps.rowers;
+    const cost = n * G.params.hire_cost;
+    return `<div class="season laid"><b>${esc(t('acc.laid_up', { d: dateText(daysAgo(st, st.days - me.laidUp.since)) }))}</b>
+      <p class="muted">${esc(t(winterNow(st) ? 'acc.laid_up_winter' : 'acc.laid_up_spring', { n, c: fmt(cost) }))}</p>
+      <div class="act"><button class="${winterNow(st) ? '' : 'primary'}" data-act="fitout">${esc(t('acc.fit_alone', { c: fmt(cost) }))}</button>${backersBtn('fitout-backers')}</div>
+      ${here ? `<p class="muted">${esc(t('acc.backers_text', { c: Math.round(T.cover * 100), s: Math.round(T.share * 100), m: T.months }))}</p>` : `<p class="muted">${esc(t('acc.no_backers'))}</p>`}</div>`;
+  }
+  let h = '';
+  if (winterNow(st)) {
+    const rowers = me.fleet.reduce((a, s) => a + s.rowers, 0);
+    // a month armed in harbour against laid up: the rowers' wages, the crews' victuals, four fifths of the upkeep
+    const upkeep = me.fleet.reduce((a, s) => a + G.ships[s.type].price * (G.ships[s.type].class === 'galley' ? G.params.upkeep_galley : G.params.upkeep_ship), 0);
+    const save = Math.round(rowers * G.params.wage_rower_parte + me.fleet.reduce((a, s) => a + s.sailors + s.soldiers + s.rowers, 0) * G.params.ration * 30 + upkeep * 0.8);
+    h += `<div class="season winter"><b>${esc(t('acc.winter'))}</b><p class="muted">${esc(t('acc.winter_text', { c: fmt(save) }))}</p>
+      <div class="act"><button class="primary" data-act="layup">${esc(t('acc.lay_up'))}</button></div></div>`;
+  } else if (!me.backers && !me.service && here) {
+    h += `<div class="season"><div class="act">${backersBtn('backers')}</div><p class="muted">${esc(t('acc.backers_text', { c: Math.round(T.cover * 100), s: Math.round(T.share * 100), m: T.months }))}</p></div>`;
+  }
+  return h;
+}
+
+const ACC_IN = ['prizes', 'ransoms', 'prize_goods', 'goods_sold', 'advances_back', 'backers_paid', 'stipend', 'escort', 'ships_sold', 'arrears_void'];
+const ACC_OUT = ['wages', 'victuals_port', 'provisions', 'hire', 'repairs', 'upkeep', 'ships_bought', 'goods_bought', 'captivity', 'events'];
+const ACC_MEMO = ['memo_court', 'memo_crew', 'memo_backers', 'memo_ships_lost', 'memo_advances_lost'];
+
+/** The ledger: this year's books and the career's, the backers' contract, the last share-outs. */
+function accountsBlock() {
+  const st = game.st;
+  const me = st.me;
+  const y = (me.books || {})[st.year] || {};
+  const a = me.acct || {};
+  const row = (k) => ((y[k] || a[k]) ? `<tr><td>${esc(t(`acc.k.${k}`))}</td><td class="n">${fmt(Math.round(y[k] || 0))}</td><td class="n">${fmt(Math.round(a[k] || 0))}</td></tr>` : '');
+  const sum = (o, ks) => ks.reduce((x, k) => x + (o[k] || 0), 0);
+  let h = `<table class="ledger"><tr><th></th><th class="n">${st.year}</th><th class="n">${esc(t('acc.career'))}</th></tr>`;
+  h += `<tr class="sec"><td colspan="3">${esc(t('acc.income'))}</td></tr>${ACC_IN.map(row).join('')}`;
+  h += `<tr class="sec"><td colspan="3">${esc(t('acc.costs'))}</td></tr>${ACC_OUT.map(row).join('')}`;
+  h += `<tr class="tot"><td>${esc(t('acc.net'))}</td><td class="n">${fmt(Math.round(sum(y, ACC_IN) + sum(y, ACC_OUT)))}</td><td class="n">${fmt(Math.round(sum(a, ACC_IN) + sum(a, ACC_OUT)))}</td></tr>`;
+  h += `<tr class="sec"><td colspan="3">${esc(t('acc.memo'))}</td></tr>${ACC_MEMO.map(row).join('')}</table>`;
+  if (C.rules2(st)) {
+    const c = me.credit || { in: 0, out: 0, n: 0 };
+    h += `<h3>${esc(t('acc.backers'))}</h3><p>${me.backers ? esc(t('acc.contract', { c: Math.round(me.backers.cover * 100), s: Math.round(me.backers.share * 100), put: fmt(Math.round(me.backers.in)), took: fmt(Math.round(me.backers.out)), d: Math.max(0, Math.round((me.backers.until - st.days) / 30)) })) : esc(t('acc.no_contract'))}<br>
+      <span class="muted">${esc(t('acc.trust', { n: c.n || 0, put: fmt(Math.round(c.in)), took: fmt(Math.round(c.out)), tr: Math.round(C.backersTrust(G, st) * 100) }))}</span></p>`;
+    if (me.advances > 0) h += `<p class="muted">${esc(t('acc.advances', { n: fmt(Math.round(me.advances)) }))}</p>`;
+  } else h += `<p class="muted">${esc(t('acc.old_rules'))}</p>`;
+  const shares = st.log.filter((l) => (l.k === 'sold' || l.k === 'ransomed' || (l.k === 'sold-goods' && l.crew !== undefined)) && l.owner !== undefined).slice(-6).reverse();
+  if (shares.length) h += `<h3>${esc(t('acc.shareouts'))}</h3>${shares.map((l) => shareTable(l, true)).join('')}`;
+  const bills = st.log.filter((l) => l.k === 'month-bill').slice(-3).reverse();
+  if (bills.length) h += `<h3>${esc(t('acc.months'))}</h3>${bills.map((l) => `<p class="muted">${esc(dateText({ year: l.y, day: l.d }))}: ${esc(t('log.month-bill', { ...l, wages: fmt(l.wages), meals: fmt(l.meals), upkeep: fmt(l.upkeep || 0), advances: fmt(l.advances || 0), backers: fmt(l.backers || 0) }))}</p>`).join('')}`;
+  return h;
+}
+
+/** A prize's share-out (*la parte*), from its log entry. */
+function shareTable(l, small = false) {
+  const gross = l.gross ?? l.value ?? (l.net + (l.court || 0));
+  const args = { ...l, part: money(l.part || 0), parts: fmt(l.parts || 0) };
+  const r = (k, v, cls = '') => (v ? `<tr class="${cls}"><td>${esc(t(k, args))}</td><td class="n">${fmt(Math.round(v))}</td></tr>` : '');
+  const what = l.k === 'ransomed' ? t('acc.ransom_of', { p: powerName(l.power) }) : l.k === 'sold-goods' ? t('acc.goods_of', { g: goodName(l.g) }) : t('acc.prize_of', { s: l.type ? shipName(l.type) : (lang === 'it' ? 'merci' : 'goods') });
+  return `<table class="parte${small ? ' small' : ''}"><tr class="sec"><td colspan="2">${esc(dateText({ year: l.y, day: l.d }))} · ${esc(what)}</td></tr>
+    ${r('acc.p.gross', gross)}${r('acc.p.court', -(l.court || 0))}${r('acc.p.net', l.net ?? l.value, 'tot')}
+    ${r('acc.p.crew', -l.crew)}${r('acc.p.backers', -l.backers)}${r('acc.p.captain', l.captain)}${r('acc.p.owner', l.owner - (l.backers || 0))}
+    ${r('acc.p.mine', l.mine, 'tot')}</table>`;
+}
+
+function shareDialog() {
+  const l = game.st.log[game.st.log.length - 1];
+  if (!l || l.owner === undefined) return;
+  dialog(`<h2>${esc(t('acc.shareout'))}</h2>${shareTable(l)}<p class="muted">${esc(t('acc.shareout_hint'))}</p><div class="opts"><button class="primary" data-act="close">${esc(t('ui.ok'))}</button></div>`);
+}
 
 // ------------------------------------------------------------------------------ the market
 
@@ -616,11 +715,17 @@ function onAct(act, data) {
       if (run({ t: 'sell-goods', good: mkt.g, q: Math.min(held, Math.max(1, Math.floor(mkt.q))) })) S.play('coins', 0);
       break;
     }
-    case 'mk-sell-lot': if (run({ t: 'sell-goods', good: data.g, q: Number(data.q), lot: Number(data.lot) })) S.play('coins', 0); break;
+    case 'mk-sell-lot': if (run({ t: 'sell-goods', good: data.g, q: Number(data.q), lot: Number(data.lot) })) { S.play('coins', 0); shareDialog(); } break;
     case 'unload': run({ t: 'unload', id: Number(data.id) }); break;
     case 'provision': run({ t: 'provision', days: Number(data.days) }); break;
-    case 'sell': run({ t: 'sell-prize', id: Number(data.id) }); break;
-    case 'ransom': run({ t: 'ransom-prize', id: Number(data.id) }); break;
+    case 'sell': if (run({ t: 'sell-prize', id: Number(data.id) })) shareDialog(); break;
+    case 'ransom': if (run({ t: 'ransom-prize', id: Number(data.id) })) shareDialog(); break;
+    case 'layup': run({ t: 'lay-up' }); break;
+    case 'fitout': run({ t: 'fit-out', backers: false }); break;
+    case 'fitout-backers': run({ t: 'fit-out', backers: true }); break;
+    case 'backers': run({ t: 'backers' }); break;
+    case 'serve': run({ t: 'serve' }); break;
+    case 'flag': run({ t: 'flag', id: Number(data.id) }); break;
     case 'keep': run({ t: 'keep-prize', id: Number(data.id) }); break;
     case 'repair': run({ t: 'repair' }); break;
     case 'buy': run({ t: 'buy', type: data.type }); break;
@@ -778,6 +883,8 @@ function logDialog() {
       if (args.outcome) args.outcome = t(`ui.${args.outcome}`);
       if (args.g) args.g = goodName(args.g);
       if (args.power) args.power = powerName(args.power);
+      if (args.type && l.k === 'flag') args.type = shipName(args.type);
+      for (const k of ['gross', 'net', 'mine', 'court', 'crew', 'value', 'wages', 'meals', 'upkeep', 'advances', 'backers', 'pay', 'put', 'took', 'owed']) if (typeof args[k] === 'number') args[k] = fmt(args[k]);
       txt = esc(t(`log.${l.k}`, args));
     }
     return `<div><span class="muted">${l.d + 1}/${l.y}</span> ${txt}</div>`;

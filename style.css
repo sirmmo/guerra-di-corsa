@@ -212,3 +212,16 @@ svg .convoy.sel .ship { filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 2px va
   .b-status .bars { display: none; }
   .guns { display: none; }
 }
+
+/* the season (lay up, fit out, backers) and the accounts (the ledger, the share-out) */
+.panel .season { border: 1px solid var(--line); border-radius: 5px; background: var(--paper2); padding: 6px 9px; margin: 6px 0 8px; }
+.panel .season.winter { border-color: #6b7f99; background: #e3e6e2; }
+.panel .season.laid { border-color: var(--ink2); background: var(--paper3); }
+.panel .season p { margin: 3px 0; }
+table.ledger, table.parte { width: 100%; border-collapse: collapse; margin: 4px 0 8px; }
+table.ledger th { font-weight: normal; font-style: italic; color: var(--ink2); font-size: 14px; text-align: right; }
+table.ledger td, table.parte td { padding: 1px 4px; border-bottom: 1px dotted var(--line); }
+table.ledger td.n, table.parte td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+table.ledger tr.sec td, table.parte tr.sec td { font: 15px 'FellSC', serif; color: var(--ink2); border-bottom: 1px solid var(--line); padding-top: 6px; }
+table.ledger tr.tot td, table.parte tr.tot td { font-weight: bold; border-top: 1px solid var(--ink2); }
+table.parte.small { font-size: 14px; }
