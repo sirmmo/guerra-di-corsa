@@ -38,7 +38,8 @@ pirateria, e i porti ti si chiudono.
   dalla poppa. Una vista tattica sopra la flotta, e la **carta portolanica** per navigare tra i porti.
 - **Il vento conta**: con la bonaccia la galera prende ogni nave tonda, col vento la nave fugge.
 - **Prede** vendute al tribunale del tuo patrono, nel porto franco di Livorno, o riscattate dai
-  proprietari; la ciurma alla parte, i buonavoglia a soldo, biscotto e acqua.
+  proprietari; la ciurma alla parte, i buonavoglia a mezzo soldo e mezza parte, biscotto e acqua; il
+  disarmo d'inverno, gli armatori che dividono spese e prede, i conti di ogni crociera.
 - **La storia vera**: 56 eventi datati con le fonti, da Barbarossa a Candia; otto anni d'inizio e una
   **storia del caso**. Sette battaglie storiche: l'Elba, la Prevesa, le Gerbe, il gran soccorso di
   Malta, Lepanto, gli Uscocchi, le Focchie.
@@ -69,7 +70,8 @@ piracy, and harbours close to you.
   the stern. A tactical view above the fleet, and a **portolan chart** for sailing between harbours.
 - **The wind matters**: in a calm the galley takes any roundship; in a breeze the roundship runs.
 - **Prizes** sold to your patron's court, at the free port of Livorno, or ransomed to their owners;
-  the crew on shares, the free rowers on wages, biscuit and water.
+  the crew on shares, the free rowers on half wages and half a share, biscuit and water; the
+  winter's lay-up, backers who share the costs and the prizes, the accounts of every cruise.
 - **Real history**: 56 dated events with sources, from Barbarossa to Candia; eight start years and a
   **history of chance**. Seven historic battles: Elba, Preveza, Djerba, the great relief of Malta,
   Lepanto, the Uskoks, Focchies.

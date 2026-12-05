@@ -12,8 +12,11 @@ Tripoli, the Knights of St John at Rhodes and then Malta, the Knights of Santo S
 the Uskoks of Senj, Venice, Spain, Genoa, the Pope, the Sultan. Your **licence to raid** says
 which ships are lawful prey; your **reputation** with each power opens and closes its harbours;
 your **prizes** go to your patron's prize court, to the free port of Livorno, or back to their
-owners for a ransom; your **crew** sail for shares, your **rowers** for wages, and all of them need
-biscuit and water.
+owners for a ransom; your **crew** sail for shares (*alla parte*, by your patron's articles), your
+free **rowers** for half a wage and half a part, and all of them need biscuit and water; you **lay
+up** your galleys for the winter and fit them out in spring, alone or with **backers** who share
+the costs and the prizes, or in your patron's paid service; the **accounts** show where every
+ducat went.
 
 * **From the poop deck of your capitana**, in the first person: look about, walk the poop under the
   carrozza's awning, raise the **telescope** to make out sails and flags on the horizon, feel the
@@ -138,4 +141,5 @@ A game by Marco Montanari. Code and data of this repository: **GPL-3.0-or-later*
   this game.
 * Sources for the history and the ships: [docs/SOURCES.md](docs/SOURCES.md).
 * Inspired by the genre of open-sea corsair games; its systems (licences and lawful prey, prize
-  courts and shares, reputations, rowers' wages, signals with delays) are its own.
+  courts and shares, backers and the winter's lay-up, reputations, rowers' wages, signals with
+  delays) are its own.

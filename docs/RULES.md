@@ -96,19 +96,72 @@ result is the same, bit for bit (`tests/battle.test.mjs`).
 
 ## Prizes, shares and money
 
-A prize's value is its cargo (Le Mude's goods, at the harbour's price where there is a market) and
-its hull (`used_ship` of a new one's price). You may sell it in your patron's harbours (its court
-takes its share: 10% for most, an eighth for the regencies, a fifth for Spain), at a free port
-(Livorno after the Livornine of 1593: a 2% duty, any flag), at a friendly power's harbour, or at a
-corsair base that does not belong to the victim (at a discount); or let its owners **ransom** it
-(`ransom_share`, no court, a better name with them); or keep it as a ship of your fleet, if your
-rank allows. The proceeds are shared *alla parte*: half to the owner of the ships (you), the other
-half to the crew by parts, of which the captain takes `captain_parts`. The crew's share lifts
-their morale.
+A prize's value is its cargo (Le Mude's goods, at the harbour's price where there is a market,
+less the prize court's auction: `prize_auction`) and its hull (`used_ship` of a new one's price,
+with her guns and rigging). You may sell it in your patron's harbours (its court takes its share:
+10% for most, an eighth for the regencies, a fifth for Spain), at a free port (Livorno after the
+Livornine of 1593: a 2% duty, any flag), at a friendly power's harbour, or at a corsair base that
+does not belong to the victim (at a discount); or let its owners **ransom** the ship and her goods
+(`ransom_share`, no court, a better name with them; never her people); or keep it as a ship of
+your fleet, if your rank allows. The proceeds are **shared out** (*la parte*) by your patron's
+articles: see below. The crew's share lifts their morale.
 
-The **free rowers** (*buonavoglia*) are paid every month (`wage_rower`); sailors and soldiers sail
-for shares (on a merchant voyage the sailors are paid wages: see the market). Unpaid wages lower morale; without prizes for a month, the men on shares grow restless.
-Low morale means **deserters** in harbour, grumbling and in the end **mutiny** at sea.
+The captain sails in his **flagship**, the first ship of the fleet: if she is taken, so is he,
+and he loses the fleet. In harbour he may **hoist his flag** in another ship.
+
+## Shares, backers and the winter
+
+How a corsair cruise paid its men and its owners is the heart of the *guerra di corsa* as a
+business. The rules here are those of a new career (**rules 2**); a save from before them keeps
+the old economy (rules 1: the rowers on monthly wages all year round, half of every prize to the
+crew aboard, no laying up, no backers), and replays exactly as it was played.
+
+* **The articles.** Under a Christian patron (the Order, Tuscany, Spain, Venice, Genoa, the Pope)
+  a prize's net proceeds are divided as at Malta: the captain takes 11% (`captain_cut`), the
+  owners of the ships two thirds of the rest (`owners`), the crew one third. Under the regencies,
+  the Uskoks or no licence, as at Algiers: half to the owners, half to the crew, of which the
+  captain takes his parts (`captain_parts`). You own your ships, so the owners' part is yours,
+  less the backers' share if you sailed with backers. The crew's part is divided among the
+  **full complements** of the ships (a part for a sailor or soldier, half a part for a free rower:
+  `rower_parts`), so a crew thinned by battle does not swell the captain's share.
+* **The free rowers** (*buonavoglia*) on a corsair cruise sail for half a wage
+  (`wage_rower_parte`) and half a part: their cost falls when the cruise is lean and rises with
+  success. On a merchant voyage (goods of your own in the hold) they are paid a full wage
+  (`wage_rower`), and the sailors theirs (`wage_sailor`). Sailors and soldiers sail for shares.
+  The rowers stay free, hired and paid men (see [ETHICS.md](ETHICS.md)).
+* **The month's bill** (the first of each month): the wages, the victuals the crews eat **in
+  harbour** (`ration` a man a day: at sea they eat the provisions you bought), and the **upkeep**
+  of the gear (oars, sails, cordage, the careening: `upkeep_galley`, `upkeep_ship` of the ship's
+  price a month). Unpaid, it becomes arrears and morale falls; a month at sea without a prize
+  makes the men on shares restless. Low morale means **deserters** in harbour, grumbling and in
+  the end **mutiny** at sea.
+* **Hiring** costs `hire_cost` a man: an **advance** on his pay, recovered from his wages and from
+  half his share of the prizes (`advance_from_shares`); what is not recovered when you lay up is
+  lost.
+* **Laying up** (*il disarmo*). In harbour you may lay the fleet up, as galleys were from
+  November to March: the rowers and soldiers are paid off, a fifth of the sailors stay aboard as
+  shipkeepers (`layup_keep`, on wages), the prisoners go ashore free, the upkeep falls to a fifth.
+  Nothing sails until you **fit out** again: the crews are hired as far as the purse allows. A
+  story event in winter offers the lay-up too.
+* **Backers** (*armatori*). When you fit out, or at any time in a harbour with a market or of
+  your patron, you may sign a contract with backers for a season (`backers_months`, ended by the
+  lay-up or a captivity): they pay `backers_cover` of the wages, victuals, upkeep, hiring and
+  repairs, and take `backers_share` of the owners' part of every prize **taken** under the
+  contract, whenever she is sold. Backers who lose money trust you less: their cover shrinks
+  with what they put in against what they took out (`backers_trust`). Less risk, less gain.
+* **The patron's service.** Venice, Spain, Genoa, the Pope and Tuscany paid captains to keep
+  galleys at sea in their service (`stipend` in `powers.toml`): in one of its harbours you may
+  enter its service, and each month in which your fleet spends `service_sea_days` days at sea the
+  patron pays its share of the month's wages and victuals at sea. The Habsburgs' stipend to the
+  Uskoks came one month in two. The service ends with the lay-up, and excludes backers.
+* **Your own redemption.** If your flagship is taken you are a captive for months; your
+  redemption costs `captive_ransom` for each step of your rank (plus one), at most half your
+  savings (rules 1: half your savings).
+* **The accounts** (the harbour's *Conti* tab): the year's and the career's books, every ducat in
+  and out of your purse by kind, and what never passed through it (the court's cut, the crew's
+  and the backers' parts, the ships lost); the backers' contract and trust; the last share-outs,
+  each with the court, the crew (their parts and a part's worth), the backers, you as captain and
+  as owner. A share-out is shown when you sell a prize, and kept in the log.
 
 ## The market
 
@@ -227,6 +280,9 @@ The campaign is a function of its options (seed, start, patron, history of chanc
 commands; every draw comes from the state's own generator (`vendor/shared/rng.js`), the
 arithmetic of the battles avoids the functions that differ between JavaScript engines
 (`src/dmath.js`), and a state's fingerprint (`vendor/shared/fingerprint.js`) says whether two
-runs agree. A save is the options and the log; loading replays them. This is the hook for a later
+runs agree. A save is the options and the log; loading replays them. The options carry the
+**ruleset** (`rules`): a career begun now records rules 2; a save without one was made before the
+share system and replays under rules 1, the economy it was played under (`loadSave` in
+`src/campaign.js`; `tests/market.test.mjs` replays saves of 0.1 to their recorded end). This is the hook for a later
 shared online world (see the README): a server need only relay commands, as Lilienstern's room
 server does for Le Mude.
