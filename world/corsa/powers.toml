@@ -10,6 +10,11 @@
 # may play. patente: the power grants a licence to raid (patente di corsa, or its equivalents:
 # the Order's licence, the Porte's or a pasha's commission). court: its prize court or treasury's
 # share of each prize sold in its harbours. home: the harbours where it hears prize cases.
+# owners, captain_cut: the articles of a cruise under its licence (rules 2): the captain takes
+# captain_cut of a prize's net, the owners `owners` of the rest, the crew the remainder by parts;
+# without them (the regencies, the Uskoks, no licence) half to the owners and half to the crew,
+# of which the captain takes his parts (Haedo). stipend: the share of a captain's running cost at sea (wages and victuals) the power pays while he
+# serves in its squadron (rules 2; stipend_odds: the chance a month's pay comes at all).
 
 [[power]]
 id = "venezia"
@@ -21,6 +26,11 @@ kind = "republic"
 faith = "christian"
 patente = true
 court = 0.10
+owners = 0.667
+captain_cut = 0.11
+articles_note = "The Christian corsairs' articles, as at Malta (a game estimate for Venice's armed ships)."
+stipend = 0.5
+stipend_note = "Venice paid for the galleys of the Gulf and for private armed ships hired against the Uskoks and the corsairs (Tenenti, Piracy and the Decline of Venice): half the running cost of galleys at sea, a game estimate."
 home = ["venezia", "candia", "corfu", "zante", "spalato", "lesina"]
 note = "Venice armed private ships against the Uskoks and the Barbary corsairs, and in its Ottoman wars; its own galleys of the Gulf patrolled the Adriatic."
 
@@ -34,6 +44,11 @@ kind = "state"
 faith = "christian"
 patente = true
 court = 0.20
+owners = 0.667
+captain_cut = 0.11
+articles_note = "The Christian corsairs' articles, as at Malta: the captain's eleventh, a third to the crew, two thirds to the owners (a game estimate for Spain's ports)."
+stipend = 0.4
+stipend_note = "The crown hired galleys by contract (asiento): about 6,500 ducats a galley a year in the 1550s (Parrott, The Business of War); a captain in its service is paid two fifths of his galleys' running cost at sea, a game estimate."
 home = ["barcellona", "valenza", "cartagena", "napoli", "messina", "palermo", "cagliari", "maiorca"]
 note = "The kingdoms of the Habsburgs in Spain and Italy (Naples, Sicily, Sardinia): the quinto, a fifth, went to the crown from prizes taken under its flag (approximated here as 20%)."
 
@@ -47,6 +62,11 @@ kind = "republic"
 faith = "christian"
 patente = true
 court = 0.10
+owners = 0.667
+captain_cut = 0.11
+articles_note = "The Christian corsairs' articles, as at Malta (a game estimate for Genoa)."
+stipend = 0.4
+stipend_note = "The Dorias' galleys served by contract (asiento), first France's and from 1528 Spain's (Parrott): two fifths of the running cost at sea, a game estimate."
 home = ["genova", "bastia"]
 note = "From 1528 Genoa's galleys served Spain under the Dorias' contracts (asientos)."
 
@@ -60,6 +80,11 @@ kind = "state"
 faith = "christian"
 patente = true
 court = 0.10
+owners = 0.667
+captain_cut = 0.11
+articles_note = "The Christian corsairs' articles, as at Malta (a game estimate for the Papal ports)."
+stipend = 0.4
+stipend_note = "The Pope hired galleys by contract for his squadron at Civitavecchia: two fifths of the running cost at sea, a game estimate."
 home = ["civitavecchia", "ancona"]
 
 [[power]]
@@ -73,6 +98,11 @@ faith = "christian"
 patente = true
 patente_from = 1562
 court = 0.10
+owners = 0.667
+captain_cut = 0.11
+articles_note = "Livorno's corsairs sailed on articles like Malta's (a game estimate: the Maltese thirds)."
+stipend = 0.3
+stipend_note = "Santo Stefano's galleys were the Grand Duke's own; private captains licensed at Livorno were paid less for squadron service: three tenths, a game estimate."
 home = ["livorno", "pisa", "portoferraio"]
 note = "The Order of Santo Stefano, founded by Cosimo I in 1561-62 with its seat at Pisa and its galleys at Livorno, waged the corsair war on Ottoman and Barbary shipping."
 
@@ -86,6 +116,9 @@ kind = "order"
 faith = "christian"
 patente = true
 court = 0.10
+owners = 0.667
+captain_cut = 0.11
+articles_note = "The Maltese articles (Earle, Corsairs of Malta and Barbary, via Vassallo in Cordingly's Pirates): after the Grand Master's tenth and the cinque lance the captain took 11%, the crew a third of the rest, the financiers two thirds."
 home = ["rodi", "birgu", "valletta"]
 note = "Le Mude's Knights of Rhodes: at Rhodes until 1522, homeless 1523-30, at Malta from 1530. Licences for private corsairs under the Order's flag; from the early 17th century a tribunal (the Tribunale degli Armamenti) judged their prizes."
 
@@ -101,6 +134,9 @@ patente = true
 patente_from = 1537
 patente_until = 1618
 court = 0.10
+stipend = 0.3
+stipend_odds = 0.5
+stipend_note = "The Habsburgs paid the Uskoks of Senj a stipend that was always in arrears, which is why they raided (Bracewell, The Uskoks of Senj): paid one month in two, a game estimate."
 home = ["senj"]
 note = "Refugees and frontier soldiers of the Habsburg Military Frontier at Senj (after the fall of Klis, 1537), paid badly and late: they raided Ottoman lands and the ships, Venetian or not, that carried Ottoman goods. Removed from Senj after the peace of 1617."
 

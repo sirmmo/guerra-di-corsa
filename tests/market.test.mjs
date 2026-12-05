@@ -227,7 +227,11 @@ test('saves of the version before the market replay to the same end', async () =
   const F = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/saves-v0.1.json'), 'utf8'));
   assert.ok(F.careers.length >= 3);
   for (const c of F.careers) {
-    const st = C.replay(G, c.opts, c.log);
+    // a save without a ruleset keeps the economy it was played under (rules 1)
+    const s = C.loadSave(c);
+    assert.equal(s.opts.rules, 1);
+    const st = C.replay(G, s.opts, s.log);
+    assert.equal(st.rules, 1);
     const me = st.me;
     const got = { year: st.year, day: st.day, days: st.days, ducats: me.ducats, renown: Math.round(me.renown * 1000) / 1000, prizes: me.stats.prizes, battles: me.stats.battles, at: me.at, fleet: me.fleet.map((s) => s.type), rep: me.rep };
     const { fp, ...want } = c.expect;

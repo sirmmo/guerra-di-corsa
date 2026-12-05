@@ -104,8 +104,8 @@ test('reputation: a lawful prize pleases the patron; piracy angers the victim an
   assert.equal(st.me.stats.piracy, 1);
 });
 
-test('wages: the free rowers are paid every month; unpaid, morale falls', () => {
-  const st = game(1600, 'tuscany');
+test('wages (rules 1, the old saves): the free rowers are paid every month; unpaid, morale falls', () => {
+  const st = C.newGame(G, { seed: 3, year: 1600, patron: 'tuscany', rules: 1 });
   const rowers = st.me.fleet.reduce((n, s) => n + s.rowers, 0);
   const before = st.me.ducats;
   do C.apply(G, st, { t: 'wait', days: 1 }); while (C.today(st).day !== 1 && !st.decision);

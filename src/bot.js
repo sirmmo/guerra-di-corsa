@@ -47,7 +47,7 @@ export function botCommand(G, real, style = {}) {
     if (e.law === 'contested' && ratio > 1.6 && style.contested) return { t: 'attack' };
     if (e.law === 'piracy' && style.pirate && ratio > 1.5) return { t: 'attack' };
     if (e.kind === 'convoy' && me.patron && (e.power === me.patron || e.rel === 'friend') && rand(st) < 0.3) return { t: 'escort' };
-    if ((e.kind === 'merchant') && e.law !== 'lawful' && me.patron && rand(st) < 0.25) return { t: 'hail' };
+    if ((e.kind === 'merchant') && e.law !== 'lawful' && me.patron && style.hail !== 0 && rand(st) < 0.25) return { t: 'hail' };
     return { t: 'pass' };
   }
   if (me.at === null) return { t: 'advance', n: 30 };
@@ -64,6 +64,16 @@ export function botCommand(G, real, style = {}) {
   if (C.prisonersCount(st) > 0) return { t: 'release' };
   if (me.wagesOwed > 0 && me.ducats > me.wagesOwed) return { t: 'pay' };
   if (me.fleet.length === 0) return { t: 'retire' };
+  // rules 2: fit out in spring, with backers when the purse is thin; the patron's service if it pays
+  const m = C.today(st).month;
+  const winter = m >= 11 || m <= 2;
+  const r2 = C.rules2(st);
+  if (r2 && me.laidUp && !winter) return { t: 'fit-out', backers: wantBackers(G, st, style) };
+  if (r2 && !me.laidUp && !me.service && !me.backers && style.serve !== 0 && me.patron && G.world.powers[me.patron].stipend
+    && C.ownerOf(G, st, i) === me.patron && me.fleet.some((s) => G.ships[s.type].class === 'galley') && !(style.trade === 'trader')) return { t: 'serve' };
+  // the captain sails in the strongest ship (taken with her, he loses the fleet)
+  const strongest = me.fleet.reduce((b, s) => (C.shipStrength(G, s.type, s) > C.shipStrength(G, b.type, b) ? s : b), me.fleet[0]);
+  if (style.flag !== 0 && strongest && strongest !== me.fleet[0] && G.ships[strongest.type].class === G.ships[me.fleet[0].type].class) return { t: 'flag', id: strongest.id };
   const rc = C.repairCost(G, st);
   const worst = Math.min(...me.fleet.map((s) => s.hull / G.ships[s.type].hull));
   if (rc > 0 && worst < 0.8 && rc < me.ducats * 0.6) return { t: 'repair' };
@@ -75,31 +85,34 @@ export function botCommand(G, real, style = {}) {
   } else if (G.portInfo[i].arsenal && me.patron === C.ownerOf(G, st, i)) {
     const best = UPGRADE.filter((ty) => rank.types.includes(ty)).pop();
     const have = me.fleet.map((s) => UPGRADE.indexOf(s.type));
-    if (best && UPGRADE.indexOf(best) > Math.max(...have) && me.ducats > G.ships[best].price * 1.6) {
+    if (best && UPGRADE.indexOf(best) > Math.max(...have) && me.ducats > G.ships[best].price * (style.buyAt ?? 1.6)) {
       if (me.fleet.length < rank.ships) return { t: 'buy', type: best };
       const weakest = me.fleet.slice(1).sort((a, b) => G.ships[a.type].price - G.ships[b.type].price)[0];
       if (weakest) return { t: 'sell-ship', id: weakest.id };
     }
-    if (me.fleet.length < rank.ships && me.fleet.length < (style.maxShips ?? 3) && me.ducats > 9000) {
+    if (me.fleet.length < rank.ships && me.fleet.length < (style.maxShips ?? 3) && me.ducats > (style.secondAt ?? 9000)) {
       const second = UPGRADE.filter((ty) => rank.types.includes(ty) && G.ships[ty].price < me.ducats * 0.3).pop();
       if (second) return { t: 'buy', type: second };
     }
   }
   const gaps = C.crewGaps(G, st);
   const need = gaps.sailors + gaps.soldiers + gaps.rowers;
-  if (need > 0 && need * G.params.hire_cost < me.ducats * 0.5) return { t: 'hire', ...gaps };
+  if (!me.laidUp && need > 0 && need * G.params.hire_cost < me.ducats * 0.5) return { t: 'hire', ...gaps };
   const men = C.men(st);
-  if (me.food < men * 15 && C.provisionCost(G, st, 20) < me.ducats) return { t: 'provision', days: 20 };
+  if (!me.laidUp && me.food < men * 15 && C.provisionCost(G, st, 20) < me.ducats) return { t: 'provision', days: 20 };
   // a licence, if it has none and its reputation allows
   if (!me.patron) {
     const owner = C.ownerOf(G, st, i);
     const p = G.world.powers[owner];
     if (p?.patente && (me.rep[owner] ?? 0) >= G.params.rep_patente && (!p.patente_from || st.year >= p.patente_from) && (!p.patente_until || st.year < p.patente_until)) return { t: 'patente', power: owner };
   }
-  // winter: stay in harbour
-  const m = C.today(st).month;
+  // winter: stay in harbour (rules 2: laid up, the crews paid off until spring)
   const galleys = me.fleet.some((s) => G.ships[s.type].class === 'galley');
-  if ((m >= 11 || m <= 2) && style.winter !== false && (galleys || !style.trade)) return { t: 'wait', days: 14 };
+  if (winter && style.winter !== false && (galleys || !style.trade)) {
+    if (r2 && !me.laidUp && style.layup !== 0) return { t: 'lay-up' };
+    return { t: 'wait', days: 14 };
+  }
+  if (me.laidUp) return { t: 'wait', days: 7 };
   if (me.food < men * 8) return { t: 'wait', days: 10 };
   // a cruise: towards a port where lawful prey sails, or home when there are prizes to sell
   const home = C.homePort(G, st);
@@ -246,6 +259,7 @@ function tradeInPort(G, st, style) {
   // sell: here, if no other port within reach is clearly better
   const here = bestMarketForHold(G, st, style);
   for (const l of me.hold) {
+    if (G.market.ports[i].base[l.g] === undefined) continue;
     const plan = M.sellPlan(G, st, l.g, l.q, l.id, i);
     if (!plan.n) continue;
     if (M.isWarGood(G, l.g) && !style.smuggler && M.contrabandAt(G, st, i)) continue;
@@ -347,13 +361,33 @@ function approxKm(a, b) {
   return Math.sqrt(dx * dx + dy * dy);
 }
 
+/** What a season (seven months) of the fleet in commission costs: wages and victuals (rules 2). */
+export function seasonCost(G, st, months = 7) {
+  const P = G.params;
+  let c = 0;
+  for (const s of st.me.fleet) {
+    const d = G.ships[s.type];
+    c += d.rowers * P.wage_rower_parte + (d.sailors + d.soldiers + d.rowers) * P.ration * 30;
+  }
+  return Math.round(c * months);
+}
+
+/** Fit out with backers? Never, always, or (by default) when the purse would not see out a season. */
+function wantBackers(G, st, style) {
+  if (style.backers === 0) return false;
+  if (style.backers === 1) return C.backersHere(G, st);
+  if (st.me.service || (st.me.patron && G.world.powers[st.me.patron].stipend && style.serve !== 0)) return false;
+  return C.backersHere(G, st) && st.me.ducats < seasonCost(G, st) && C.backersTrust(G, st) > 0.5;
+}
+
 /** Plays a career with the bot for `years` (or to the end); returns the state and the log. */
-export function playCareer(G, opts, years = 5, style = {}) {
+export function playCareer(G, opts, years = 5, style = {}, watch = null) {
   const st = C.newGame(G, opts);
   const log = [];
   const until = st.year + years;
   let guard = 0;
   while (!st.over && st.year < until && guard++ < 20000) {
+    if (watch) watch(st);
     const cmd = botCommand(G, st, style);
     if (!cmd) break;
     try {

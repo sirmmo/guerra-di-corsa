@@ -12,7 +12,14 @@
 // { t: 'ransom-prize', id }, { t: 'keep-prize', id }, { t: 'release' }, { t: 'patente', power },
 // { t: 'resign' }, { t: 'pay' }; { t: 'decide', option }; { t: 'retire' }; the market (src/market.js):
 // { t: 'buy-goods', good, q }, { t: 'sell-goods', good, q, lot }, { t: 'unload', id } (a prize's cargo
-// into the hold).
+// into the hold). The economy of rules 2 (`st.rules`; docs/RULES.md, "Shares, backers and the
+// winter"): { t: 'lay-up' }, { t: 'fit-out', backers }, { t: 'backers' }, { t: 'serve' }; and
+// { t: 'flag', id } (hoist your flag in another ship of the fleet).
+//
+// Rules: a save records the economy it was played under (`opts.rules`). Rules 1 is the economy of
+// 0.1 and of the market (the rowers on monthly wages all year, no laying up, no backers); rules 2
+// adds the share system, laying up, backers and the patron's stipend. A save without `rules` is a
+// rules-1 save (`loadSave`), and replays exactly as it was played.
 import { seedFrom, rand, randInt, weighted } from '../vendor/shared/rng.js';
 import { fingerprint as fp } from '../vendor/shared/fingerprint.js';
 import { newState as gbNew, addUnit, step as gbStep } from '../vendor/shared/glassbox.js';
@@ -23,6 +30,19 @@ import { dateOfDay } from './load.js';
 import * as M from './market.js';
 
 export const fingerprint = fp;
+/** The economy new careers are played under (see the header). */
+export const RULES = 2;
+export const rules2 = (st) => (st.rules ?? 1) >= 2;
+
+/**
+ * A save ({ opts, log }) ready to replay: one without a ruleset was made before rules 2 and keeps
+ * the old economy. Returns a copy; the caller replays it with `replay(G, s.opts, s.log)`.
+ */
+export function loadSave(save) {
+  const opts = { ...save.opts };
+  if (opts.rules == null) opts.rules = 1;
+  return { ...save, opts };
+}
 const YEAR = 365;
 const clampRep = (x) => Math.max(-100, Math.min(100, x));
 
@@ -37,7 +57,7 @@ export function newGame(G, opts) {
   const year = opts.year ?? G.starts[0].year;
   const start = G.starts.find((s) => s.year === year) || [...G.starts].reverse().find((s) => s.year <= year) || G.starts[0];
   const st = {
-    v: 1, seed: String(opts.seed ?? 1), rng: seedFrom(`corsa|${opts.seed ?? 1}`), chance: !!opts.chance,
+    v: 1, rules: opts.rules ?? RULES, seed: String(opts.seed ?? 1), rng: seedFrom(`corsa|${opts.seed ?? 1}`), chance: !!opts.chance,
     startYear: year, year, day: 90, days: 0, name: opts.name || null,
     owners: { ...G.world.owners1509 }, free: {}, closed: {}, plague: {}, wars: {}, mods: [], fired: {}, cooldown: {}, vars: {},
     order: [], gb: null, decision: null, encounter: null, battle: null, escort: null, log: [], over: null, cmds: 0,
@@ -179,6 +199,21 @@ export function seaOf(G, st) {
   return legOf(G.world, v.path[v.leg], v.path[v.leg + 1]).sea;
 }
 
+/**
+ * The books: every ducat in or out of the captain's purse, by kind (wages, provisions, repairs,
+ * prize sales...), for the career (`acct`) and for the year (`books[year]`). Bookkeeping only:
+ * nothing in the game reads them back. `memo` kinds (the court's cut, the crew's shares, ships
+ * lost) record money that never passed through the purse.
+ */
+export function book(st, k, x) {
+  if (!x) return;
+  const me = st.me;
+  const a = (me.acct ||= {});
+  a[k] = Math.round(((a[k] || 0) + x) * 100) / 100;
+  const y = ((me.books ||= {})[st.year] ||= {});
+  y[k] = Math.round(((y[k] || 0) + x) * 100) / 100;
+}
+
 export function note(st, k, args = {}) {
   st.log.push({ y: st.year, d: st.day, k, ...args });
   if (st.log.length > 300) st.log.splice(0, st.log.length - 300);
@@ -214,7 +249,7 @@ export function applyEffect(G, st, f, ctx) {
       break;
     }
     case 'revoke': if (st.me && st.me.patron === f.power) { st.me.patron = null; note(st, 'revoked', { power: f.power }); } break;
-    case 'ducats': if (st.me) st.me.ducats = Math.round(f.op === 'add' ? st.me.ducats + f.x : st.me.ducats * f.x); break;
+    case 'ducats': if (st.me) { const was = st.me.ducats; st.me.ducats = Math.round(f.op === 'add' ? st.me.ducats + f.x : st.me.ducats * f.x); book(st, 'events', st.me.ducats - was); } break;
     case 'renown': if (st.me) st.me.renown = Math.max(0, f.op === 'add' ? st.me.renown + f.x : st.me.renown * f.x); break;
     case 'morale': if (st.me) st.me.morale = Math.max(0, Math.min(100, f.op === 'add' ? st.me.morale + f.x : st.me.morale * f.x)); break;
     case 'hull': if (st.me) for (const s of st.me.fleet) { const d = G.ships[s.type]; s.hull = Math.max(1, Math.min(d.hull, f.op === 'add' ? s.hull + f.x * d.hull / 100 : s.hull * f.x)); } break;
@@ -222,6 +257,7 @@ export function applyEffect(G, st, f, ctx) {
       if (st.me) for (const s of st.me.fleet) for (const k of f.who === 'all' ? ['sailors', 'soldiers', 'rowers'] : [f.who]) s[k] = Math.floor(s[k] * f.x);
       break;
     case 'release': releasePrisoners(G, st, 'story'); break;
+    case 'layup': if (st.me && rules2(st) && st.me.at !== null && !st.me.laidUp && st.me.fleet.length) layUp(G, st); break;
     case 'exchange': releasePrisoners(G, st, 'exchange'); break;
     case 'days': if (st.me) st.me.wait = (st.me.wait || 0) + f.n; break;
     case 'var': st.vars[f.name] = f.op === 'set' ? f.x : (st.vars[f.name] || 0) + f.x; break;
@@ -262,6 +298,7 @@ export function test(G, st, c) {
     case 'owner': return st.me.at !== null && ownerOf(G, st, st.me.at) === c.power;
     case 'atsea': return st.me.at === null;
     case 'inport': return st.me.at !== null;
+    case 'armed': return !st.me.laidUp;
     case 'season': { const m = today(st).month; const winter = m >= 11 || m <= 3; return c.s === 'winter' ? winter : !winter; }
     case 'faith': return !!st.me.patron && G.world.powers[st.me.patron].faith === c.f;
     case 'chance': return rand(st) < c.p;
@@ -346,14 +383,24 @@ function newDay(G, st) {
     if (me.food <= 0 || me.water <= 0) { me.morale = Math.max(0, me.morale - P.morale_hungry); if (me.water <= 0) for (const s of me.fleet) s.rowers = Math.floor(s.rowers * 0.97); }
     // prisoners aboard weigh on everyone
     if (prisonersCount(st) > 0) me.morale = Math.max(0, me.morale - 0.15);
+    if (me.service) me.service.seaDays++;
   } else {
     me.water = waterCap(G, st);
+    // rules 2: the crew eat in harbour too, from the purse (the bill comes with the month's wages)
+    if (rules2(st)) me.portMeals = (me.portMeals || 0) + n;
   }
+  if (me.backers && st.days >= me.backers.until) endBackers(G, st);
   // the month: wages to the free rowers, restlessness without prizes
-  if (today(st).day === 1) {
+  if (today(st).day === 1 && rules2(st)) {
+    monthBill(G, st);
+    if (st.days - me.lastPrize > 30 && me.at === null && !me.laidUp) me.morale = Math.max(0, me.morale - P.morale_idle);
+    if (me.at !== null) me.morale = Math.min(100, me.morale + 2);
+    runHooks(G, st, 'month');
+  } else if (today(st).day === 1) {
     // on a merchant voyage (goods of your own in the hold) the sailors sail for wages, not shares
     const merchant = me.hold && M.hasBoughtGoods(st);
     const wages = Math.round(me.fleet.reduce((w, s) => w + s.rowers * P.wage_rower + (merchant ? s.sailors * P.wage_sailor : 0), 0));
+    book(st, 'wages', -wages);
     if (me.ducats >= wages) me.ducats -= wages;
     else { me.wagesOwed += wages - Math.max(0, me.ducats); me.ducats = Math.min(me.ducats, 0) < 0 ? me.ducats : 0; me.morale = Math.max(0, me.morale - P.morale_unpaid); note(st, 'unpaid', { owed: me.wagesOwed }); }
     if (st.days - me.lastPrize > 30 && me.at === null) me.morale = Math.max(0, me.morale - P.morale_idle);
@@ -371,7 +418,7 @@ function newDay(G, st) {
       note(st, 'storm', { sea });
       // a ship broken by the storm founders
       const lost = me.fleet.filter((s) => s.hull <= 2 && me.fleet.length > 1);
-      for (const s of lost) { me.fleet.splice(me.fleet.indexOf(s), 1); note(st, 'foundered', { type: s.type }); }
+      for (const s of lost) { me.fleet.splice(me.fleet.indexOf(s), 1); note(st, 'foundered', { type: s.type }); book(st, 'memo_ships_lost', -shipValue(G, s)); }
       if (lost.length && me.hold?.length) { const n = M.fitHold(G, st); if (n) note(st, 'cargo-lost', { n }); }
     }
   }
@@ -379,9 +426,186 @@ function newDay(G, st) {
   if (!st.decision) runHooks(G, st, 'day');
 }
 
+/**
+ * Rules 2, the first of the month: the wages (the free rowers', half wage on a corsair cruise and
+ * full on a merchant voyage; the sailors' on a merchant voyage; the shipkeepers' of a laid-up
+ * fleet), the victuals eaten in harbour, the backers' part of them, and the patron's stipend.
+ */
+function monthBill(G, st) {
+  const P = G.params;
+  const me = st.me;
+  const merchant = me.hold && M.hasBoughtGoods(st);
+  let wages = 0;
+  for (const s of me.fleet) {
+    if (me.laidUp) wages += s.sailors * P.wage_sailor;
+    else wages += s.rowers * (merchant ? P.wage_rower : P.wage_rower_parte) + (merchant ? s.sailors * P.wage_sailor : 0);
+  }
+  wages = Math.round(wages);
+  const meals = Math.round((me.portMeals || 0) * P.ration);
+  me.portMeals = 0;
+  // the gear wears out: oars, sails, cordage, the careening (a fifth of it laid up)
+  const upkeep = Math.round(me.fleet.reduce((u, s) => u + G.ships[s.type].price * (G.ships[s.type].class === 'galley' ? P.upkeep_galley : P.upkeep_ship), 0) * (me.laidUp ? 0.2 : 1));
+  book(st, 'wages', -wages);
+  book(st, 'victuals_port', -meals);
+  book(st, 'upkeep', -upkeep);
+  // the advances paid at hiring are set against the wages
+  const back = Math.min(Math.round(me.advances || 0), wages);
+  if (back) { me.advances -= back; book(st, 'advances_back', back); }
+  const bill = wages - back + meals + upkeep - backersPay(G, st, wages - back + meals + upkeep);
+  if (me.ducats >= bill) me.ducats -= bill;
+  else if (bill > 0) {
+    me.wagesOwed += bill - Math.max(0, me.ducats);
+    me.ducats = Math.min(me.ducats, 0);
+    me.morale = Math.max(0, me.morale - P.morale_unpaid);
+    note(st, 'unpaid', { owed: me.wagesOwed });
+  }
+  if (wages + meals + upkeep > 0) note(st, 'month-bill', { wages, meals, upkeep, advances: back, backers: wages - back + meals + upkeep - bill });
+  // the patron's stipend: for galleys at sea in its service
+  const sv = me.service;
+  if (sv) {
+    const pw = G.world.powers[sv.power];
+    const atSea = sv.seaDays;
+    sv.seaDays = 0;
+    if (me.patron !== sv.power) { me.service = null; return; }
+    if (atSea >= P.service_sea_days) {
+      const cost = wages + men(st) * P.ration * atSea;
+      if (rand(st) < (pw.stipend_odds ?? 1)) {
+        const pay = Math.round(cost * (pw.stipend || 0));
+        me.ducats += pay;
+        book(st, 'stipend', pay);
+        note(st, 'stipend', { power: sv.power, pay });
+      } else note(st, 'stipend-late', { power: sv.power });
+    }
+  }
+}
+
+/** The backers' share of a cost under their contract (and its booking); the captain pays the rest. */
+function backersPay(G, st, cost) {
+  const b = st.me.backers;
+  if (!b || cost <= 0) return 0;
+  const x = Math.round(cost * b.cover);
+  b.in += x;
+  book(st, 'backers_paid', x);
+  return x;
+}
+
+/** A cost paid from the purse (provisions, hiring, repairs): the backers pay their part. */
+function spend(G, st, kind, cost, check = true) {
+  const b = st.me.backers;
+  const mine = cost - (b ? Math.round(cost * b.cover) : 0);
+  if (check && mine > st.me.ducats) throw new Error('not enough ducats');
+  book(st, kind, -cost);
+  backersPay(G, st, cost);
+  st.me.ducats -= mine;
+  return mine;
+}
+
+/** How far backers trust a captain: what their contracts returned against what they put in. */
+export function backersTrust(G, st) {
+  const c = st.me.credit || { in: 0, out: 0 };
+  const K = G.params.backers_trust;
+  return Math.max(0.2, Math.min(1, (c.out + K) / (c.in + K)));
+}
+
+/** The terms backers offer here and now: { cover, share, months } (rules 2). */
+export function backersTerms(G, st) {
+  const P = G.params;
+  return { cover: Math.round(P.backers_cover * backersTrust(G, st) * 100) / 100, share: P.backers_share, months: P.backers_months };
+}
+
+/** Backers are found in a harbour with a market, or in your patron's (its merchants and officers). */
+export function backersHere(G, st, i = st.me.at) {
+  return i !== null && (!!G.portInfo[i].market || (!!st.me.patron && ownerOf(G, st, i) === st.me.patron));
+}
+
+function startBackers(G, st) {
+  const me = st.me;
+  if (!rules2(st)) throw new Error('not under these articles');
+  needPort(st);
+  if (me.backers) throw new Error('you already sail with backers');
+  if (me.service) throw new Error('in the patron\'s service the state pays, not backers');
+  if (!backersHere(G, st)) throw new Error('no backers in this harbour');
+  const T = backersTerms(G, st);
+  me.backers = { from: st.days, until: st.days + T.months * 30, cover: T.cover, share: T.share, in: 0, out: 0, port: G.world.ports[me.at].id };
+  note(st, 'backers', { cover: Math.round(T.cover * 100), share: Math.round(T.share * 100), port: G.world.ports[me.at].id });
+}
+
+/** The contract ends (a season, the lay-up, a captivity): what the backers put in and took out. */
+function endBackers(G, st) {
+  const me = st.me;
+  const b = me.backers;
+  if (!b) return;
+  const c = (me.credit ||= { in: 0, out: 0, n: 0 });
+  c.in += b.in; c.out += b.out; c.n++;
+  me.backers = null;
+  note(st, 'backers-end', { put: Math.round(b.in), took: Math.round(b.out) });
+}
+
+/** The patron's squadron service: its stipend for galleys at sea (rules 2). */
+function serve(G, st) {
+  const me = st.me;
+  if (!rules2(st)) throw new Error('not under these articles');
+  needPort(st);
+  if (!me.patron) throw new Error('no licence');
+  const pw = G.world.powers[me.patron];
+  if (!pw.stipend) throw new Error('your patron pays no stipend');
+  if (ownerOf(G, st, me.at) !== me.patron) throw new Error('ask in one of its harbours');
+  if (me.laidUp) throw new Error('fit out first');
+  if (me.backers) throw new Error('you sail with backers this season');
+  if (me.service) throw new Error('already in its service');
+  if (!me.fleet.some((s) => G.ships[s.type].class === 'galley')) throw new Error('it pays for galleys');
+  me.service = { power: me.patron, from: st.days, seaDays: 0 };
+  note(st, 'serve', { power: me.patron });
+}
+
+/**
+ * Lay up for the winter (the disarmo): the rowers and soldiers are paid off, a few sailors stay
+ * aboard as shipkeepers, the prisoners go ashore; the backers' contract and the patron's service
+ * end. Nothing sails until the fleet is fitted out again (rules 2).
+ */
+function layUp(G, st) {
+  const me = st.me;
+  if (!rules2(st)) throw new Error('not under these articles');
+  needPort(st);
+  if (me.laidUp) throw new Error('already laid up');
+  if (!me.fleet.length) throw new Error('no ships');
+  if (prisonersCount(st)) releasePrisoners(G, st, 'release');
+  endBackers(G, st);
+  if (me.service) { note(st, 'service-end', { power: me.service.power }); me.service = null; }
+  let off = 0;
+  for (const s of me.fleet) {
+    const keep = Math.min(s.sailors, Math.ceil(G.ships[s.type].sailors * G.params.layup_keep));
+    off += s.rowers + s.soldiers + s.sailors - keep;
+    s.rowers = 0; s.soldiers = 0; s.sailors = keep;
+  }
+  me.laidUp = { since: st.days };
+  // the men paid off keep what they still owe of their advances
+  if (me.advances) { book(st, 'memo_advances_lost', -Math.round(me.advances)); me.advances = 0; }
+  note(st, 'laid-up', { n: off });
+}
+
+/** Fit out again: the crews hired (as far as the purse allows), alone or with backers (rules 2). */
+function fitOut(G, st, withBackers) {
+  const me = st.me;
+  if (!rules2(st)) throw new Error('not under these articles');
+  needPort(st);
+  if (!me.laidUp) throw new Error('the fleet is in commission');
+  if (withBackers) startBackers(G, st);
+  me.laidUp = null;
+  const gaps = crewGaps(G, st);
+  const total = gaps.sailors + gaps.soldiers + gaps.rowers;
+  const per = G.params.hire_cost * (1 - (me.backers?.cover || 0));
+  const scale = total ? Math.min(1, Math.floor(Math.max(0, me.ducats) / Math.max(0.01, per)) / total) : 0;
+  const want = { sailors: Math.floor(gaps.sailors * scale), soldiers: Math.floor(gaps.soldiers * scale), rowers: Math.floor(gaps.rowers * scale) };
+  if (want.sailors + want.soldiers + want.rowers > 0) hire(G, st, want);
+  me.morale = Math.max(me.morale, G.params.morale_start);
+  note(st, 'fitted-out', { backers: !!me.backers, men: want.sailors + want.soldiers + want.rowers });
+}
+
 function sail(G, st, to) {
   const me = st.me;
   if (me.at === null) throw new Error('already at sea');
+  if (me.laidUp) throw new Error('the fleet is laid up: fit it out first');
   const target = G.world.portIdx[to];
   if (target === undefined) throw new Error(`unknown port ${to}`);
   if (target === me.at) throw new Error('already there');
@@ -535,6 +759,9 @@ function windFor(G, st) {
   return (base + randInt(st, 70) - 35 + 360) % 360;
 }
 
+/** A ship of the fleet at a used ship's price for her hull. */
+export const shipValue = (G, s) => Math.round(G.ships[s.type].price * G.params.used_ship * s.hull / G.ships[s.type].hull);
+
 export function shipStrength(G, type, s = null) {
   const d = G.ships[type];
   const sol = s ? s.soldiers : d.soldiers;
@@ -556,7 +783,9 @@ export function goodPerTon(G, st, good, portId) {
     per = list.length ? list.reduce((s, x) => s + (portId && x.price[portId] ? (x.price[portId] * 1000) / x.kg : x.perTon), 0) / list.length : 20;
   }
   // the groups and goods worth carrying by the ton are discounted: the table prices are wholesale at the best market
-  return per * mod(st, 'price', `${portId || 'all'}|${good}`) * mod(st, 'price', `all|${good}`) * mod(st, 'price', 'all|all') * 0.5;
+  // (rules 1: half; rules 2: `prize_auction`, a prize court's auction against the market's own prices)
+  const disc = rules2(st) ? G.params.prize_auction : 0.5;
+  return per * mod(st, 'price', `${portId || 'all'}|${good}`) * mod(st, 'price', `all|${good}`) * mod(st, 'price', 'all|all') * disc;
 }
 
 /** The battle an encounter leads to, set out deterministically from the state. */
@@ -608,6 +837,7 @@ function fight(G, st, orders, auto) {
     s.sailors = r.sailors; s.soldiers = r.soldiers; s.rowers = r.rowers;
     if (r.status === 'captured' || r.status === 'sunk') {
       note(st, r.status === 'sunk' ? 'lost-sunk' : 'lost-captured', { type: s.type });
+      book(st, 'memo_ships_lost', -shipValue(G, s));
       if (r.status === 'captured') me.stats.captured++;
     } else keep.push(s);
   });
@@ -632,7 +862,7 @@ function fight(G, st, orders, auto) {
     let cv = 0;
     for (const [g, tons] of Object.entries(e.cargo)) { cargo[g] = Math.round(tons * share * 10) / 10; cv += cargo[g] * goodPerTon(G, st, g, null); }
     const hullV = d.price * P.used_ship * Math.max(0.2, r.hull / d.hull);
-    const prize = { id: me.nextId++, type, power: e.power, law: e.law, hull: r.hull, cargo, value: Math.round(cv + hullV), taken: st.days, from: e.id };
+    const prize = { id: me.nextId++, type, power: e.power, law: e.law, hull: r.hull, cargo, value: Math.round(cv + hullV), taken: st.days, from: e.id, ...backed(st) };
     me.prizes.push(prize);
     value += prize.value;
     // the crew are your prisoners; captives at their oars go free
@@ -692,13 +922,29 @@ function captivity(G, st) {
   const me = st.me;
   const months = 4 + randInt(st, 10);
   me.captive++;
+  for (const s of me.fleet) book(st, 'memo_ships_lost', -shipValue(G, s));
   me.fleet = [];
   me.prizes = [];
   me.prisoners = {};
   me.voyage = null;
   if (me.hold) me.hold = [];
-  me.ducats = Math.round(me.ducats * 0.5);
+  book(st, 'arrears_void', me.wagesOwed);
   me.wagesOwed = 0;
+  if (rules2(st)) {
+    // your redemption costs what your rank is worth to your captors, at most half your savings;
+    // the backers lose what they put into the season, and the patron's service ends
+    const ransom = Math.min(Math.round(me.ducats * 0.5), G.params.captive_ransom * (rankOf(G, st) + 1));
+    book(st, 'captivity', -ransom);
+    me.ducats -= ransom;
+    endBackers(G, st);
+    me.service = null;
+    me.laidUp = null;
+    me.portMeals = 0;
+    me.advances = 0;
+  } else {
+    book(st, 'captivity', Math.round(me.ducats * 0.5) - me.ducats);
+    me.ducats = Math.round(me.ducats * 0.5);
+  }
   // the months of captivity pass (the world goes on); you come home to your patron's harbour
   me.at = homePort(G, st);
   for (let k = 0; k < months * 30 && !st.over; k++) newDayQuiet(G, st);
@@ -772,7 +1018,7 @@ function hail(G, st) {
     // only the goods of your enemies' merchants aboard: a small part of the cargo
     const value = Math.round(e.value * (0.05 + 0.1 * rand(st)));
     me.stats.searches = (me.stats.searches || 0) + 1;
-    me.prizes.push({ id: me.nextId++, type: null, power: e.power, law: 'lawful', hull: 0, cargo: {}, value, taken: st.days, from: e.id, goods: true });
+    me.prizes.push({ id: me.nextId++, type: null, power: e.power, law: 'lawful', hull: 0, cargo: {}, value, taken: st.days, from: e.id, goods: true, ...backed(st) });
     addRep(G, st, e.power, e.law === 'contested' ? -6 : -3);
     addRep(G, st, me.patron, 1);
     me.renown += value * P.renown_prize;
@@ -815,6 +1061,7 @@ function escortDay(G, st) {
   if (x.days <= 0) {
     const pay = 120 * x.ships;
     st.me.ducats += pay;
+    book(st, 'escort', pay);
     addRep(G, st, x.power, G.params.rep_escort);
     st.me.renown += 1;
     st.me.stats.escorts++;
@@ -877,18 +1124,60 @@ export function prizeSale(G, st, prize, i = st.me.at) {
   return { ok, gross, cut, net: Math.round(gross * (1 - cut)) };
 }
 
-export function share(G, st, net) {
+/**
+ * The share-out (*la parte*) of a prize's net proceeds: `owner_share` to the owner of the ships
+ * (you), the rest to the crew by parts, of which the captain takes `captain_parts`. Rules 1: a
+ * part for every sailor and soldier aboard. Rules 2: the patron's articles (`owners` and
+ * `captain_cut` in powers.toml: Malta's thirds for the Christian powers), the parts of the ships'
+ * full complements (a part a sailor or soldier, `rower_parts` a free rower), and the backers'
+ * share of the owner's part under a contract.
+ */
+/** Rules 2: a prize remembers the backers' share of the contract it was taken under (0: none). */
+const backed = (st) => (rules2(st) ? { bk: st.me.backers ? st.me.backers.share : 0 } : {});
+
+export function shareOut(G, st, net, bk) {
   const P = G.params;
   const me = st.me;
-  const crew = me.fleet.reduce((n, s) => n + s.sailors + s.soldiers, 0);
-  const owner = net * P.owner_share;
-  const crewHalf = net - owner;
-  const captain = crewHalf * P.captain_parts / (P.captain_parts + Math.max(1, crew));
-  me.ducats += Math.round(owner + captain);
+  let men; let rowers = 0;
+  if (rules2(st)) {
+    men = me.fleet.reduce((n, s) => n + G.ships[s.type].sailors + G.ships[s.type].soldiers, 0);
+    rowers = me.fleet.reduce((n, s) => n + G.ships[s.type].rowers, 0) * P.rower_parts;
+  } else men = me.fleet.reduce((n, s) => n + s.sailors + s.soldiers, 0);
+  const parts = men + rowers;
+  // the articles: the Christian corsairs' (Malta's: the captain's cut off the top, two thirds of the
+  // rest to the owners, a third to the crew) or the Barbary half and half (the captain's parts)
+  const pw = rules2(st) && me.patron ? G.world.powers[me.patron] : null;
+  let owner; let crewHalf; let captain;
+  if (pw?.owners) {
+    captain = net * pw.captain_cut;
+    owner = (net - captain) * pw.owners;
+    crewHalf = net - owner;
+  } else {
+    owner = net * P.owner_share;
+    crewHalf = net - owner;
+    captain = crewHalf * P.captain_parts / (P.captain_parts + Math.max(1, parts));
+  }
+  const backers = owner * (bk ?? (me.backers ? me.backers.share : 0));
+  const r = Math.round;
+  return { net: r(net), owner: r(owner), backers: r(backers), captain: r(captain), crew: r(crewHalf - captain), rowers: r((crewHalf - captain) * rowers / Math.max(1, parts)),
+    parts: r(parts), part: Math.round(((crewHalf - captain) / Math.max(1, parts)) * 100) / 100, mine: r(owner - backers + captain), _each: (crewHalf - captain) / Math.max(1, parts) };
+}
+
+/** Shares out a prize's net proceeds (see shareOut): pays you, books it; returns the share-out. */
+export function share(G, st, net, kind = 'prizes', bk = undefined) {
+  const me = st.me;
+  const o = shareOut(G, st, net, bk);
+  // rules 2: what the men still owe of their advances comes out of their shares
+  const back = Math.min(Math.round(me.advances || 0), Math.round(o.crew * G.params.advance_from_shares));
+  if (back > 0) { me.advances -= back; o.crew -= back; o.mine += back; o.advances = back; book(st, 'advances_back', back); }
+  me.ducats += o.mine;
+  book(st, kind, o.mine - (back > 0 ? back : 0));
+  book(st, 'memo_crew', -o.crew);
+  if (o.backers) { book(st, 'memo_backers', -o.backers); if (me.backers) me.backers.out += o.backers; else (me.credit ||= { in: 0, out: 0, n: 0 }).out += o.backers; }
   // the crew's shares lift their spirits, the more the more each man gets
-  const each = (crewHalf - captain) / Math.max(1, crew);
-  me.morale = Math.min(100, me.morale + Math.min(20, each * 0.8));
-  return Math.round(owner + captain);
+  me.morale = Math.min(100, me.morale + Math.min(20, o._each * 0.8));
+  delete o._each;
+  return o;
 }
 
 function sellPrize(G, st, id) {
@@ -900,10 +1189,12 @@ function sellPrize(G, st, id) {
   const s = prizeSale(G, st, prize);
   if (!s.ok) throw new Error('this harbour will not buy that prize');
   me.prizes.splice(k, 1);
-  const mine = share(G, st, s.net);
+  const o = share(G, st, s.net, 'prizes', prize.bk);
+  const mine = o.mine;
+  book(st, 'memo_court', -(s.gross - s.net));
   me.stats.prize_income = (me.stats.prize_income || 0) + mine;
   for (const sh of me.fleet) { sh.sailors += Math.round((prize.crew || 0) / me.fleet.length); }
-  note(st, 'sold', { type: prize.type, gross: s.gross, net: s.net, mine, port: G.world.ports[me.at].id });
+  note(st, 'sold', { type: prize.type, gross: s.gross, net: s.net, mine, port: G.world.ports[me.at].id, court: s.gross - s.net, owner: o.owner, backers: o.backers, crew: o.crew, captain: o.captain, part: o.part, parts: o.parts });
 }
 
 function ransomPrize(G, st, id) {
@@ -918,11 +1209,12 @@ function ransomPrize(G, st, id) {
   me.prizes.splice(k, 1);
   const s = prizeSale(G, st, prize, me.at);
   const value = Math.round(s.gross * G.params.ransom_share);
-  const mine = share(G, st, value);
+  const o = share(G, st, value, 'ransoms', prize.bk);
+  const mine = o.mine;
   me.stats.prize_income = (me.stats.prize_income || 0) + mine;
   addRep(G, st, prize.power, 2);
   for (const sh of me.fleet) { sh.sailors += Math.round((prize.crew || 0) / me.fleet.length); }
-  note(st, 'ransomed', { type: prize.type, value, mine, power: prize.power });
+  note(st, 'ransomed', { type: prize.type, value, mine, power: prize.power, owner: o.owner, backers: o.backers, crew: o.crew, captain: o.captain, part: o.part, parts: o.parts });
 }
 
 function keepPrize(G, st, id) {
@@ -955,9 +1247,13 @@ function hire(G, st, want) {
       if (x > 0) { plan.push([s, k, x]); n -= x; cost += x * G.params.hire_cost; }
     }
   }
-  if (cost > me.ducats) throw new Error('not enough ducats');
+  if (me.laidUp) throw new Error('the fleet is laid up: fit it out first');
+  if (cost - (me.backers ? Math.round(cost * me.backers.cover) : 0) > me.ducats) throw new Error('not enough ducats');
   for (const [s, k, x] of plan) s[k] += x;
-  me.ducats -= cost;
+  const mine = spend(G, st, 'hire', cost, false);
+  // rules 2: the money is an advance on the men's pay, set against their wages and shares (the
+  // captain's part of it: what backers paid stays theirs)
+  if (rules2(st)) me.advances = (me.advances || 0) + mine;
   note(st, 'hired', { cost });
 }
 
@@ -982,8 +1278,7 @@ export function repairCost(G, st) {
 function repair(G, st) {
   needPort(st);
   const c = repairCost(G, st);
-  if (c > st.me.ducats) throw new Error('not enough ducats');
-  st.me.ducats -= c;
+  spend(G, st, 'repairs', c);
   const arsenal = G.portInfo[st.me.at].arsenal;
   for (const s of st.me.fleet) { const d = G.ships[s.type]; s.hull = Math.max(s.hull, arsenal ? d.hull : d.hull * 0.75); }
   note(st, 'repaired', { cost: c });
@@ -1002,6 +1297,7 @@ function buy(G, st, type) {
   const price = Math.round(d.price * (me.patron === owner ? 1 : 1.25));
   if (price > me.ducats) throw new Error('not enough ducats');
   me.ducats -= price;
+  book(st, 'ships_bought', -price);
   addShip(G, st, type, 1);
   note(st, 'bought', { type, price });
 }
@@ -1018,8 +1314,21 @@ function sellShip(G, st, id) {
   const v = Math.round(d.price * G.params.used_ship * (s.hull / d.hull));
   me.fleet.splice(k, 1);
   me.ducats += v;
+  book(st, 'ships_sold', v);
   // the crew of the sold ship go ashore
   note(st, 'sold-ship', { type: s.type, value: v });
+}
+
+/** Hoist your flag in another ship of the fleet: she leads, and you sail (and are taken) in her. */
+function hoistFlag(G, st, id) {
+  needPort(st);
+  const me = st.me;
+  const k = me.fleet.findIndex((s) => s.id === id);
+  if (k < 0) throw new Error('no such ship');
+  if (k === 0) throw new Error('your flag already flies in her');
+  const [s] = me.fleet.splice(k, 1);
+  me.fleet.unshift(s);
+  note(st, 'flag', { type: s.type });
 }
 
 function patente(G, st, power) {
@@ -1102,8 +1411,8 @@ export function apply(G, st, cmd) {
       const want = men(st) * days;
       const buyFood = Math.max(0, want - me.food);
       const c = Math.round(buyFood * G.params.ration);
-      if (c > me.ducats) throw new Error('not enough ducats');
-      me.ducats -= c;
+      if (me.laidUp) throw new Error('the fleet is laid up: fit it out first');
+      spend(G, st, 'provisions', c);
       me.food += buyFood;
       note(st, 'provisioned', { days, cost: c });
       break;
@@ -1120,6 +1429,11 @@ export function apply(G, st, cmd) {
     case 'keep-prize': keepPrize(G, st, cmd.id); break;
     case 'release': releasePrisoners(G, st, 'release'); break;
     case 'patente': patente(G, st, cmd.power); break;
+    case 'lay-up': layUp(G, st); break;
+    case 'fit-out': fitOut(G, st, !!cmd.backers); break;
+    case 'backers': if (me.laidUp) throw new Error('fit out first'); startBackers(G, st); break;
+    case 'serve': serve(G, st); break;
+    case 'flag': hoistFlag(G, st, cmd.id); break;
     case 'resign': resign(G, st); break;
     case 'pay': {
       const x = Math.min(me.wagesOwed, Math.max(0, me.ducats));

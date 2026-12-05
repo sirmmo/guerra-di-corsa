@@ -57,6 +57,16 @@ test('releasing or exchanging prisoners never brings ducats, over many careers',
   assert.ok(releases > 0, 'the bots took and released prisoners');
 });
 
+test('laying up sets the prisoners ashore, free, for nothing; the rowers on shares keep a wage', () => {
+  assert.ok(G.params.wage_rower_parte > 0);
+  const st = C.newGame(G, { seed: 4, year: 1565, patron: 'hospitallers' });
+  st.me.prisoners = { ottoman: 30 };
+  const before = st.me.ducats;
+  C.apply(G, st, { t: 'lay-up' });
+  assert.equal(C.prisonersCount(st), 0);
+  assert.ok(st.me.ducats <= before);
+});
+
 test('the rowers are crew with wages: hired, paid, never bought', () => {
   assert.ok(G.params.wage_rower > 0);
   const st = C.newGame(G, { seed: 2, year: 1565, patron: 'hospitallers' });

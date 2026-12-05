@@ -371,6 +371,7 @@ export function buyGoods(G, st, g, q) {
   if (c.tons > holdFree(G, st) + 1e-9) throw new Error('no room in the hold');
   if (c.total > me.ducats) throw new Error('not enough ducats');
   me.ducats -= c.total;
+  C.book(st, 'goods_bought', -c.total);
   moved(G, st, i, g, q, c.ctx);
   const port = G.world.ports[i].id;
   const lot = me.hold.find((l) => !l.prize && l.g === g);
@@ -443,8 +444,11 @@ export function sellGoods(G, st, g, q, lotId = null) {
   // your own goods' proceeds are yours; a prize's go to the crew's shares like any prize
   const own = plan.net - plan.prizeNet;
   me.ducats += own;
+  C.book(st, 'goods_sold', own);
+  if (plan.prizeNet > 0) C.book(st, 'memo_court', -plan.court);
   let mine = own;
-  if (plan.prizeNet > 0) { const x = C.share(G, st, plan.prizeNet); mine += x; me.stats.prize_income = (me.stats.prize_income || 0) + x; }
+  let parte = null;
+  if (plan.prizeNet > 0) { parte = C.share(G, st, plan.prizeNet, 'prize_goods', C.rules2(st) ? (plan.take.find((t) => t.lot.prize)?.lot.bk || 0) : undefined); const x = parte.mine; mine += x; me.stats.prize_income = (me.stats.prize_income || 0) + x; }
   const profit = own - plan.cost;
   const S = me.stats;
   S.trade_sold = (S.trade_sold || 0) + own;
@@ -464,7 +468,8 @@ export function sellGoods(G, st, g, q, lotId = null) {
     me.suspect = st.days;
   }
   remember(G, st, i);
-  C.note(st, 'sold-goods', { g, q: plan.n, net: plan.net, mine: Math.round(mine), profit: Math.round(profit), port, prize: fromPrize, elsewhere, free: plan.ctx.free, contraband });
+  C.note(st, 'sold-goods', { g, q: plan.n, net: plan.net, mine: Math.round(mine), profit: Math.round(profit), port, prize: fromPrize, elsewhere, free: plan.ctx.free, contraband,
+    ...(parte ? { court: plan.court, owner: parte.owner, backers: parte.backers, crew: parte.crew, captain: parte.captain, part: parte.part, parts: parte.parts } : {}) });
 }
 
 /** A group in a prize's cargo ("spice") is landed as its most traded good (pepper). */
@@ -489,9 +494,9 @@ export function unloadPrize(G, st, id, quiet = false) {
     const units = Math.floor((tons * 1000) / kg + 1e-9);
     const fit = Math.min(units, Math.floor((holdFree(G, st) * 1000) / kg + 1e-9));
     if (fit <= 0) continue;
-    const lot = me.hold.find((l) => l.prize && l.g === g && l.power === prize.power && l.law === prize.law && l.from === port);
+    const lot = me.hold.find((l) => l.prize && l.g === g && l.power === prize.power && l.law === prize.law && l.from === port && (l.bk || 0) === (prize.bk || 0));
     if (lot) lot.q += fit;
-    else me.hold.push({ id: me.lotId++, g, q: fit, cost: 0, prize: true, power: prize.power, law: prize.law, from: port, d: st.days });
+    else me.hold.push({ id: me.lotId++, g, q: fit, cost: 0, prize: true, power: prize.power, law: prize.law, from: port, d: st.days, ...(prize.bk ? { bk: prize.bk } : {}) });
     const left = Math.round((tons - (fit * kg) / 1000) * 10) / 10;
     if (left > 0) prize.cargo[k] = left; else delete prize.cargo[k];
     moved += fit;

@@ -10,7 +10,7 @@ wage_soldier = 3.0        #   wages a captain pays when they are not (in harbour
 ration = 0.03             # ducats a man a day: biscuit, beans, oil, wine
 water_galley = 10         # days of water a galley carries; roundships carry far more
 water_ship = 45
-hire_cost = 4             # ducats to sign a man on (an advance on his pay)
+hire_cost = 4             # ducats to sign a man on (an advance on his pay: rules 2 sets it against his wages and shares)
 
 # Shares of a prize, after the patron's court: the owner of the ships (you, for ships you own)
 # takes `owner_share`, the crew the rest, by parts; the captain's own parts of the crew's half.
@@ -19,6 +19,22 @@ captain_parts = 10
 free_port_duty = 0.02     # Livorno after the Livornine
 ransom_share = 0.6        # what a prize's owners pay to have ship and goods back
 used_ship = 0.55          # a prize hull's value against a new one's price
+
+# The articles of a corsair cruise (the economy of rules 2: docs/RULES.md, "Shares, backers and
+# the winter"; docs/BALANCE.md says why). Saves made before it keep the old economy (rules 1).
+wage_rower_parte = 1.0    # ducats a month for a free rower on a corsair cruise: half his wage...
+rower_parts = 0.5         #   ...and half a part of the crew's half of every prize (merchant voyages: full wage)
+layup_keep = 0.2          # the share of the sailors kept aboard a laid-up fleet as shipkeepers (on wages)
+backers_cover = 0.5       # backers (armatori) pay this share of a cruise's wages, victuals, hiring and repairs...
+backers_share = 0.5       #   ...and take this share of the owner's part of every prize
+backers_months = 8        # a contract lasts a season at most; laying up ends it
+backers_trust = 2500      # ducats: how fast backers lose faith in a captain who returns less than they put in
+service_sea_days = 10     # days at sea in a month for the patron's stipend (it pays for galleys at sea)
+upkeep_galley = 0.01      # a month, the share of a galley's price her gear costs in commission (oars, sails, cordage, the careening)
+upkeep_ship = 0.005       #   and a roundship's; laid up, a fifth of it (rules 2; rules 1 had none)
+prize_auction = 0.65      # a prize's goods at the court's auction, against the price tables (rules 1: 0.5)
+advance_from_shares = 0.5 # the share of a man's part of a prize that repays his advance (hire_cost)
+captive_ransom = 600      # ducats a step of rank (plus one) for the captain's own redemption, at most half his savings
 
 # Time at sea.
 km_galley = 110           # km a day for galleys (coasting, stopping for water and the night)

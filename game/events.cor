@@ -140,16 +140,19 @@ event fame
     do morale add 4
 end
 
-# The winter: galleys belong in harbour from November to March.
+# The winter: galleys belong in harbour from November to March. Disarming pays off the rowers and
+# soldiers until spring (rules 2: the lay-up; the saves of rules 1 only pay the 20 ducats).
 event winter-lay-up
     on port
     cooldown 300
     if season winter
     if ships atLeast 1
+    if armed
     chance 0.5
     option disarm
         do morale add 6
         do ducats add -20
+        do layup
         ai 1.0
     option keep
         ai 0.4

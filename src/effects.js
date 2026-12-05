@@ -19,6 +19,7 @@
 //   crew sailors|soldiers|rowers|all mul X
 //   release                       your prisoners are set free (each power's reputation rises)
 //   exchange                      your prisoners are exchanged for captives held by their side
+//   layup                         the fleet is laid up for the winter, if in harbour (rules 2; nothing under rules 1)
 //   days N                        time passes (a captivity, a quarantine)
 //   var NAME set|add X
 //   history                       nothing: history only (the timeline's acknowledgements)
@@ -27,6 +28,7 @@
 //   year atLeast 1566 · ducats less 200 · morale atMost 25 · rep.venezia greater 10 · rep.patron less 0
 //   renown · rank · prisoners · ships · crew · hull (the weakest ship's hull, %) · var.NAME · map.Alarm
 //   patron POWER|none · at PORT · owner POWER (of the port you are in) · atsea · inport
+//   armed (the fleet is in commission, not laid up)
 //   season winter|summer · faith christian|muslim (your patron's) · chance P · not <condition>
 
 export class EffectError extends Error {
@@ -99,7 +101,7 @@ export function parseEffect(line, err, names) {
       if (w[2] !== 'mul') throw err('crew needs "mul X"');
       return { t: 'crew', who: w[1], x: num(w[3], err) };
     }
-    case 'release': case 'exchange': case 'history': return { t: w[0] };
+    case 'release': case 'exchange': case 'history': case 'layup': return { t: w[0] };
     case 'days': return { t: 'days', n: num(w[1], err) };
     case 'var': {
       if (!w[1] || !['set', 'add'].includes(w[2])) throw err('var NAME set|add X');
@@ -126,7 +128,7 @@ export function parseCond(w, err, names) {
     case 'owner':
       if (names && !names.powers.has(w[1])) throw err(`unknown power ${JSON.stringify(w[1])}`);
       return { t: 'owner', power: w[1] };
-    case 'atsea': case 'inport': return { t: w[0] };
+    case 'atsea': case 'inport': case 'armed': return { t: w[0] };
     case 'season': return { t: 'season', s: w[1] };
     case 'faith': return { t: 'faith', f: w[1] };
     case 'chance': return { t: 'chance', p: num(w[1], err) };
