@@ -183,6 +183,24 @@
       "title": "Sails against oars",
       "description": "Win at Focchies, 1649.",
       "icon": "icons/achievements/focchie.png"
+    },
+    {
+      "id": "DISARMO",
+      "title": "Laid up for the winter",
+      "description": "Lay up your fleet in harbour for the winter, its rowers and soldiers paid off until spring.",
+      "icon": "icons/achievements/disarmo.png"
+    },
+    {
+      "id": "ARMATORI",
+      "title": "The backers repaid",
+      "description": "Close a season's contract with backers who took out more than they put in.",
+      "icon": "icons/achievements/armatori.png"
+    },
+    {
+      "id": "ALLA_PARTE",
+      "title": "A fat share",
+      "description": "Share out a prize at 25 ducats or more a part.",
+      "icon": "icons/achievements/alla-parte.png"
     }
   ]
 }

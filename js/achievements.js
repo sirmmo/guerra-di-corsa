@@ -25,6 +25,10 @@ export function earnedBy(G, st, rankIdx) {
   if (st.log.some((l) => l.k === 'sold-goods' && l.prize && l.elsewhere)) out.push('MERCI_DI_PREDA');
   if (st.log.some((l) => l.k === 'sold-goods' && l.port === 'livorno' && l.free)) out.push('LIVORNINA');
   if (has('redeemed')) out.push('RISCATTATO');
+  // the share system (rules 2): the winter's lay-up, backers repaid, a fat share-out
+  if (has('laid-up')) out.push('DISARMO');
+  if (st.log.some((l) => l.k === 'backers-end' && l.put > 0 && l.took > l.put)) out.push('ARMATORI');
+  if (st.log.some((l) => (l.k === 'sold' || l.k === 'ransomed' || l.k === 'sold-goods') && (l.part || 0) >= 25)) out.push('ALLA_PARTE');
   if (st.chance) out.push('CASO');
   if (rankIdx >= 2) out.push('GALEA');
   if (rankIdx >= 4) out.push('SQUADRA');

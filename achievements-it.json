@@ -98,5 +98,17 @@
  "FOCCHIE": {
   "title": "Vele contro remi",
   "description": "Vinci alle Focchie, 1649."
+ },
+ "DISARMO": {
+  "title": "Il disarmo",
+  "description": "Disarma la flotta in porto per l'inverno, licenziando rematori e soldati fino a primavera."
+ },
+ "ARMATORI": {
+  "title": "Gli armatori ripagati",
+  "description": "Chiudi il contratto di una stagione con armatori che hanno avuto più di quanto hanno messo."
+ },
+ "ALLA_PARTE": {
+  "title": "Una bella parte",
+  "description": "Spartisci una preda a 25 ducati o più la parte."
  }
 }
