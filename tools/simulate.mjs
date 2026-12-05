@@ -3,10 +3,17 @@
 // to see what the rules make of oars against sails. Prints the balance numbers (docs/BALANCE.md).
 //   node tools/simulate.mjs [--seeds 12] [--years 6] [--set name=value ...] [--duels-only]
 //     [--trade-only] [--tseeds 6]   the strategies: raider, trader and the mixed trader-privateer
+//     [--jobs N]                     the strategies' careers on N worker threads (the same numbers)
+//     [--rules 1]                    the economy of the saves before rules 2 (docs/BALANCE.md)
+//     [--bot k=v ...]                the bot's style for every strategy (layup=0, backers=0, serve=0...)
+//     [--strategies raider,mixed] [--starts 1565,1593]
+// The strategies' tables end with the books (where a career's money went), the spread of net
+// worth, and when it goes below zero.
 import { load } from '../tests/load.mjs';
 import { playCareer } from '../src/bot.js';
 import { runBattle } from '../src/battle.js';
 import * as C from '../src/campaign.js';
+import { isMainThread, parentPort } from 'node:worker_threads';
 
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(`--${k}`); return i >= 0 ? args[i + 1] : d; };
@@ -14,13 +21,18 @@ const sets = {};
 args.forEach((a, i) => { if (a === '--set') { const [k, v] = args[i + 1].split('='); sets[k] = v; } });
 const G = await load(sets);
 const seeds = Number(opt('seeds', 12));
+// --rules 1: the economy of the saves before shares, backers and laying up (docs/BALANCE.md)
+const rules = opt('rules', null) !== null ? Number(opt('rules', null)) : null;
+// --bot k=v: the bot's style for every strategy (e.g. backers=0, layup=0)
+const botOpts = {};
+args.forEach((a, i) => { if (a === '--bot') { const [k, v] = args[i + 1].split('='); botOpts[k] = Number.isNaN(Number(v)) ? v : Number(v); } });
 const years = Number(opt('years', 6));
 
 const mean = (a) => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0);
 const pct = (a) => `${Math.round(100 * mean(a))}%`;
 const r0 = (x) => Math.round(x);
 
-if (!args.includes('--duels-only') && !args.includes('--trade-only')) {
+if (isMainThread && !args.includes('--duels-only') && !args.includes('--trade-only')) {
   console.log(`## Careers (${seeds} seeds, ${years} years each, the bot)\n`);
   console.log('| start | patron | ducats | prizes | goods found in searches | prize value | renown | rank ≥ galea | battles won | lost flagship | piracy | released | days at sea |');
   console.log('|---|---|---|---|---|---|---|---|---|---|---|---|---|');
@@ -49,23 +61,69 @@ if (!args.includes('--duels-only') && !args.includes('--trade-only')) {
 // price for their hull, the goods in the hold at cost.
 const worth = (st) => st.me.ducats - st.me.wagesOwed + st.me.fleet.reduce((v, s) => v + G.ships[s.type].price * G.params.used_ship * s.hull / G.ships[s.type].hull, 0)
   + (st.me.hold || []).reduce((v, l) => v + (l.cost || 0), 0);
-if (!args.includes('--duels-only')) {
+const STYLE_OF = { raider: {}, trader: { trade: 'trader' }, mixed: { trade: 'mixed' } };
+
+/** One career of a strategy: its numbers, its books and its net worth through the years. */
+function strategyCareer({ year, patron, name, s }) {
+  // net worth through the career: the first day below zero, the days spent below it
+  const tl = { first: null, below: 0, last: null, low: 0 };
+  const watch = (x) => {
+    if (tl.last !== null && x.days > tl.last && tl.w < 0) tl.below += x.days - tl.last;
+    if (x.me.fleet.length) { tl.w = worth(x); tl.last = x.days; if (tl.w < 0 && tl.first === null) tl.first = x.days; tl.low = Math.min(tl.low, tl.w); }
+  };
+  const { st } = playCareer(G, { seed: `sim-${s}`, ...(rules ? { rules } : {}), year, patron }, years, { ...STYLE_OF[name], ...botOpts }, watch);
+  const S = st.me.stats;
+  const acct = st.me.acct || {};
+  // the books balance: every ducat in or out is booked
+  const sum = Object.entries(acct).filter(([k]) => !k.startsWith('memo')).reduce((a, [, v]) => a + v, 0);
+  const gap = Math.round(st.me.ducats - st.me.wagesOwed - G.params.start_ducats - sum);
+  return { worth: worth(st), trade: S.trade_profit || 0, prize: S.prize_income || 0, goods: S.prize_goods || 0, customs: S.customs || 0, renown: st.me.renown, prizes: S.prizes, captive: st.me.captive,
+    acct, neg: tl.first !== null ? 1 : 0, firstNeg: tl.first, below: tl.below / Math.max(1, st.days), low: tl.low, rank: C.rankOf(G, st), pos: worth(st) > 0 ? 1 : 0,
+    ...(Math.abs(gap) > 3 ? { gap } : {}) };
+}
+
+/** Runs the careers, on `n` worker threads when n > 1 (the same numbers either way). */
+async function runJobs(jobs, n) {
+  if (n <= 1) return jobs.map(strategyCareer);
+  const { Worker } = await import('node:worker_threads');
+  const out = new Array(jobs.length);
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(n, jobs.length) }, () => new Promise((resolve, reject) => {
+    const w = new Worker(new URL(import.meta.url), { argv: args, workerData: { worker: true } });
+    let cur = -1;
+    const feed = () => { if (next >= jobs.length) { w.terminate(); resolve(); return; } cur = next++; w.postMessage(jobs[cur]); };
+    w.on('message', (r) => { out[cur] = r; feed(); });
+    w.on('error', reject);
+    w.on('online', feed);
+  })));
+  return out;
+}
+
+if (!isMainThread) {
+  parentPort.on('message', (job) => parentPort.postMessage(strategyCareer(job)));
+} else if (!args.includes('--duels-only')) {
   const tseeds = Number(opt('tseeds', 6));
-  const STYLES = { raider: {}, trader: { trade: 'trader' }, mixed: { trade: 'mixed' } };
+  const pick = opt('strategies', null);
+  const STYLES = pick ? Object.fromEntries(pick.split(',').map((k) => [k, STYLE_OF[k]])) : STYLE_OF;
   console.log(`## Strategies (${tseeds} seeds, ${years} years each, the bot)\n`);
   console.log('| start | patron | strategy | net worth | trade profit | prize income | goods of prizes sold | customs paid | renown | prizes | lost flagship |');
   console.log('|---|---|---|---|---|---|---|---|---|---|---|');
   const t0 = Date.now();
   const by = {};
-  for (const start of G.starts) {
+  const unbooked = [];
+  const onlyStarts = opt('starts', null)?.split(',').map(Number);
+  const jobs = [];
+  for (const start of G.starts.filter((x) => !onlyStarts || onlyStarts.includes(x.year))) {
     for (const patron of start.patrons.slice(0, 3)) {
-      for (const [name, style] of Object.entries(STYLES)) {
-        const rows = [];
-        for (let s = 1; s <= tseeds; s++) {
-          const { st } = playCareer(G, { seed: `sim-${s}`, year: start.year, patron }, years, style);
-          const S = st.me.stats;
-          rows.push({ worth: worth(st), trade: S.trade_profit || 0, prize: S.prize_income || 0, goods: S.prize_goods || 0, customs: S.customs || 0, renown: st.me.renown, prizes: S.prizes, captive: st.me.captive });
-        }
+      for (const name of Object.keys(STYLES)) for (let s = 1; s <= tseeds; s++) jobs.push({ year: start.year, patron, name, s });
+    }
+  }
+  const results = await runJobs(jobs, Number(opt('jobs', 1)));
+  for (const start of G.starts.filter((x) => !onlyStarts || onlyStarts.includes(x.year))) {
+    for (const patron of start.patrons.slice(0, 3)) {
+      for (const name of Object.keys(STYLES)) {
+        const rows = jobs.map((j, k) => [j, results[k]]).filter(([j]) => j.year === start.year && j.patron === patron && j.name === name).map(([, r]) => r);
+        for (const r of rows) if (r.gap !== undefined) unbooked.push(`${start.year} ${patron} ${name}: ${r.gap}`);
         (by[name] ||= []).push(...rows);
         const pk = `${name}|${patron}`;
         (by[pk] ||= []).push(...rows);
@@ -88,9 +146,32 @@ if (!args.includes('--duels-only')) {
     const m = (name, k) => mean((by[`${name}|${p}`] || []).map((x) => x[k]));
     console.log(`| ${p} | ${r0(m('raider', 'worth'))} / ${r0(m('raider', 'prize'))} | ${r0(m('trader', 'worth'))} / ${r0(m('trader', 'trade'))} | ${r0(m('mixed', 'worth'))} / ${r0(m('mixed', 'trade') + m('mixed', 'prize'))} |`);
   }
+  // the books: where the money went, a career's mean, by kind
+  const kinds = [...new Set(Object.values(by).flat().flatMap((r) => Object.keys(r.acct)))].sort();
+  console.log('\n### The books (mean of a career, ducats; memo: money that never passed through the purse)\n');
+  console.log(`| kind | ${Object.keys(STYLES).join(' | ')} |`);
+  console.log(`|---|${Object.keys(STYLES).map(() => '---').join('|')}|`);
+  for (const k of kinds) console.log(`| ${k} | ${Object.keys(STYLES).map((n) => r0(mean(by[n].map((x) => x.acct[k] || 0)))).join(' | ')} |`);
+  console.log(`| *net, booked* | ${Object.keys(STYLES).map((n) => r0(mean(by[n].map((x) => Object.entries(x.acct).filter(([k]) => !k.startsWith('memo')).reduce((a, [, v]) => a + v, 0))))).join(' | ')} |`);
+  const q = (a, p) => { const x = a.slice().sort((u, v) => u - v); return x.length ? x[Math.min(x.length - 1, Math.floor(p * x.length))] : 0; };
+  console.log('\n| strategy | net worth: worst tenth | quarter | median | three quarters | best tenth | ends below its start |');
+  console.log('|---|---|---|---|---|---|---|');
+  for (const n of Object.keys(STYLES)) {
+    const w = by[n].map((x) => x.worth);
+    console.log(`| ${n} | ${[0.1, 0.25, 0.5, 0.75, 0.9].map((p) => r0(q(w, p))).join(' | ')} | ${pct(w.map((x) => (x < G.params.start_ducats + G.ships.fusta.price * G.params.used_ship ? 1 : 0)))} |`);
+  }
+  console.log('\n| strategy | careers ever below zero | first day below zero (median) | share of the career below zero | lowest net worth (mean) | ends positive | rank at the end (mean) |');
+  console.log('|---|---|---|---|---|---|---|');
+  for (const n of Object.keys(STYLES)) {
+    const rows = by[n];
+    const f = rows.map((x) => x.firstNeg).filter((x) => x !== null).sort((a, b) => a - b);
+    console.log(`| ${n} | ${pct(rows.map((x) => x.neg))} | ${f.length ? f[Math.floor(f.length / 2)] : '–'} | ${pct(rows.map((x) => x.below))} | ${r0(mean(rows.map((x) => x.low)))} | ${pct(rows.map((x) => x.pos))} | ${mean(rows.map((x) => x.rank)).toFixed(1)} |`);
+  }
+  if (unbooked.length) console.log(`\nUnbooked money in ${unbooked.length} careers: ${unbooked.slice(0, 5).join('; ')}`);
   console.log(`\n(${((Date.now() - t0) / 1000).toFixed(0)} s)\n`);
 }
 
+if (!isMainThread) await new Promise(() => {}); // a worker waits for its jobs
 if (args.includes('--trade-only')) process.exit(0);
 
 // Duels: one ship against another, both captains the AI, in each wind force and sea.
